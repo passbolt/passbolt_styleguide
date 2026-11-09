@@ -142,7 +142,6 @@ class InFormManager {
     this.handlePortDestroyEvent();
     this.handleInFormMenuInsertionEvent();
     this.handleInFormMenuRemoveEvent();
-    this.handleInformCallToActionClickEvent();
     this.handleGetLastCallToActionClickedInput();
     this.handleGetCurrentCredentials();
     this.handleFillCredentials();
@@ -157,7 +156,6 @@ class InFormManager {
    */
   bindCallbacks() {
     this.findAndSetAuthenticationFields = this.findAndSetAuthenticationFields.bind(this);
-    this.handleInformCallToActionClickEvent = this.handleInformCallToActionClickEvent.bind(this);
     this.clean = this.clean.bind(this);
     this.destroy = this.destroy.bind(this);
     this.handleClipboardChange = this.handleClipboardChange.bind(this);
@@ -516,7 +514,6 @@ class InFormManager {
 
     // Remount the host only
     this.ensureHostMounted();
-    this.handleInformCallToActionClickEvent();
 
     // Recovery: an SPA that reveals its login form by rebuilding <body> displaces the host in the same
     // batch that adds the form, so the field scan armed by that batch was skipped on invalid host
@@ -555,7 +552,6 @@ class InFormManager {
       }
       this._pendingFieldScan = false;
       this.findAndSetAuthenticationFields();
-      this.handleInformCallToActionClickEvent();
     };
 
     this.updateAuthenticationFieldsDebounce = window.requestIdleCallback
@@ -599,7 +595,6 @@ class InFormManager {
     // The user focused a field: re-scan right away so it gets its call-to-action on first focus
     if (fromFocus) {
       this.findAndSetAuthenticationFields();
-      this.handleInformCallToActionClickEvent();
       this._pendingFieldScan = true;
       this.updateAuthenticationFieldsDebounce?.();
       return;
@@ -687,12 +682,9 @@ class InFormManager {
     port.on("passbolt.in-form-menu.open", (applicationId) => {
       /*
        * The call-to-action names itself: its iframe was created with this application id, and it is
-       * that same iframe's code which asks for the menu once clicked. Reading the target from the
-       * message leaves nothing to infer — the focus is global state, and a page that manages its own
-       * focus keeps the click watcher from ever recording which call-to-action was clicked.
+       * that same iframe's code which asks for the menu once clicked.
        *
-       * It must be a call-to-action we track, and one that is actually on screen: since the target
-       * is now named rather than deduced, it has to be a target that was clickable. A field with no
+       * It must be a call-to-action we track, and one that is actually on screen: a field with no
        * call-to-action rendered was not clicked, whatever the message claims.
        */
       const callToActionField = this.callToActionFields.find((field) => field.id === applicationId);
@@ -703,6 +695,7 @@ class InFormManager {
       this.lastCallToActionFieldClicked = callToActionField;
       this.menuField?.destroy();
       this.menuField = new InFormMenuField(callToActionField.field, this.shadowRoot);
+      callToActionField.keepWhileMenuOpen(this.menuField);
     });
   }
 
@@ -713,17 +706,6 @@ class InFormManager {
     port.on("passbolt.in-form-menu.close", () => {
       this.menuField?.removeIframe();
     });
-  }
-
-  /**
-   * Handle the click on the in-form call-to-action (iframe)
-   */
-  handleInformCallToActionClickEvent() {
-    const setLastCallToActionFieldClicked = (callToActionField) =>
-      callToActionField.onClick(() => {
-        this.lastCallToActionFieldClicked = callToActionField;
-      });
-    this.callToActionFields.forEach(setLastCallToActionFieldClicked);
   }
 
   /** Whenever one requires to get the type and value of the input attached to the last call-to-action performed */

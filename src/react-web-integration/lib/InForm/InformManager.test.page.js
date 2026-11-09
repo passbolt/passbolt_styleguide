@@ -17,6 +17,7 @@
  */
 
 import InFormManager from "./InFormManager";
+import { CALL_TO_ACTION_REMOVAL_GRACE_DELAY } from "./InFormCallToActionField";
 import { fireEvent, waitFor } from "@testing-library/react";
 
 export default class InformManagerPage {
@@ -147,6 +148,13 @@ export default class InformManagerPage {
   }
 
   /**
+   * Returns the iframe of the last clicked call-to-action
+   */
+  get lastClickedCallToActionIframe() {
+    return InFormManager.shadowRoot.getElementById(InFormManager.lastCallToActionFieldClicked.iframeId);
+  }
+
+  /**
    * Returns the in-form menu iframe (inserted after the CTA iframe)
    */
   get menuIframe() {
@@ -160,6 +168,23 @@ export default class InformManagerPage {
     // The background relays the id of the call-to-action that was clicked; the manager resolves from it.
     await port.emit("passbolt.in-form-menu.open", applicationId);
     await waitFor(() => {});
+  }
+
+  /**
+   * Moves the pointer out of the last clicked call-to-action and waits for its removal grace period
+   */
+  async mouseOutOfCallToAction() {
+    fireEvent.mouseOut(this.lastClickedCallToActionIframe);
+    await new Promise((resolve) => setTimeout(resolve, CALL_TO_ACTION_REMOVAL_GRACE_DELAY));
+  }
+
+  /**
+   * Closes the in-form menu as its own application does after a pick, and waits for the call-to-action removal
+   * grace period
+   */
+  async closeInFormMenu() {
+    await port.emit("passbolt.in-form-menu.close");
+    await new Promise((resolve) => setTimeout(resolve, CALL_TO_ACTION_REMOVAL_GRACE_DELAY));
   }
 
   /** Blur on the username element */

@@ -39,6 +39,8 @@ class InFormMenuField {
     this.scrollableFieldParent = null;
     /** The shadow root **/
     this.shadowRoot = shadowRoot;
+    /** In-form menu removal listener callback */
+    this.removeCallback = null;
 
     this.bindCallbacks();
     this.insertInformMenuIframe();
@@ -53,6 +55,14 @@ class InFormMenuField {
     this.removeInFormMenu = this.removeInFormMenu.bind(this);
     this.removeIframe = this.removeIframe.bind(this);
     this.destroy = this.destroy.bind(this);
+  }
+
+  /**
+   * Handle a callback after the menu iframe is removed
+   * @param {function} callback
+   */
+  onRemove(callback) {
+    this.removeCallback = callback;
   }
 
   /** MENU INSERTION */
@@ -163,6 +173,24 @@ class InFormMenuField {
    */
   handleRemoveEvent() {
     this.field.addEventListener("blur", this.removeInFormMenu);
+    /*
+     * A press or a focus change anywhere in the page closes the menu: in the field, the browser shows its own
+     * autofill list instead. The click on the call-to-action already took the focus from the field, so its blur
+     * cannot close the menu. Presses and focus changes in passbolt's iframes never reach the page.
+     */
+    this.pageDocuments.forEach((pageDocument) => {
+      pageDocument.addEventListener("mousedown", this.removeIframe, true);
+      pageDocument.addEventListener("focusin", this.removeIframe, true);
+    });
+  }
+
+  /**
+   * The documents a press or a focus change in which closes the menu: the top document and, for a field in a
+   * same-origin iframe, its own.
+   * @returns {Set<Document>}
+   */
+  get pageDocuments() {
+    return new Set([document, this.field.ownerDocument]);
   }
 
   /**
@@ -186,6 +214,7 @@ class InFormMenuField {
       if (iframe.id === identifierToMatch) {
         iframe.parentNode.removeChild(iframe);
         port.emit("passbolt.port.disconnect", "InFormMenu");
+        this.removeCallback?.();
       }
     });
   }
@@ -208,6 +237,10 @@ class InFormMenuField {
    */
   destroy() {
     this.field.removeEventListener("blur", this.removeInFormMenu);
+    this.pageDocuments.forEach((pageDocument) => {
+      pageDocument.removeEventListener("mousedown", this.removeIframe, true);
+      pageDocument.removeEventListener("focusin", this.removeIframe, true);
+    });
     this.scrollableFieldParent.removeEventListener("scroll", this.removeIframe);
     this.removeIframe();
   }
