@@ -16,6 +16,7 @@ import * as assertEntityProperty from "../../../../../test/assert/assertEntityPr
 import ResourceFormEntity from "./resourceFormEntity";
 import EntityValidationError from "../abstract/entityValidationError";
 import { defaultResourceFormDto } from "./resourceFormEntity.test.data";
+import { resourcePasskeyDto } from "./resourceEntity.test.data";
 import { defaultSecretDataV5DefaultDto } from "../secretData/secretDataV5DefaultEntity.test.data";
 import { resourceTypesCollectionDto } from "../resourceType/resourceTypesCollection.test.data";
 import ResourceTypesCollection from "../resourceType/resourceTypesCollection";
@@ -1242,6 +1243,59 @@ describe("Resource Form entity", () => {
     });
   });
 
+  describe("::removePasskeySecret", () => {
+    it("should remove the secret of a passkey", () => {
+      expect.assertions(4);
+      const resourceDto = defaultResourceFormDto({
+        resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
+        secret: defaultSecretDataV5PasskeyDto(),
+      });
+      const resourceTypesCollection = new ResourceTypesCollection(resourceTypesCollectionDto());
+      const resourceFormEntity = new ResourceFormEntity(resourceDto, { resourceTypes: resourceTypesCollection });
+
+      resourceFormEntity.removePasskeySecret();
+
+      // expectation
+      expect(resourceFormEntity.secret).toBeUndefined();
+      expect(resourceFormEntity.toSecretDto()).toBeNull();
+      expect(resourceFormEntity.toDto().secret).toBeUndefined();
+      expect(resourceFormEntity.validate()).toBeNull();
+    });
+
+    it("Do nothing if the resource type is not a passkey", () => {
+      expect.assertions(2);
+      const resourceDto = defaultResourceFormDto();
+      const resourceTypesCollection = new ResourceTypesCollection(resourceTypesCollectionDto());
+      const resourceFormEntity = new ResourceFormEntity(resourceDto, { resourceTypes: resourceTypesCollection });
+
+      resourceFormEntity.removePasskeySecret();
+
+      // expectation
+      expect(resourceFormEntity.secret).toBeInstanceOf(SecretDataV5DefaultEntity);
+      expect(resourceFormEntity.toDto()).toEqual(resourceDto);
+    });
+  });
+
+  describe("::toResourceDto", () => {
+    it("should export a passkey resource once its secret has been removed", () => {
+      expect.assertions(1);
+      const resourceDto = defaultResourceFormDto({
+        resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
+        metadata: resourcePasskeyDto().metadata,
+        secret: defaultSecretDataV5PasskeyDto(),
+      });
+      const resourceTypesCollection = new ResourceTypesCollection(resourceTypesCollectionDto());
+      const resourceFormEntity = new ResourceFormEntity(resourceDto, { resourceTypes: resourceTypesCollection });
+      resourceFormEntity.removePasskeySecret();
+
+      const resourceDtoExpected = { ...resourceDto };
+      delete resourceDtoExpected.secret;
+
+      // expectation
+      expect(resourceFormEntity.toResourceDto()).toEqual(resourceDtoExpected);
+    });
+  });
+
   describe("::addRequiredSecret", () => {
     it("add require password secret from v4 password, description and totp resource", () => {
       expect.assertions(3);
@@ -1477,6 +1531,27 @@ describe("Resource Form entity", () => {
 
       // expectation
       expect(resourceFormEntity.metadata.username).toStrictEqual(resourceDto.metadata.username);
+    });
+
+    it("should keep the username if the given resource type is a passkey", () => {
+      expect.assertions(1);
+      const resourceDto = defaultResourceFormDto({
+        resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
+        metadata: resourcePasskeyDto().metadata,
+        secret: defaultSecretDataV5PasskeyDto(),
+      });
+      const resourceTypeDtos = resourceTypesCollectionDto();
+      const resourceTypesCollection = new ResourceTypesCollection(resourceTypeDtos);
+
+      const resourceFormEntity = new ResourceFormEntity(resourceDto, {
+        resourceTypes: resourceTypesCollection,
+        validate: false,
+      });
+
+      resourceFormEntity.removeUnusedNonEmptyMetadata();
+
+      // expectation
+      expect(resourceFormEntity.metadata.username).toStrictEqual("ada@example.com");
     });
   });
 });

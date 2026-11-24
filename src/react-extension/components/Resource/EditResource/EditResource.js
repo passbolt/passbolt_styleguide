@@ -109,12 +109,15 @@ class EditResource extends Component {
 
       let secret;
       try {
-        // The secret may not be decrypted for passkeys as it's forbiddent for the user to access it.
-        // An "if" statement is better buy a try/catch block is necessary to enfore the use of "await",
+        // The secret may not be decrypted for passkeys as it's forbidden for the user to access it.
+        // An "if" statement is better but a try/catch block is necessary to enforce the use of "await",
         // otherwise React crashes because later `setState` is called before the first render.
         secret = await this.getDecryptedSecret();
-      } catch (e) {
-        console.warn(e);
+      } catch (error) {
+        if (!this.isAPasskeyForm) {
+          throw error;
+        }
+        console.warn(error);
       }
 
       this.mergeCustomFieldsMetadataAndSecret(resourceDto, secret);
@@ -247,11 +250,11 @@ class EditResource extends Component {
   }
 
   /**
-   * Returns true if the current resource form entity is a passkey form entity
+   * Returns true if the edited resource is a passkey
    * @returns {boolean}
    */
   get isAPasskeyForm() {
-    return typeof(this.resourceFormEntity?.metadata?.rp_id) != undefined;
+    return Boolean(this.props.resourceTypes.getFirstById(this.props.resource.resource_type_id)?.hasPasskey());
   }
 
   /**

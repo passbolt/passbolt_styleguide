@@ -295,6 +295,20 @@ export default class EditResourcePage {
   }
 
   /**
+   * Returns the passkey domain input element
+   */
+  get passkeyDomain() {
+    return this._page.container.querySelector("#resource-domain");
+  }
+
+  /**
+   * Returns the passkey PRF support input element
+   */
+  get passkeyPrfSupport() {
+    return this._page.container.querySelector("#resource-prf-support");
+  }
+
+  /**
    * Returns the note error message input element
    */
   get noteErrorMessage() {
