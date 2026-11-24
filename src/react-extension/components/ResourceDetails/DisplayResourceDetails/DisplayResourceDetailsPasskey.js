@@ -117,7 +117,7 @@ class DisplayResourceDetailsPasskey extends React.Component {
    * Handle the website click.
    */
   async handleWebsiteClick() {
-    await this.props.clipboardContext.copy(this.rpId, this.translate("The website has been copied to clipboard."));
+    await this.props.clipboardContext.copy(this.rpId, this.translate("The domain has been copied to clipboard."));
   }
 
   /**
@@ -164,7 +164,7 @@ class DisplayResourceDetailsPasskey extends React.Component {
                 <Trans>Username</Trans>
               </span>
               <span className="website label">
-                <Trans>Website</Trans>
+                <Trans>Domain</Trans>
               </span>
               <span className="uri label">
                 <Trans>URI</Trans>
