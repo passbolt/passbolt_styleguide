@@ -27,6 +27,7 @@ jest.mock("./AddResourcePinCode", () => () => <span className="pin-code"></span>
 jest.mock("./AddResourceCustomFields", () => () => <span className="custom-fields"></span>);
 jest.mock("./AddResourceNote", () => () => <span className="note"></span>);
 jest.mock("./AddResourceDescription", () => () => <span className="description"></span>);
+jest.mock("./AddResourcePasskey", () => () => <span className="passkey"></span>);
 
 beforeEach(() => {
   jest.resetModules();
@@ -112,6 +113,19 @@ describe("OrchestrateResourceForm", () => {
       expect(page.hasNoteForm).toBeFalsy();
       expect(page.hasDescriptionForm).toBeFalsy();
       expect(page.hasAppearanceForm).toBeTruthy();
+    });
+
+    it("As LU I can see the resource passkey form.", () => {
+      const props = defaultProps({ resourceFormSelected: ResourceEditCreateFormEnumerationTypes.PASSKEY });
+      page = new OrchestrateResourceFormPage(props);
+      expect(page.hasPasswordForm).toBeFalsy();
+      expect(page.hasTotpForm).toBeFalsy();
+      expect(page.hasPinCodeForm).toBeFalsy();
+      expect(page.hasCustomFieldsForm).toBeFalsy();
+      expect(page.hasNoteForm).toBeFalsy();
+      expect(page.hasDescriptionForm).toBeFalsy();
+      expect(page.hasAppearanceForm).toBeFalsy();
+      expect(page.hasPasskeyForm).toBeTruthy();
     });
   });
 });

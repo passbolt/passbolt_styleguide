@@ -19,9 +19,6 @@ import { defaultProps } from "./ResourceEditFlow.test.data";
 import ResourceEditFlowTestPage from "./ResourceEditFlow.test.page";
 import { RESOURCE_EDIT_FLOW_STATUS } from "./ResourceEditFlow";
 import EditResource from "../../EditResource/EditResource";
-import EditPasskeyResource from "../../EditPasskeyResource/EditPasskeyResource";
-import ResourceTypesCollection from "../../../../../shared/models/entity/resourceType/resourceTypesCollection";
-import { resourceTypesCollectionDto } from "../../../../../shared/models/entity/resourceType/resourceTypesCollection.test.data";
 import { resourcePasskeyDto } from "../../../../../shared/models/entity/resource/resourceEntity.test.data";
 import ShareDialog from "../../../Share/ShareDialog";
 import NotifyError from "../../../Common/Error/NotifyError/NotifyError";
@@ -301,10 +298,9 @@ describe("ResourceEditFlow", () => {
   });
 
   describe("As LU editing a shared passkey", () => {
-    it("As LU I should rename the passkey with a metadata-only update and without a share-dialog step", async () => {
+    it("As LU I should update the passkey with a metadata-only update and without a share-dialog step", async () => {
       expect.assertions(4);
-      const resourceTypes = new ResourceTypesCollection(resourceTypesCollectionDto());
-      const props = defaultProps({ resource: resourcePasskeyDto(), resourceTypes });
+      const props = defaultProps({ resource: resourcePasskeyDto() });
       const operatorId = props.context.loggedInUser.id;
       wireSnapshotListeners(props.context.port, {
         permissions: [
@@ -314,13 +310,16 @@ describe("ResourceEditFlow", () => {
       });
 
       await mountUntilEditOpen(props);
-      const editProps = dialogPropsFor(props.dialogContext, EditPasskeyResource);
+      // A passkey is edited with the generic EditResource dialog.
+      const editProps = dialogPropsFor(props.dialogContext, EditResource);
       props.context.port.addRequestListener("passbolt.resources.update", () => ({ id: props.resource.id }));
       jest.spyOn(props.context.port, "request");
       const resourceDto = { id: props.resource.id, metadata: { name: "Renamed passkey" } };
-      await act(() => editProps.onSubmit(resourceDto));
+      const passkeyResourceFormEntity = { toResourceDto: () => resourceDto };
+      // EditResource never hands a secret for a passkey.
+      await act(() => editProps.onSubmit(passkeyResourceFormEntity, null));
 
-      expect(props.dialogContext.open).not.toHaveBeenCalledWith(EditResource, expect.anything());
+      expect(props.dialogContext.open).toHaveBeenCalledWith(EditResource, expect.anything());
       expect(props.context.port.request).toHaveBeenCalledWith(
         "passbolt.resources.update",
         { ...resourceDto, personal: false },

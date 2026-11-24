@@ -17,7 +17,12 @@
  */
 import { waitFor } from "@testing-library/react";
 import EditResourcePage from "./EditResource.test.page";
-import { defaultCustomFieldsProps, defaultProps, defaultTotpProps } from "./EditResource.test.data";
+import {
+  defaultCustomFieldsProps,
+  defaultPasskeyProps,
+  defaultProps,
+  defaultTotpProps,
+} from "./EditResource.test.data";
 import { SecretGenerator } from "../../../../shared/lib/SecretGenerator/SecretGenerator";
 import {
   TEST_RESOURCE_TYPE_PASSWORD_AND_DESCRIPTION,
@@ -27,6 +32,7 @@ import {
   TEST_RESOURCE_TYPE_V5_CUSTOM_FIELDS,
   TEST_RESOURCE_TYPE_V5_DEFAULT,
   TEST_RESOURCE_TYPE_V5_DEFAULT_TOTP,
+  TEST_RESOURCE_TYPE_V5_PASSKEY,
   TEST_RESOURCE_TYPE_V5_TOTP,
 } from "../../../../shared/models/entity/resourceType/resourceTypeEntity.test.data";
 import "../../../../../test/mocks/mockClipboard";
@@ -2357,6 +2363,74 @@ describe("See the Create Resource", () => {
 
       // Throw general error message
       expect(props.dialogContext.open).toHaveBeenCalledWith(NotifyError, { error: error });
+    });
+  });
+
+  describe("As LU I can edit a passkey", () => {
+    // The browser extension refuses to decrypt the secret of a passkey.
+    const passkeySecretError = new Error("The secret of a passkey cannot be displayed.");
+
+    it("As a signed-in user I should see the passkey form even if its secret cannot be decrypted", async () => {
+      expect.assertions(10);
+      const props = defaultPasskeyProps();
+      mockContextRequest(props.context, () => {
+        throw passkeySecretError;
+      });
+      jest.spyOn(console, "warn").mockImplementationOnce(() => {});
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      // The secret error is expected for a passkey: the dialog stays open.
+      expect(console.warn).toHaveBeenCalledWith(passkeySecretError);
+      expect(props.dialogContext.open).not.toHaveBeenCalledWith(NotifyError, expect.anything());
+      expect(props.onClose).not.toHaveBeenCalled();
+      // The passkey form is displayed
+      expect(page.sectionItemSelected.textContent).toStrictEqual("Passkey");
+      expect(page.name.value).toStrictEqual(props.resource.metadata.name);
+      expect(page.username.value).toStrictEqual(props.resource.metadata.username);
+      expect(page.passkeyDomain.value).toStrictEqual(props.resource.metadata.rp_id);
+      expect(page.passkeyPrfSupport.value).toStrictEqual("Enabled");
+      expect(page.password).toBeNull();
+      // No secret can be added to a passkey
+      expect(page.addSecret.hasAttribute("disabled")).toBeTruthy();
+    });
+
+    it("As a signed-in user I should be able to rename a passkey without sending any secret", async () => {
+      expect.assertions(4);
+      const props = defaultPasskeyProps();
+      mockContextRequest(props.context, () => {
+        throw passkeySecretError;
+      });
+      jest.spyOn(console, "warn").mockImplementationOnce(() => {});
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      await page.fillInput(page.name, "Renamed passkey");
+      await page.click(page.saveButton);
+
+      const resourceDtoExpected = {
+        id: props.resource.id,
+        expired: null,
+        folder_parent_id: null,
+        resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
+        metadata: {
+          object_type: ResourceMetadataEntity.METADATA_OBJECT_TYPE,
+          name: "Renamed passkey",
+          username: props.resource.metadata.username,
+          resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
+          uris: props.resource.metadata.uris,
+          description: props.resource.metadata.description,
+          rp_id: props.resource.metadata.rp_id,
+          credential_id: props.resource.metadata.credential_id,
+          prf_support: props.resource.metadata.prf_support,
+        },
+      };
+
+      // expectations
+      expect(props.onSubmit).toHaveBeenCalledTimes(1);
+      expect(props.onSubmit.mock.calls[0][0].toResourceDto()).toStrictEqual(resourceDtoExpected);
+      expect(props.onSubmit.mock.calls[0][0].toSecretDto()).toBeNull();
+      expect(props.onSubmit.mock.calls[0][1]).toBeNull();
     });
   });
 });
