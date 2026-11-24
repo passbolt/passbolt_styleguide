@@ -20,6 +20,9 @@ import { withAppContext } from "../../../shared/context/AppContext/AppContext";
 /** The error the background gives when the site excludes a passkey the user already holds. */
 const PASSKEY_CREDENTIAL_EXCLUDED_ERROR = "PasskeyCredentialExcludedError";
 
+/** The error the background gives when the site could not register a passkey passbolt saved, or may have saved. */
+const PASSKEY_NOT_REGISTERED_ERROR = "PasskeyNotRegisteredError";
+
 /**
  * Asks the user whether to save in passbolt the passkey a site wants to register. Closing the window hands the
  * request back to the browser.
@@ -40,6 +43,7 @@ class PasskeyCreatePage extends React.Component {
       request: null, // The site and account of the request
       processing: false,
       isAlreadySaved: false, // The site excludes a passkey the user already holds
+      isNotRegistered: false, // The passkey is or may be saved, but the site could not register it
       errorMessage: null,
     };
   }
@@ -81,7 +85,7 @@ class PasskeyCreatePage extends React.Component {
    * @returns {Promise<void>}
    */
   async handleSave() {
-    this.setState({ processing: true });
+    this.setState({ processing: true, errorMessage: null });
     // The passkey is saved while the window may lose the focus to the site, which must not close it meanwhile.
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
     this.props.context.setWindowBlurBehaviour(false);
@@ -95,8 +99,9 @@ class PasskeyCreatePage extends React.Component {
   }
 
   /**
-   * Show why the passkey was not saved; the site is already told so. When the user cancelled the passphrase prompt,
-   * the request still waits: the user may save again or leave the request to the browser.
+   * Show why the passkey was not saved. When the passkey is already saved, or is or may be saved but not registered,
+   * the site is already told so. Otherwise nothing was saved and the request still waits: the user may save again or
+   * leave the request to the browser.
    * @param {Error} error The error.
    */
   handleSaveError(error) {
@@ -104,6 +109,8 @@ class PasskeyCreatePage extends React.Component {
       this.setState({ processing: false });
     } else if (error.name === PASSKEY_CREDENTIAL_EXCLUDED_ERROR) {
       this.setState({ processing: false, isAlreadySaved: true });
+    } else if (error.name === PASSKEY_NOT_REGISTERED_ERROR) {
+      this.setState({ processing: false, isNotRegistered: true, errorMessage: error.message });
     } else {
       this.setState({ processing: false, errorMessage: error.message });
     }
@@ -122,7 +129,8 @@ class PasskeyCreatePage extends React.Component {
    * @returns {boolean}
    */
   get isEnded() {
-    return this.state.isAlreadySaved || Boolean(this.state.errorMessage);
+    const isRequestMissing = !this.state.request && Boolean(this.state.errorMessage);
+    return this.state.isAlreadySaved || this.state.isNotRegistered || isRequestMissing;
   }
 
   /**
