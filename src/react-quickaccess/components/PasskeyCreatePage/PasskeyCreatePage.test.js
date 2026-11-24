@@ -37,7 +37,7 @@ describe("PasskeyCreatePage", () => {
     mockCreateRequest(props.context);
     const page = await renderWithRequest(props);
     expect(page.title.textContent).toStrictEqual("Save a passkey for example.com");
-    expect(page.name.textContent).toStrictEqual("Example");
+    expect(page.name.value).toStrictEqual("Example");
     expect(page.userName.textContent).toStrictEqual("ada@example.com");
     expect(page.userDisplayName.textContent).toStrictEqual("Ada Lovelace");
     expect(page.hint.textContent).toStrictEqual("Close this window to use a security key or another passkey.");
@@ -53,8 +53,8 @@ describe("PasskeyCreatePage", () => {
       defaultPasskeyCreateRequestDto({ name: markup, user_name: `${rightToLeftOverride}evil` }),
     );
     const page = await renderWithRequest(props);
-    expect(page.name.textContent).toStrictEqual(markup);
-    expect(page.name.querySelector("img")).toBeNull();
+    expect(page.name.value).toStrictEqual(markup);
+    expect(page.name.parentElement.querySelector("img")).toBeNull();
     expect(page.userName.firstElementChild.tagName).toStrictEqual("BDI");
   });
 
@@ -66,9 +66,32 @@ describe("PasskeyCreatePage", () => {
     props.context.port.addRequestListener("passbolt.passkey.create", create);
     const page = await renderWithRequest(props);
     await page.clickOnSave();
-    expect(create.mock.calls[0][0]).toStrictEqual(props.requestId);
+    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.requestId, "Example"]);
     expect(props.context.setWindowBlurBehaviour).toHaveBeenCalledWith(false);
     expect(props.context.closeWindow).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["a name of my choice", "Work account"],
+    ["no name", ""],
+  ])("As a signed-in user, I should save the passkey with %s", async (_, name) => {
+    expect.assertions(1);
+    const props = defaultProps();
+    mockCreateRequest(props.context);
+    const create = jest.fn();
+    props.context.port.addRequestListener("passbolt.passkey.create", create);
+    const page = await renderWithRequest(props);
+    await page.fillName(name);
+    await page.clickOnSave();
+    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.requestId, name]);
+  });
+
+  it("As a signed-in user, I should not type a name longer than a resource name can be", async () => {
+    expect.assertions(1);
+    const props = defaultProps();
+    mockCreateRequest(props.context);
+    const page = await renderWithRequest(props);
+    expect(page.name.maxLength).toStrictEqual(255);
   });
 
   it("As a signed-in user, I should be told when a passkey for this account is already saved", async () => {
