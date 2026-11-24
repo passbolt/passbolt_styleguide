@@ -90,18 +90,18 @@ class PasskeyCreatePage extends React.Component {
       await this.props.context.closeWindow();
     } catch (error) {
       this.props.context.setWindowBlurBehaviour(currentWindowBlurState);
-      await this.handleSaveError(error);
+      this.handleSaveError(error);
     }
   }
 
   /**
-   * Show why the passkey was not saved, or close the window when the user cancelled. The site is already told so.
+   * Show why the passkey was not saved; the site is already told so. When the user cancelled the passphrase prompt,
+   * the request still waits: the user may save again or leave the request to the browser.
    * @param {Error} error The error.
-   * @returns {Promise<void>}
    */
-  async handleSaveError(error) {
+  handleSaveError(error) {
     if (error.name === "UserAbortsOperationError") {
-      await this.props.context.closeWindow();
+      this.setState({ processing: false });
     } else if (error.name === PASSKEY_CREDENTIAL_EXCLUDED_ERROR) {
       this.setState({ processing: false, isAlreadySaved: true });
     } else {
