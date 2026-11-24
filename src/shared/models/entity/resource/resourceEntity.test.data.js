@@ -252,6 +252,7 @@ export const resourcePasskeyDto = (data = {}, options = {}) =>
     {
       resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
       metadata: defaultResourceMetadataDto({
+        rp_id: "example.com",
         resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
         name: "Example passkey",
         username: "ada@example.com",
