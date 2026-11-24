@@ -16,6 +16,7 @@ import PropTypes from "prop-types";
 import { Trans, withTranslation } from "react-i18next";
 import SpinnerSVG from "../../../img/svg/spinner.svg";
 import { withAppContext } from "../../../shared/context/AppContext/AppContext";
+import { RESOURCE_NAME_MAX_LENGTH } from "../../../shared/constants/inputs.const";
 
 /** The error the background gives when the site excludes a passkey the user already holds. */
 const PASSKEY_CREDENTIAL_EXCLUDED_ERROR = "PasskeyCredentialExcludedError";
@@ -41,6 +42,7 @@ class PasskeyCreatePage extends React.Component {
   get defaultState() {
     return {
       request: null, // The site and account of the request
+      name: "", // The name the passkey is saved with
       processing: false,
       isAlreadySaved: false, // The site excludes a passkey the user already holds
       isNotRegistered: false, // The passkey is or may be saved, but the site could not register it
@@ -54,6 +56,7 @@ class PasskeyCreatePage extends React.Component {
   bindCallbacks() {
     this.handleSave = this.handleSave.bind(this);
     this.handleClose = this.handleClose.bind(this);
+    this.handleNameChange = this.handleNameChange.bind(this);
   }
 
   /**
@@ -67,7 +70,7 @@ class PasskeyCreatePage extends React.Component {
         "passbolt.passkey.get-pending-request",
         this.props.requestId,
       );
-      this.setState({ request });
+      this.setState({ request, name: request.name });
     } catch (error) {
       this.setState({ errorMessage: error.message });
     }
@@ -90,7 +93,7 @@ class PasskeyCreatePage extends React.Component {
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
     this.props.context.setWindowBlurBehaviour(false);
     try {
-      await this.props.context.port.request("passbolt.passkey.create", this.props.requestId);
+      await this.props.context.port.request("passbolt.passkey.create", this.props.requestId, this.state.name);
       await this.props.context.closeWindow();
     } catch (error) {
       this.props.context.setWindowBlurBehaviour(currentWindowBlurState);
@@ -114,6 +117,14 @@ class PasskeyCreatePage extends React.Component {
     } else {
       this.setState({ processing: false, errorMessage: error.message });
     }
+  }
+
+  /**
+   * Handle the change of the name. It may be left empty: the passkey is then saved without a name.
+   * @param {React.ChangeEvent<HTMLInputElement>} event The event.
+   */
+  handleNameChange(event) {
+    this.setState({ name: event.target.value });
   }
 
   /**
@@ -174,7 +185,24 @@ class PasskeyCreatePage extends React.Component {
               </Trans>
             </h1>
             <ul className="properties">
-              {this.renderProperty("name", <Trans>Name</Trans>, request.name)}
+              <li className="property name">
+                <div className="input text">
+                  <label htmlFor="name">
+                    <Trans>Name</Trans>
+                  </label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    className="fluid"
+                    value={this.state.name}
+                    onChange={this.handleNameChange}
+                    disabled={this.state.processing || this.isEnded}
+                    maxLength={RESOURCE_NAME_MAX_LENGTH}
+                    autoComplete="off"
+                  />
+                </div>
+              </li>
               {this.renderProperty("user-name", <Trans>Username</Trans>, request.user_name)}
               {this.renderProperty("user-display-name", <Trans>Display name</Trans>, request.user_display_name)}
             </ul>
