@@ -13,7 +13,7 @@
  */
 import React from "react";
 import PropTypes from "prop-types";
-import PasskeySVG from "../../../img/svg/passkey.svg";
+import PasskeySVG from "../../../img/third_party/passkey.svg";
 import { PASSKEY_AUTHENTICATOR_ICONS } from "../../models/passkey/aaguidIcons.data";
 import { normalizePasskeyAaguid } from "../../utils/passkeyAuthenticator";
 
