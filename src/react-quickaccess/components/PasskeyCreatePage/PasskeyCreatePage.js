@@ -113,7 +113,7 @@ class PasskeyCreatePage extends React.Component {
     } else if (error.name === PASSKEY_CREDENTIAL_EXCLUDED_ERROR) {
       this.setState({ processing: false, isAlreadySaved: true });
     } else if (error.name === PASSKEY_NOT_REGISTERED_ERROR) {
-      this.setState({ processing: false, isNotRegistered: true, errorMessage: error.message });
+      this.setState({ processing: false, isNotRegistered: true });
     } else {
       this.setState({ processing: false, errorMessage: error.message });
     }
@@ -211,6 +211,11 @@ class PasskeyCreatePage extends React.Component {
         {this.state.isAlreadySaved && (
           <p className="passkey-message already-saved">
             <Trans>A passkey for this account is already saved in passbolt.</Trans>
+          </p>
+        )}
+        {this.state.isNotRegistered && (
+          <p className="passkey-message not-registered">
+            <Trans>The passkey may be saved in passbolt, but the website could not register it.</Trans>
           </p>
         )}
         {this.state.errorMessage && <p className="passkey-message error-message">{this.state.errorMessage}</p>}

@@ -84,6 +84,13 @@ export default class PasskeyCreatePagePage {
   }
 
   /**
+   * Returns the message telling the website could not register the passkey
+   */
+  get notRegisteredMessage() {
+    return this._page.container.querySelector(".passkey-message.not-registered");
+  }
+
+  /**
    * Returns the error message
    */
   get errorMessage() {
