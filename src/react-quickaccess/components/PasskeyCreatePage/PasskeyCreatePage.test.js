@@ -90,8 +90,8 @@ describe("PasskeyCreatePage", () => {
     expect(props.context.closeWindow).not.toHaveBeenCalled();
   });
 
-  it("As a signed-in user, I should see why the passkey could not be saved", async () => {
-    expect.assertions(3);
+  it("As a signed-in user, I should see why the passkey could not be saved, and save again or use another authenticator", async () => {
+    expect.assertions(5);
     const props = defaultProps();
     mockCreateRequest(props.context);
     props.context.port.addRequestListener("passbolt.passkey.create", () => {
@@ -100,8 +100,46 @@ describe("PasskeyCreatePage", () => {
     const page = await renderWithRequest(props);
     await page.clickOnSave();
     expect(page.errorMessage.textContent).toStrictEqual("Could not save.");
-    expect(page.closeButton.textContent).toStrictEqual("Close");
+    expect(page.saveButton.disabled).toBe(false);
+    expect(page.useAnotherAuthenticatorButton.disabled).toBe(false);
+    expect(page.closeButton).toBeNull();
     expect(props.context.setWindowBlurBehaviour).toHaveBeenLastCalledWith(true);
+  });
+
+  it("As a signed-in user, I should save the passkey again after a failed save", async () => {
+    expect.assertions(2);
+    const props = defaultProps();
+    mockCreateRequest(props.context);
+    const create = jest
+      .fn()
+      .mockImplementationOnce(() => {
+        throw new Error("Could not save.");
+      })
+      .mockImplementationOnce(() => {});
+    props.context.port.addRequestListener("passbolt.passkey.create", create);
+    const page = await renderWithRequest(props);
+    await page.clickOnSave();
+    await page.clickOnSave();
+    expect(page.errorMessage).toBeNull();
+    expect(props.context.closeWindow).toHaveBeenCalledTimes(1);
+  });
+
+  it("As a signed-in user, I should only close the window when the site could not register the saved passkey", async () => {
+    expect.assertions(3);
+    const props = defaultProps();
+    mockCreateRequest(props.context);
+    props.context.port.addRequestListener("passbolt.passkey.create", () => {
+      const error = new Error("The passkey is saved in passbolt, but the website could not register it.");
+      error.name = "PasskeyNotRegisteredError";
+      throw error;
+    });
+    const page = await renderWithRequest(props);
+    await page.clickOnSave();
+    expect(page.errorMessage.textContent).toStrictEqual(
+      "The passkey is saved in passbolt, but the website could not register it.",
+    );
+    expect(page.closeButton.textContent).toStrictEqual("Close");
+    expect(page.saveButton).toBeNull();
   });
 
   it("As a signed-in user who cancels the passphrase prompt, I should be back on the save window", async () => {

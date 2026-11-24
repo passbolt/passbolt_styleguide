@@ -2,7 +2,14 @@ import React from "react";
 import { MemoryRouter } from "react-router-dom";
 import PropTypes from "prop-types";
 import PasskeyCreatePage from "./PasskeyCreatePage";
-import { defaultPasskeyCreateRequestDto, defaultProps, mockCreateRequest } from "./PasskeyCreatePage.test.data";
+import { within } from "@testing-library/dom";
+import { waitFor } from "@testing-library/react";
+import {
+  defaultPasskeyCreateRequestDto,
+  defaultProps,
+  mockCreateError,
+  mockCreateRequest,
+} from "./PasskeyCreatePage.test.data";
 import Header from "../Header/Header";
 import AppContext from "../../../shared/context/AppContext/AppContext";
 import { defaultAppContext } from "../../contexts/AppContext.test.data";
@@ -54,4 +61,40 @@ export const LongAndRightToLeftNames = {
   render: Template,
   args: defaultProps({ context: longNamesAppContext }),
   parameters: parameters,
+};
+
+/**
+ * Click on Save once the request is shown.
+ * @param {{canvasElement: HTMLElement}} story The story.
+ * @returns {Promise<void>}
+ */
+const clickOnSave = async ({ canvasElement }) => {
+  const saveButton = await waitFor(() => within(canvasElement).getByRole("button", { name: "Save" }));
+  saveButton.click();
+};
+
+const saveErrorAppContext = defaultAppContext();
+mockCreateRequest(saveErrorAppContext);
+mockCreateError(saveErrorAppContext, "Unable to reach the server, you are not connected to the network");
+
+export const SaveError = {
+  render: Template,
+  args: defaultProps({ context: saveErrorAppContext }),
+  parameters: parameters,
+  play: clickOnSave,
+};
+
+const notRegisteredAppContext = defaultAppContext();
+mockCreateRequest(notRegisteredAppContext);
+mockCreateError(
+  notRegisteredAppContext,
+  "The passkey may be saved in passbolt, but the website could not register it.",
+  "PasskeyNotRegisteredError",
+);
+
+export const NotRegistered = {
+  render: Template,
+  args: defaultProps({ context: notRegisteredAppContext }),
+  parameters: parameters,
+  play: clickOnSave,
 };
