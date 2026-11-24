@@ -25,6 +25,7 @@ import ResourceTypeEntity from "../../../../shared/models/entity/resourceType/re
 import AddResourceUris from "./AddResourceUris";
 import AddResourceAppearance from "./AddResourceAppearance";
 import AddResourceCustomFields from "./AddResourceCustomFields";
+import AddResourcePasskey from "./AddResourcePasskey";
 
 /**
  * The component orchestrates the resource form edition and creation.
@@ -88,6 +89,10 @@ class OrchestrateResourceForm extends Component {
             errors={this.props.errors}
             disabled={this.props.disabled}
           />
+        );
+      case ResourceEditCreateFormEnumerationTypes.PASSKEY:
+        return (
+          <AddResourcePasskey resource={this.props.resource} />
         );
       case ResourceEditCreateFormEnumerationTypes.DESCRIPTION:
         return (
