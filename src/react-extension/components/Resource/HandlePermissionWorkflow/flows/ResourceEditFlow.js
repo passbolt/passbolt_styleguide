@@ -67,7 +67,6 @@ export class ResourceEditFlow extends AbstractPermissionFlow {
     this.pendingResourceSecret = null;
     this.editResourceDialogFocusBackListener = null;
     this.handleEditResourceSubmit = this.handleEditResourceSubmit.bind(this);
-    this.handleEditPasskeyResourceSubmit = this.handleEditPasskeyResourceSubmit.bind(this);
     this.handleEditResourceClose = this.handleEditResourceClose.bind(this);
     this.handleShareDialogConfirm = this.handleShareDialogConfirm.bind(this);
     this.handleShareDialogClose = this.handleShareDialogClose.bind(this);
@@ -118,18 +117,12 @@ export class ResourceEditFlow extends AbstractPermissionFlow {
    * EDIT_RESOURCE_OPEN state.
    */
   openEditResourceDialog() {
-    const editResourceDialogId = this.isPasskey
-      ? this.props.dialogContext.open(EditPasskeyResource, {
-          resource: this.props.resource,
-          onSubmit: this.handleEditPasskeyResourceSubmit,
-          onClose: this.handleEditResourceClose,
-        })
-      : this.props.dialogContext.open(EditResource, {
-          resource: this.props.resource,
-          onSubmit: this.handleEditResourceSubmit,
-          onClose: this.handleEditResourceClose,
-          setFocusBackListener: this.setFocusBackListener,
-        });
+    const editResourceDialogId = this.props.dialogContext.open(EditResource, {
+      resource: this.props.resource,
+      onSubmit: this.handleEditResourceSubmit,
+      onClose: this.handleEditResourceClose,
+      setFocusBackListener: this.setFocusBackListener,
+    });
     this.setState({ status: RESOURCE_EDIT_FLOW_STATUS.EDIT_RESOURCE_OPEN, editResourceDialogId: editResourceDialogId });
   }
 
@@ -165,15 +158,6 @@ export class ResourceEditFlow extends AbstractPermissionFlow {
    */
   async handleEditResourceSubmit(resourceFormEntity, secretDto) {
     await this.submitResource(resourceFormEntity.toResourceDto(), secretDto);
-  }
-
-  /**
-   * Handle the operator's submission of the passkey edition form: a metadata-only update.
-   * @param {object} resourceDto The resource DTO with the updated metadata.
-   * @returns {Promise<void>}
-   */
-  async handleEditPasskeyResourceSubmit(resourceDto) {
-    await this.submitResource(resourceDto, null);
   }
 
   /**

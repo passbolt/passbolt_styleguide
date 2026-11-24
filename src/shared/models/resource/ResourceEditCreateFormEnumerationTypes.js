@@ -26,4 +26,5 @@ export const ResourceEditCreateFormEnumerationTypes = {
   DESCRIPTION: "metadata.description",
   URIS: "metadata.uris",
   APPEARANCE: "metadata.icon",
+  PASSKEY: "secret.passkey",
 };

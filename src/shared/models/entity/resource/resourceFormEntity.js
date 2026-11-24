@@ -456,7 +456,7 @@ class ResourceFormEntity extends EntityV2 {
     if (this._metadata) {
       result.metadata = this.metadata.toDto(ResourceMetadataEntity.DEFAULT_CONTAIN);
       // Add manually custom fields in metadata if any in secret property
-      if (this.secret._customFields) {
+      if (this.secret?._customFields) {
         result.metadata.custom_fields = this.secret._customFields.toMetadataDto();
       }
     }
@@ -672,6 +672,15 @@ class ResourceFormEntity extends EntityV2 {
   }
 
   /**
+   * Remove the associated secret if the entity is a passkey resource form entity
+   */
+  removePasskeySecret() {
+    if (this.secret instanceof SecretDataV5PasskeyEntity) {
+      delete this._secret;
+    }
+  }
+
+  /**
    * Remove metadata that are set but not in use anymore.
    * i.e. a username is set on password form but password secret has been removed.
    *
@@ -681,7 +690,7 @@ class ResourceFormEntity extends EntityV2 {
    */
   removeUnusedNonEmptyMetadata() {
     const currentResourceType = this.resourceTypes.getFirstById(this.resourceTypeId);
-    if (!currentResourceType.hasPassword()) {
+    if (!currentResourceType.hasPassword() && !currentResourceType.hasPasskey()) {
       this.metadata.unset("username");
     }
   }
