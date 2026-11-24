@@ -1,3 +1,4 @@
-# v5.18.2
+# v5.19.0-alpha.3
 
-Fixes alignement in the left sidebar folder tree
+Release version of the Styleguide package that includes:
+- Passkey alpha suport 
