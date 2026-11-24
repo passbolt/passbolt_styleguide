@@ -15,13 +15,13 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { Trans, withTranslation } from "react-i18next";
-
 import { withResourceWorkspace } from "../../../contexts/ResourceWorkspaceContext";
 import { withClipboard } from "../../../contexts/Clipboard/ManagedClipboardServiceProvider";
 import { isRpIdOfUrl } from "../../../../shared/utils/passkeyRpIdUtils";
-
 import CaretDownSVG from "../../../../img/svg/caret_down.svg";
 import CaretRightSVG from "../../../../img/svg/caret_right.svg";
+import sanitizeUrl, { urlProtocols } from "../../../lib/Sanitize/sanitizeUrl";
+import DisplayResourceUrisBadge from "../../Resource/DisplayResourceUrisBadge/DisplayResourceUrisBadge";
 
 /**
  * Passkey section of the resource details: the website and account the passkey signs in to. The secret (private key)
@@ -42,6 +42,7 @@ class DisplayResourceDetailsPasskey extends React.Component {
     this.handleTitleClick = this.handleTitleClick.bind(this);
     this.handleUsernameClick = this.handleUsernameClick.bind(this);
     this.handleWebsiteClick = this.handleWebsiteClick.bind(this);
+    this.handleGoToResourceUriClick = this.handleGoToResourceUriClick.bind(this);
   }
 
   /**
@@ -50,6 +51,48 @@ class DisplayResourceDetailsPasskey extends React.Component {
    */
   get resource() {
     return this.props.resourceWorkspaceContext.details.resource;
+  }
+
+  /**
+   * The relying party id the passkey is bound to, null if the metadata uris do not name one.
+   * This is not the same a URI, the rpId is required to define by which domain the key could be used.
+   * The passkey could be used on a website `example.com` with a rpId `login.example.com`
+   * @returns {string|null}
+   */
+  get rpId() {
+    return this.resource.metadata.rp_id;
+  }
+
+  /**
+   * Get the main uri. The URI is not the same as the rp_id even though they can look alike.
+   * This is used to define a URI on where to open a tab in order to use the resource.
+   * The URL the user is redirected could be `example.com` while the rpId is for `login.example.com`
+   * @return {string}
+   */
+  get mainUri() {
+    return this.resource.metadata.uris?.[0] ?? null;
+  }
+
+  /**
+   * the resource safe uri
+   * @return {string}
+   */
+  get safeUri() {
+    const mainUri = this.mainUri;
+    const isSaneUrl = sanitizeUrl(mainUri, {
+      whiteListedProtocols: [urlProtocols.HTTPS],
+      defaultProtocol: "",
+    });
+
+    return isSaneUrl && isRpIdOfUrl(this.rpId, mainUri);
+  }
+
+  /**
+   * Get the additional uris
+   * @return {Array<string>}
+   */
+  get additionalUris() {
+    return this.resource.metadata.uris?.slice(1);
   }
 
   /**
@@ -73,8 +116,15 @@ class DisplayResourceDetailsPasskey extends React.Component {
   /**
    * Handle the website click.
    */
-  handleWebsiteClick() {
-    this.props.resourceWorkspaceContext.onGoToResourceUriRequested(this.resource.metadata.uris[0]);
+  async handleWebsiteClick() {
+    await this.props.clipboardContext.copy(this.rpId, this.translate("The website has been copied to clipboard."));
+  }
+
+  /**
+   * Whenever the user wants to follow a resource uri.
+   */
+  handleGoToResourceUriClick() {
+    this.props.resourceWorkspaceContext.onGoToResourceUriRequested(this.mainUri);
   }
 
   /**
@@ -90,9 +140,9 @@ class DisplayResourceDetailsPasskey extends React.Component {
    * @returns {JSX}
    */
   render() {
-    const rpId = this.resource.metadata.passkey?.rp_id;
-    // The link opens the first uri, so it is shown only when that uri belongs to the domain it is labelled with.
-    const isLink = isRpIdOfUrl(rpId, this.resource.metadata.uris?.[0]);
+    const rpId = this.rpId;
+    const hasPrfSupport = Boolean(this.resource.metadata.prf_support);
+    const additionalUris = this.additionalUris;
 
     return (
       <div className="detailed-passkey accordion sidebar-section">
@@ -110,28 +160,43 @@ class DisplayResourceDetailsPasskey extends React.Component {
         {this.state.open && (
           <div className="accordion-content">
             <div className="information-label">
-              <span className="website label">
-                <Trans>Website</Trans>
-              </span>
               <span className="username label">
                 <Trans>Username</Trans>
               </span>
+              <span className="website label">
+                <Trans>Website</Trans>
+              </span>
+              <span className="uri label">
+                <Trans>URI</Trans>
+              </span>
+              <span className="prf-support label">
+                <Trans>PRF support</Trans>
+              </span>
             </div>
             <div className="information-value">
-              <span className="website value">
-                {isLink ? (
-                  <button type="button" className="link no-border" onClick={this.handleWebsiteClick}>
-                    <span>{rpId}</span>
-                  </button>
-                ) : (
-                  <span>{rpId}</span>
-                )}
-              </span>
-              <span className="username value">
-                <button type="button" className="no-border" onClick={this.handleUsernameClick}>
-                  <span>{this.resource.metadata.username}</span>
+            <span className="username value">
+              <button type="button" className="no-border" onClick={this.handleUsernameClick}>
+                <span>{this.resource.metadata.username}</span>
+              </button>
+            </span>
+            <span className="website value">
+              <button type="button" className="link no-border" onClick={this.handleWebsiteClick}>
+                <span>{rpId}</span>
+              </button>
+            </span>
+            <span className="uri value">
+              {this.safeUri ? (
+                <button type="button" className="link no-border" onClick={this.handleGoToResourceUriClick}>
+                  <span>{this.mainUri}</span>
                 </button>
-              </span>
+              ) : (
+                <span>{this.mainUri}</span>
+              )}
+              {additionalUris?.length > 0 && <DisplayResourceUrisBadge additionalUris={additionalUris} />}
+            </span>
+            <span className="prf-support value">
+              {hasPrfSupport ? <Trans>Enabled</Trans> : <Trans>Disabled</Trans>}
+            </span>
             </div>
           </div>
         )}
