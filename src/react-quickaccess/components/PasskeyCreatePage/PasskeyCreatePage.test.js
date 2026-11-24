@@ -104,8 +104,8 @@ describe("PasskeyCreatePage", () => {
     expect(props.context.setWindowBlurBehaviour).toHaveBeenLastCalledWith(true);
   });
 
-  it("As a signed-in user who cancels the passphrase prompt, the window should close", async () => {
-    expect.assertions(2);
+  it("As a signed-in user who cancels the passphrase prompt, I should be back on the save window", async () => {
+    expect.assertions(4);
     const props = defaultProps();
     mockCreateRequest(props.context);
     props.context.port.addRequestListener("passbolt.passkey.create", () => {
@@ -115,8 +115,10 @@ describe("PasskeyCreatePage", () => {
     });
     const page = await renderWithRequest(props);
     await page.clickOnSave();
-    expect(props.context.closeWindow).toHaveBeenCalledTimes(1);
+    expect(props.context.closeWindow).not.toHaveBeenCalled();
     expect(page.errorMessage).toBeNull();
+    expect(page.saveButton.disabled).toBe(false);
+    expect(page.useAnotherAuthenticatorButton.disabled).toBe(false);
   });
 
   it("As a signed-in user, the window should restore its blur behaviour after a failed save", async () => {
