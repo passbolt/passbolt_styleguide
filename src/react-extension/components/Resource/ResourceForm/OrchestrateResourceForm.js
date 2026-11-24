@@ -91,9 +91,7 @@ class OrchestrateResourceForm extends Component {
           />
         );
       case ResourceEditCreateFormEnumerationTypes.PASSKEY:
-        return (
-          <AddResourcePasskey resource={this.props.resource} />
-        );
+        return <AddResourcePasskey resource={this.props.resource} />;
       case ResourceEditCreateFormEnumerationTypes.DESCRIPTION:
         return (
           <AddResourceDescription
