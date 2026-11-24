@@ -163,7 +163,7 @@ class DisplayResourceDetailsPasskey extends React.Component {
               <span className="username label">
                 <Trans>Username</Trans>
               </span>
-              <span className="website label">
+              <span className="domain label">
                 <Trans>Domain</Trans>
               </span>
               <span className="uri label">
@@ -179,7 +179,7 @@ class DisplayResourceDetailsPasskey extends React.Component {
                 <span>{this.resource.metadata.username}</span>
               </button>
             </span>
-            <span className="website value">
+            <span className="domain value">
               <button type="button" className="link no-border" onClick={this.handleWebsiteClick}>
                 <span>{rpId}</span>
               </button>
