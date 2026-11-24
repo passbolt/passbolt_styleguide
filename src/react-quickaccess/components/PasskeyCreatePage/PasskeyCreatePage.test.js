@@ -13,7 +13,12 @@
  */
 import { waitForTrue } from "../../../../test/utils/waitFor";
 import PasskeyCreatePagePage from "./PasskeyCreatePage.test.page";
-import { defaultPasskeyCreateRequestDto, defaultProps, mockCreateRequest } from "./PasskeyCreatePage.test.data";
+import {
+  defaultPasskeyCreateRequestDto,
+  defaultProps,
+  mockCreateError,
+  mockCreateRequest,
+} from "./PasskeyCreatePage.test.data";
 
 beforeEach(() => {
   jest.resetModules();
@@ -148,19 +153,16 @@ describe("PasskeyCreatePage", () => {
   });
 
   it("As a signed-in user, I should only close the window when the site could not register the saved passkey", async () => {
-    expect.assertions(3);
+    expect.assertions(4);
     const props = defaultProps();
     mockCreateRequest(props.context);
-    props.context.port.addRequestListener("passbolt.passkey.create", () => {
-      const error = new Error("The passkey is saved in passbolt, but the website could not register it.");
-      error.name = "PasskeyNotRegisteredError";
-      throw error;
-    });
+    mockCreateError(props.context, "The passkey may be saved in passbolt.", "PasskeyNotRegisteredError");
     const page = await renderWithRequest(props);
     await page.clickOnSave();
-    expect(page.errorMessage.textContent).toStrictEqual(
-      "The passkey is saved in passbolt, but the website could not register it.",
+    expect(page.notRegisteredMessage.textContent).toStrictEqual(
+      "The passkey may be saved in passbolt, but the website could not register it.",
     );
+    expect(page.errorMessage).toBeNull();
     expect(page.closeButton.textContent).toStrictEqual("Close");
     expect(page.saveButton).toBeNull();
   });
