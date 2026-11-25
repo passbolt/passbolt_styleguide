@@ -93,7 +93,6 @@ export default class DisplayResourceDetailsPasskeyPage {
     return this._page.container.querySelector(".information-label .uri.label").textContent;
   }
 
-
   /**
    * Returns the uri button
    */
@@ -107,7 +106,6 @@ export default class DisplayResourceDetailsPasskeyPage {
   get prfSupportLabel() {
     return this._page.container.querySelector(".information-label .prf-support.label").textContent;
   }
-
 
   /**
    * Returns the prf support value
