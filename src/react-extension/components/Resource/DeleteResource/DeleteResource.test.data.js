@@ -64,17 +64,6 @@ export function propsWithPasskeyResource() {
 }
 
 /**
- * Props with two passkey resources selected
- * @returns {*}
- */
-export function propsWithTwoPasskeyResources() {
-  return {
-    ...propsWithPasskeyResource(),
-    resources: [resourcePasskeyDto(), resourcePasskeyDto()],
-  };
-}
-
-/**
  * Mocked list of resources
  */
 export const resourcesMock = [
