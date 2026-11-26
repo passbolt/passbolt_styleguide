@@ -5,7 +5,7 @@ const I18nextExtractionPlugin = require("./config/webpack.i18n");
 const { buildLessEntries, lessRule, lessMinimizer, themesJsonPlugin } = require("./config/webpack.less");
 
 const isDevelopment = process.env.NODE_ENV === "development";
-const isCi = Boolean(process.env.CI); // Skip the translations extraction in CI pipelines
+const isCi = process.env.CI == "true"; // Skip the translations extraction in CI pipelines
 
 module.exports = {
   mode: isDevelopment ? "development" : "production",
