@@ -103,11 +103,7 @@ class DeleteResourcePageObject {
   }
 
   get passkeyNotice() {
-    return this._container.querySelector(".form-content .delete-passkey-notice");
-  }
-
-  get passkeyPrfNotice() {
-    return this._container.querySelector(".form-content .delete-passkey-prf-notice");
+    return this._container.querySelector(".message.warning");
   }
 
   get errorDialog() {
