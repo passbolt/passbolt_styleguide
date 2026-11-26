@@ -24,7 +24,7 @@ class AddResourcePasskey extends Component {
    * =============================================================
    */
   render() {
-    const prfSupportText = this.props.resource?.metadata?.prf_support
+    const prfSupportText = this.props.resource?.metadata?.passkey.prf_support
       ? this.props.t("Enabled")
       : this.props.t("Disabled");
 
@@ -67,7 +67,7 @@ class AddResourcePasskey extends Component {
                 maxLength="255"
                 autoComplete="off"
                 placeholder={this.props.t("Domain")}
-                value={this.props.resource?.metadata?.rp_id}
+                value={this.props.resource?.metadata?.passkey.rp_id}
               />
             </div>
 
