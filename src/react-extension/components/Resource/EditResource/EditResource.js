@@ -49,9 +49,13 @@ import CustomFieldsCollection from "../../../../shared/models/entity/customField
 class EditResource extends Component {
   constructor(props) {
     super(props);
-    this.state = this.defaultState;
     this.bindCallbacks();
-    this.initializeResourceForm();
+    if (this.isAPasskeyForm) {
+      this.state = this.initializeResourcePasskeyForm();
+    } else {
+      this.state = this.defaultState;
+      this.initializeResourceForm();
+    }
   }
 
   /**
@@ -95,6 +99,33 @@ class EditResource extends Component {
   }
 
   /**
+   * Initialize resource form ass a passkey form
+   * @returns {object}
+   */
+  initializeResourcePasskeyForm() {
+    /*
+     * structuredClone (Node > 17) will create a deep clone to not modify the object in reference
+     * Warning: if the object has function this will throw an error
+     */
+    const resourceDto = structuredClone(this.props.resource);
+    const resourceType = this.props.resourceTypes.getFirstById(this.props.resource.resource_type_id);
+
+    this.resourceFormEntity = new ResourceFormEntity(resourceDto, {
+      validate: false,
+      resourceTypes: this.props.resourceTypes,
+    });
+
+    // this.state is used directly as this method is called from the constructor and this is not running in a promise
+    // it avoid a crash from React as the first rendering did not occur yet.
+    return Object.assign(this.defaultState, {
+      isSecretDecrypting: false,
+      resource: this.resourceFormEntity.toDto(),
+      resourceType: resourceType,
+      resourceFormSelected: ResourceEditCreateFormEnumerationTypes.PASSKEY,
+    });
+  }
+
+  /**
    * Initialize resource form
    * @returns {Promise<void>}
    */
@@ -107,18 +138,7 @@ class EditResource extends Component {
       const resourceDto = structuredClone(this.props.resource);
       const resourceType = this.props.resourceTypes.getFirstById(this.props.resource.resource_type_id);
 
-      let secret;
-      try {
-        // The secret may not be decrypted for passkeys as it's forbidden for the user to access it.
-        // An "if" statement is better but a try/catch block is necessary to enforce the use of "await",
-        // otherwise React crashes because later `setState` is called before the first render.
-        secret = await this.getDecryptedSecret();
-      } catch (error) {
-        if (!this.isAPasskeyForm) {
-          throw error;
-        }
-        console.warn(error);
-      }
+      const secret = await this.getDecryptedSecret();
 
       this.mergeCustomFieldsMetadataAndSecret(resourceDto, secret);
       resourceDto.secret = secret;

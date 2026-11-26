@@ -56,8 +56,13 @@ export function defaultProps(data = {}) {
  * @returns {{context: object, resource: object}}
  */
 export function withoutPrfSupportProps(data = {}) {
+  const resource = passkeyResourceFormDto(data);
+  resource.metadata.passkey.prf_support = false;
+
   const defaultData = defaultProps({
-    resource: passkeyResourceFormDto({ prf_support: false }),
+    ...data,
+    resource: resource,
   });
-  return Object.assign(defaultData, data);
+
+  return defaultData;
 }
