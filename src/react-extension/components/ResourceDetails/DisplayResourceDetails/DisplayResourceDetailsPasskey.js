@@ -60,7 +60,7 @@ class DisplayResourceDetailsPasskey extends React.Component {
    * @returns {string|null}
    */
   get rpId() {
-    return this.resource.metadata.rp_id;
+    return this.resource.metadata?.passkey.rp_id;
   }
 
   /**
@@ -141,7 +141,7 @@ class DisplayResourceDetailsPasskey extends React.Component {
    */
   render() {
     const rpId = this.rpId;
-    const hasPrfSupport = Boolean(this.resource.metadata.prf_support);
+    const hasPrfSupport = Boolean(this.resource.metadata.passkey.prf_support);
     const additionalUris = this.additionalUris;
 
     return (
@@ -174,29 +174,29 @@ class DisplayResourceDetailsPasskey extends React.Component {
               </span>
             </div>
             <div className="information-value">
-            <span className="username value">
-              <button type="button" className="no-border" onClick={this.handleUsernameClick}>
-                <span>{this.resource.metadata.username}</span>
-              </button>
-            </span>
-            <span className="domain value">
-              <button type="button" className="link no-border" onClick={this.handleWebsiteClick}>
-                <span>{rpId}</span>
-              </button>
-            </span>
-            <span className="uri value">
-              {this.safeUri ? (
-                <button type="button" className="link no-border" onClick={this.handleGoToResourceUriClick}>
-                  <span>{this.mainUri}</span>
+              <span className="username value">
+                <button type="button" className="no-border" onClick={this.handleUsernameClick}>
+                  <span>{this.resource.metadata.username}</span>
                 </button>
-              ) : (
-                <span>{this.mainUri}</span>
-              )}
-              {additionalUris?.length > 0 && <DisplayResourceUrisBadge additionalUris={additionalUris} />}
-            </span>
-            <span className="prf-support value">
-              {hasPrfSupport ? <Trans>Enabled</Trans> : <Trans>Disabled</Trans>}
-            </span>
+              </span>
+              <span className="domain value">
+                <button type="button" className="link no-border" onClick={this.handleWebsiteClick}>
+                  <span>{rpId}</span>
+                </button>
+              </span>
+              <span className="uri value">
+                {this.safeUri ? (
+                  <button type="button" className="link no-border" onClick={this.handleGoToResourceUriClick}>
+                    <span>{this.mainUri}</span>
+                  </button>
+                ) : (
+                  <span>{this.mainUri}</span>
+                )}
+                {additionalUris?.length > 0 && <DisplayResourceUrisBadge additionalUris={additionalUris} />}
+              </span>
+              <span className="prf-support value">
+                {hasPrfSupport ? <Trans>Enabled</Trans> : <Trans>Disabled</Trans>}
+              </span>
             </div>
           </div>
         )}
