@@ -365,6 +365,45 @@ describe("FieldClassificationService", () => {
       });
     });
 
+    describe("webauthn autocomplete (declaredByWebauthn)", () => {
+      it("should classify a text field with the lone webauthn token as USERNAME at the AUTOCOMPLETE tier", () => {
+        expect.assertions(1);
+
+        expect(FieldClassificationService.classify(defaultField({ autoComplete: "webauthn" }))).toStrictEqual({
+          role: FieldRole.USERNAME,
+          tier: Tier.AUTOCOMPLETE,
+        });
+      });
+
+      it("should keep a type=password field with the lone webauthn token as PASSWORD", () => {
+        expect.assertions(1);
+
+        expect(
+          FieldClassificationService.classify(defaultField({ type: "password", autoComplete: "webauthn" })),
+        ).toStrictEqual({
+          role: FieldRole.PASSWORD,
+          tier: Tier.INPUT_TYPE,
+        });
+      });
+
+      it("should keep the role declared by the token the webauthn token sits with", () => {
+        expect.assertions(2);
+
+        expect(FieldClassificationService.classify(defaultField({ autoComplete: "email webauthn" }))).toStrictEqual({
+          role: FieldRole.EMAIL,
+          tier: Tier.AUTOCOMPLETE,
+        });
+        expect(
+          FieldClassificationService.classify(
+            defaultField({ type: "password", autoComplete: "current-password webauthn" }),
+          ),
+        ).toStrictEqual({
+          role: FieldRole.CURRENT_PASSWORD,
+          tier: Tier.AUTOCOMPLETE,
+        });
+      });
+    });
+
     describe("ignore veto (non-credential utilities)", () => {
       it("should veto a search-typed field carrying an identifier token to OTHER", () => {
         expect.assertions(1);

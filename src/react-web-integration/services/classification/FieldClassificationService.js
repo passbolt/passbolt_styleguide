@@ -49,6 +49,7 @@ class FieldClassificationService {
       FieldClassificationService.declaredBySawf,
       FieldClassificationService.declaredByAutocomplete,
       FieldClassificationService.byInputType,
+      FieldClassificationService.declaredByWebauthn,
       FieldClassificationService.ignoreVeto,
       FieldClassificationService.byExplicitLabel,
       FieldClassificationService.byAttributeKeyword,
@@ -186,6 +187,19 @@ class FieldClassificationService {
     }
     if (field.type === "email") {
       return { role: FieldRole.EMAIL, tier: Tier.INPUT_TYPE };
+    }
+    return null;
+  }
+
+  /**
+   * Returns USERNAME when the autocomplete attribute holds the `webauthn` token, which alone maps to no role.
+   * Runs after the input type, so a password or email field keeps its role.
+   * @param {FieldScraping} field The field.
+   * @returns {{role: string, tier: number}|null} A webauthn decision, or null.
+   */
+  static declaredByWebauthn(field) {
+    if (FieldFeatureService.autoCompleteHasWebauthn(field)) {
+      return { role: FieldRole.USERNAME, tier: Tier.AUTOCOMPLETE };
     }
     return null;
   }

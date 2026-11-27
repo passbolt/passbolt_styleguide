@@ -213,7 +213,7 @@ class DisplayInFormMenu extends React.Component {
    * @return {JSX.Element[]}
    */
   get filledUsernameMenuItems() {
-    const usernameMenuItems = this.usernameSuggestionsItems;
+    const usernameMenuItems = this.suggestionsItems;
     if (this.canCreateCredentials) {
       usernameMenuItems.push(this.saveAsNewCredentialItem);
     }
@@ -226,7 +226,7 @@ class DisplayInFormMenu extends React.Component {
    * @return {JSX.Element[]}
    */
   get emptyUsernameMenuItems() {
-    const usernameMenuItems = this.usernameSuggestionsItems;
+    const usernameMenuItems = this.suggestionsItems;
     if (this.canCreateCredentials) {
       usernameMenuItems.push(this.createNewCredentialItem);
     }
@@ -239,7 +239,7 @@ class DisplayInFormMenu extends React.Component {
    * @return {JSX.Element[]}
    */
   get filledPasswordMenuItems() {
-    const passwordMenuItems = this.suggestedResourcesItems;
+    const passwordMenuItems = this.suggestionsItems;
     if (this.canCreateCredentials) {
       passwordMenuItems.push(this.saveAsNewCredentialItem);
     }
@@ -252,7 +252,7 @@ class DisplayInFormMenu extends React.Component {
    * @return {JSX.Element[]}
    */
   get emptyPasswordMenuItems() {
-    const passwordMenuItems = this.suggestedResourcesItems;
+    const passwordMenuItems = this.suggestionsItems;
     if (this.canCreateCredentials) {
       passwordMenuItems.push(this.generateNewPasswordItem);
       passwordMenuItems.push(this.createNewCredentialItem);
@@ -266,7 +266,7 @@ class DisplayInFormMenu extends React.Component {
    * @return {JSX.Element[]}
    */
   get OTPMenuItems() {
-    return [...this.suggestedResourcesItems, this.browseCredentialsItem];
+    return [...this.suggestionsItems, this.browseCredentialsItem];
   }
 
   /**
@@ -340,11 +340,11 @@ class DisplayInFormMenu extends React.Component {
   }
 
   /**
-   * Returns the suggestions of a username field: the passkeys the page asks for, then the suggested resources, each
+   * Returns the suggestions of the field: the passkeys the page asks for, then the suggested resources, each
    * group under its label when both are offered.
    * @return {JSX.Element[]}
    */
-  get usernameSuggestionsItems() {
+  get suggestionsItems() {
     const suggestedPasskeys = this.state.configuration.suggestedPasskeys || [];
     if (suggestedPasskeys.length === 0) {
       return this.suggestedResourcesItems;
