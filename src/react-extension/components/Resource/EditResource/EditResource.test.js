@@ -2422,5 +2422,25 @@ describe("See the Create Resource", () => {
       expect(props.onSubmit.mock.calls[0][0].toSecretDto()).toBeNull();
       expect(props.onSubmit.mock.calls[0][1]).toBeNull();
     });
+
+    it("As a signed-in user I should never request the passkey secret while editing it", async () => {
+      expect.assertions(3);
+      const props = defaultPasskeyProps();
+      // Spy before mounting: the secret would be requested from the constructor.
+      jest.spyOn(props.context.port, "request");
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      await page.fillInput(page.name, "Renamed passkey");
+      await page.click(page.saveButton);
+
+      // expectations
+      expect(props.onSubmit).toHaveBeenCalledTimes(1);
+      expect(props.onSubmit.mock.calls[0][1]).toBeNull();
+      expect(props.context.port.request).not.toHaveBeenCalledWith(
+        "passbolt.secret.find-by-resource-id",
+        expect.anything(),
+      );
+    });
   });
 });
