@@ -17,14 +17,13 @@ import PropTypes from "prop-types";
 import { Trans, withTranslation } from "react-i18next";
 import { withResourceWorkspace } from "../../../contexts/ResourceWorkspaceContext";
 import { withClipboard } from "../../../contexts/Clipboard/ManagedClipboardServiceProvider";
-import { isRpIdOfUrl } from "../../../../shared/utils/passkeyRpIdUtils";
 import CaretDownSVG from "../../../../img/svg/caret_down.svg";
 import CaretRightSVG from "../../../../img/svg/caret_right.svg";
 import sanitizeUrl, { urlProtocols } from "../../../lib/Sanitize/sanitizeUrl";
 import DisplayResourceUrisBadge from "../../Resource/DisplayResourceUrisBadge/DisplayResourceUrisBadge";
 
 /**
- * Passkey section of the resource details: the website and account the passkey signs in to. The secret (private key)
+ * Passkey section of the resource details: the domain and account the passkey signs in to. The secret (private key)
  * is never requested.
  */
 class DisplayResourceDetailsPasskey extends React.Component {
@@ -41,7 +40,7 @@ class DisplayResourceDetailsPasskey extends React.Component {
   bindCallbacks() {
     this.handleTitleClick = this.handleTitleClick.bind(this);
     this.handleUsernameClick = this.handleUsernameClick.bind(this);
-    this.handleWebsiteClick = this.handleWebsiteClick.bind(this);
+    this.handleDomainClick = this.handleDomainClick.bind(this);
     this.handleGoToResourceUriClick = this.handleGoToResourceUriClick.bind(this);
   }
 
@@ -56,11 +55,11 @@ class DisplayResourceDetailsPasskey extends React.Component {
   /**
    * The relying party id the passkey is bound to, null if the metadata uris do not name one.
    * This is not the same a URI, the rpId is required to define by which domain the key could be used.
-   * The passkey could be used on a website `example.com` with a rpId `login.example.com`
+   * The passkey could be used on a domain `login.example.com` with a rpId `example.com`
    * @returns {string|null}
    */
   get rpId() {
-    return this.resource.metadata?.passkey.rp_id;
+    return this.resource.metadata.passkey?.rp_id;
   }
 
   /**
@@ -75,16 +74,13 @@ class DisplayResourceDetailsPasskey extends React.Component {
 
   /**
    * the resource safe uri
-   * @return {string}
+   * @return {boolean}
    */
   get safeUri() {
-    const mainUri = this.mainUri;
-    const isSaneUrl = sanitizeUrl(mainUri, {
+    return sanitizeUrl(this.mainUri, {
       whiteListedProtocols: [urlProtocols.HTTPS],
       defaultProtocol: "",
     });
-
-    return isSaneUrl && isRpIdOfUrl(this.rpId, mainUri);
   }
 
   /**
@@ -114,9 +110,9 @@ class DisplayResourceDetailsPasskey extends React.Component {
   }
 
   /**
-   * Handle the website click.
+   * Handle the domain click.
    */
-  async handleWebsiteClick() {
+  async handleDomainClick() {
     await this.props.clipboardContext.copy(this.rpId, this.translate("The domain has been copied to clipboard."));
   }
 
@@ -141,7 +137,7 @@ class DisplayResourceDetailsPasskey extends React.Component {
    */
   render() {
     const rpId = this.rpId;
-    const hasPrfSupport = Boolean(this.resource.metadata.passkey.prf_support);
+    const hasPrfSupport = Boolean(this.resource.metadata.passkey?.prf_support);
     const additionalUris = this.additionalUris;
 
     return (
@@ -180,7 +176,7 @@ class DisplayResourceDetailsPasskey extends React.Component {
                 </button>
               </span>
               <span className="domain value">
-                <button type="button" className="link no-border" onClick={this.handleWebsiteClick}>
+                <button type="button" className="no-border" onClick={this.handleDomainClick}>
                   <span>{rpId}</span>
                 </button>
               </span>
