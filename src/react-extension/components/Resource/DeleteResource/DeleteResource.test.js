@@ -20,6 +20,7 @@ import {
   defaultPropsOneResource,
   defaultPropsMultipleResource,
   propsWithPasskeyResource,
+  propsWithSinglePasskeyResource,
 } from "./DeleteResource.test.data";
 import DeleteResourcePage from "./DeleteResource.test.page";
 import { fireEvent } from "@testing-library/react";
@@ -150,6 +151,17 @@ describe("See Password Delete Dialog", () => {
   });
 
   describe("As LU I am told to remove a deleted passkey from the website", () => {
+    it("As LU I should see the passkey notice when deleting a single passkey", () => {
+      expect.assertions(3);
+      const props = propsWithSinglePasskeyResource();
+      page = new DeleteResourcePage(props);
+      expect(page.deleteResourcePageObject.dialogTitle.textContent).toBe("Delete resource?");
+      expect(page.deleteResourcePageObject.resourceName.textContent).toBe(props.resources[0].metadata.name);
+      expect(page.deleteResourcePageObject.passkeyNotice.textContent).toContain(
+        "Warning: Passkeys will remain active on their respective websites until you delete them there.",
+      );
+    });
+
     it("As LU I should see the passkey notice when a passkey is among the resources to delete", () => {
       expect.assertions(1);
       page = new DeleteResourcePage(propsWithPasskeyResource());
