@@ -199,6 +199,14 @@ class DisplayContentTypesAllowedContentTypesAdministration extends Component {
   }
 
   /**
+   * Can the organisation use the passkey resource types.
+   * @returns {boolean}
+   */
+  get canUsePasskeyResourceTypes() {
+    return this.props.context.siteSettings.canIUse("passkeyResourceTypes");
+  }
+
+  /**
    * Handle form submission that can be trigger when hitting `enter`
    * @param {Event} event The html event triggering the form submit.
    */
@@ -608,55 +616,57 @@ class DisplayContentTypesAllowedContentTypesAdministration extends Component {
                         )}
                       </label>
                     </span>
-                    <span
-                      className={`input checkbox form-element ${errors?.hasError("passkey_v5") && "error"} ${!errors?.hasError("passkey_v5") && warnings?.hasError("passkey_v5") && "warning"}`}
-                    >
-                      <input
-                        type="checkbox"
-                        id="passkeyV5Input"
-                        className="checkbox"
-                        name="passkey_v5"
-                        onChange={this.handleInputChange}
-                        checked={this.state.settings.passkey_v5}
-                        disabled={this.isInputDisabled(
-                          this.state.settings.passkey_v5_count,
-                          this.state.settings.passkey_v5,
-                        )}
-                      />
-                      <label htmlFor="passkeyV5Input">
-                        {this.addTooltipOnDisabledElement(
-                          <div className="allow-content-type-item">
-                            <PasskeySVG />
-                            <span className="name">
-                              <Trans>Passkey</Trans>
-                            </span>
-                            <span className="info">
-                              {this.props.t(`({{count}} resources)`, { count: this.state.settings.passkey_v5_count })}
-                            </span>
-                          </div>,
-                          this.isInputDisabled(this.state.settings.passkey_v5_count, this.state.settings.passkey_v5),
-                        )}
-                        {errors?.hasError("passkey_v5", "has_content") && (
-                          <div className="error-message">
-                            <Trans>Passkey content type is disabled but there are existing passkey resources.</Trans>
-                          </div>
-                        )}
-                        {!errors?.hasError("passkey_v5") && (
-                          <>
-                            {warnings?.hasError("passkey_v5", "active_metadata_key") && (
-                              <div className="warning-message">
-                                <Trans>No active metadata key defined.</Trans>
-                              </div>
-                            )}
-                            {warnings?.hasError("passkey_v5", "is_creation_not_alowed") && (
-                              <div className="warning-message">
-                                <Trans>Creation of content type v5 is not allowed.</Trans>
-                              </div>
-                            )}
-                          </>
-                        )}
-                      </label>
-                    </span>
+                    {this.canUsePasskeyResourceTypes && (
+                      <span
+                        className={`input checkbox form-element ${errors?.hasError("passkey_v5") && "error"} ${!errors?.hasError("passkey_v5") && warnings?.hasError("passkey_v5") && "warning"}`}
+                      >
+                        <input
+                          type="checkbox"
+                          id="passkeyV5Input"
+                          className="checkbox"
+                          name="passkey_v5"
+                          onChange={this.handleInputChange}
+                          checked={this.state.settings.passkey_v5}
+                          disabled={this.isInputDisabled(
+                            this.state.settings.passkey_v5_count,
+                            this.state.settings.passkey_v5,
+                          )}
+                        />
+                        <label htmlFor="passkeyV5Input">
+                          {this.addTooltipOnDisabledElement(
+                            <div className="allow-content-type-item">
+                              <PasskeySVG />
+                              <span className="name">
+                                <Trans>Passkey</Trans>
+                              </span>
+                              <span className="info">
+                                {this.props.t(`({{count}} resources)`, { count: this.state.settings.passkey_v5_count })}
+                              </span>
+                            </div>,
+                            this.isInputDisabled(this.state.settings.passkey_v5_count, this.state.settings.passkey_v5),
+                          )}
+                          {errors?.hasError("passkey_v5", "has_content") && (
+                            <div className="error-message">
+                              <Trans>Passkey content type is disabled but there are existing passkey resources.</Trans>
+                            </div>
+                          )}
+                          {!errors?.hasError("passkey_v5") && (
+                            <>
+                              {warnings?.hasError("passkey_v5", "active_metadata_key") && (
+                                <div className="warning-message">
+                                  <Trans>No active metadata key defined.</Trans>
+                                </div>
+                              )}
+                              {warnings?.hasError("passkey_v5", "is_creation_not_alowed") && (
+                                <div className="warning-message">
+                                  <Trans>Creation of content type v5 is not allowed.</Trans>
+                                </div>
+                              )}
+                            </>
+                          )}
+                        </label>
+                      </span>
+                    )}
                   </div>
                 </>
               )}
