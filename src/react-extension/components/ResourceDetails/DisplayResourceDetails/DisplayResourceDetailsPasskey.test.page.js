@@ -52,24 +52,24 @@ export default class DisplayResourceDetailsPasskeyPage {
   }
 
   /**
-   * Returns the website label
+   * Returns the domain label
    */
-  get websiteLabel() {
-    return this._page.container.querySelector(".information-label .website.label").textContent;
+  get domainLabel() {
+    return this._page.container.querySelector(".information-label .domain.label").textContent;
   }
 
   /**
-   * Returns the website button
+   * Returns the domain button
    */
-  get website() {
-    return this._page.container.querySelector(".information-value .website.value button");
+  get domain() {
+    return this._page.container.querySelector(".information-value .domain.value button");
   }
 
   /**
-   * Returns the website value
+   * Returns the domain value
    */
-  get websiteValue() {
-    return this._page.container.querySelector(".information-value .website.value");
+  get domainValue() {
+    return this._page.container.querySelector(".information-value .domain.value");
   }
 
   /**
@@ -84,6 +84,34 @@ export default class DisplayResourceDetailsPasskeyPage {
    */
   get username() {
     return this._page.container.querySelector(".information-value .username.value button");
+  }
+
+  /**
+   * Returns the uri label
+   */
+  get uriLabel() {
+    return this._page.container.querySelector(".information-label .uri.label").textContent;
+  }
+
+  /**
+   * Returns the uri button
+   */
+  get uri() {
+    return this._page.container.querySelector(".information-value .uri.value button");
+  }
+
+  /**
+   * Returns the PRF support label
+   */
+  get prfSupportLabel() {
+    return this._page.container.querySelector(".information-label .prf-support.label").textContent;
+  }
+
+  /**
+   * Returns the prf support value
+   */
+  get prfSupport() {
+    return this._page.container.querySelector(".information-value .prf-support.value");
   }
 
   /**

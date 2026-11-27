@@ -32,7 +32,7 @@ import TotpSVG from "../../../../img/svg/totp.svg";
 import TablePropertiesSVG from "../../../../img/svg/table_properties.svg";
 import NoteSVG from "../../../../img/svg/notes.svg";
 import PinCodeSVG from "../../../../img/svg/pin.svg";
-import FingerprintSVG from "../../../../img/svg/fingerprint.svg";
+import PasskeySVG from "../../../../img/svg/passkey.svg";
 
 class DisplayContentTypesAllowedContentTypesAdministration extends Component {
   /** @type {ResourceTypesFormEntity}*/
@@ -626,7 +626,7 @@ class DisplayContentTypesAllowedContentTypesAdministration extends Component {
                       <label htmlFor="passkeyV5Input">
                         {this.addTooltipOnDisabledElement(
                           <div className="allow-content-type-item">
-                            <FingerprintSVG />
+                            <PasskeySVG />
                             <span className="name">
                               <Trans>Passkey</Trans>
                             </span>

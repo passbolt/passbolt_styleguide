@@ -33,19 +33,31 @@ describe("DisplayResourceDetailsPasskey", () => {
   });
 
   describe("As LU I can see the passkey section", () => {
-    it("I should see the website and username of the passkey", async () => {
-      expect.assertions(5);
+    it("I should see the domain and username of the passkey", async () => {
+      expect.assertions(9);
 
       const page = new DisplayResourceDetailsPasskeyPage(props);
 
       expect(page.title.textContent).toEqual("Passkey");
-      expect(page.websiteLabel).toEqual("Website");
-      expect(page.website.textContent).toEqual("example.com");
+      expect(page.domainLabel).toEqual("Domain");
+      expect(page.domain.textContent).toEqual("example.com");
       expect(page.usernameLabel).toEqual("Username");
       expect(page.username.textContent).toEqual("ada@example.com");
+      expect(page.uriLabel).toEqual("URI");
+      expect(page.uri.textContent).toEqual("https://example.com");
+      expect(page.prfSupportLabel).toEqual("PRF support");
+      expect(page.prfSupport.textContent).toEqual("Enabled");
     });
 
-    it("I should see the website of the passkey without a link if it has no uris", async () => {
+    it("I should PRF support disabled on passkey that does not support it", async () => {
+      expect.assertions(1);
+      props.resourceWorkspaceContext.details.resource.metadata.passkey.prf_support = false;
+
+      const page = new DisplayResourceDetailsPasskeyPage(props);
+      expect(page.prfSupport.textContent).toEqual("Disabled");
+    });
+
+    it("I should see the domain of the passkey", async () => {
       expect.assertions(2);
 
       const resource = resourcePasskeyDto({
@@ -56,12 +68,12 @@ describe("DisplayResourceDetailsPasskey", () => {
       });
       const page = new DisplayResourceDetailsPasskeyPage(props);
 
-      expect(page.website).toBeNull();
-      expect(page.websiteValue.textContent).toEqual("example.com");
+      expect(page.domain).not.toBeNull();
+      expect(page.domainValue.textContent).toEqual("example.com");
     });
 
     it("I should see the website of the passkey without a link if its first uri is on another site", async () => {
-      expect.assertions(2);
+      expect.assertions(1);
 
       const resource = resourcePasskeyDto({
         metadata: defaultResourceMetadataDto({
@@ -74,8 +86,7 @@ describe("DisplayResourceDetailsPasskey", () => {
       });
       const page = new DisplayResourceDetailsPasskeyPage(props);
 
-      expect(page.website).toBeNull();
-      expect(page.websiteValue.textContent).toEqual("example.com");
+      expect(page.domainValue.textContent).toEqual("example.com");
     });
 
     it("I should be able to close the passkey section", async () => {
@@ -101,12 +112,24 @@ describe("DisplayResourceDetailsPasskey", () => {
       );
     });
 
-    it("I should be able to open the website", async () => {
+    it("I should be able to copy the domain to clipboard", async () => {
       expect.assertions(1);
 
       const page = new DisplayResourceDetailsPasskeyPage(props);
 
-      await page.click(page.website);
+      await page.click(page.domain);
+      expect(props.clipboardContext.copy).toHaveBeenCalledWith(
+        "example.com",
+        "The domain has been copied to clipboard.",
+      );
+    });
+
+    it("I should be able to open the URI", async () => {
+      expect.assertions(1);
+
+      const page = new DisplayResourceDetailsPasskeyPage(props);
+
+      await page.click(page.uri);
       expect(props.resourceWorkspaceContext.onGoToResourceUriRequested).toHaveBeenCalledWith("https://example.com");
     });
   });
