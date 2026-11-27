@@ -115,8 +115,8 @@ class EditResource extends Component {
       resourceTypes: this.props.resourceTypes,
     });
 
-    // this.state is used directly as this method is called from the constructor and this is not running in a promise
-    // it avoid a crash from React as the first rendering did not occur yet.
+    // The state to applied is returned as this method should be called from the constructor.
+    // As it's not using any promise a setState would apply before the first rendering which crashes React
     return Object.assign(this.defaultState, {
       isSecretDecrypting: false,
       resource: this.resourceFormEntity.toDto(),
@@ -193,6 +193,10 @@ class EditResource extends Component {
    * Whenever the component has been mounted
    */
   async componentDidMount() {
+    if (this.isAPasskeyForm) {
+      return;
+    }
+
     const [, policies] = await Promise.all([
       this.props.passwordExpiryContext.findSettings(),
       this.props.passwordPoliciesContext.loadPolicies(),
@@ -527,7 +531,7 @@ class EditResource extends Component {
    */
   async save(resource) {
     if (this.isAPasskeyForm) {
-      //passkey does not handle secret, so we skip everything
+      // passkey does not handle secret, so we skip everything
       await this.props.onSubmit(resource, null);
       return;
     }

@@ -616,7 +616,7 @@ class SelectResourceForm extends Component {
                   <button
                     type="button"
                     className="no-border"
-                    id="secret-password-tab"
+                    id="secret-passkey-tab"
                     disabled={this.props.disabled}
                     onClick={(event) => this.handleSelectForm(event, ResourceEditCreateFormEnumerationTypes.PASSKEY)}
                   >

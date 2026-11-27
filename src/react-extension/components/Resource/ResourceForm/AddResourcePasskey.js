@@ -9,13 +9,12 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.0.0
+ * @since         5.19.0
  */
 
 import React, { Component } from "react";
 import PropTypes from "prop-types";
 import { Trans, withTranslation } from "react-i18next";
-import { withAppContext } from "../../../../shared/context/AppContext/AppContext";
 
 class AddResourcePasskey extends Component {
   /*
@@ -24,7 +23,7 @@ class AddResourcePasskey extends Component {
    * =============================================================
    */
   render() {
-    const prfSupportText = this.props.resource?.metadata?.passkey.prf_support
+    const prfSupportText = this.props.resource.metadata?.passkey?.prf_support
       ? this.props.t("Enabled")
       : this.props.t("Disabled");
 
@@ -47,10 +46,7 @@ class AddResourcePasskey extends Component {
                 name="metadata.username"
                 type="text"
                 className="fluid"
-                maxLength="255"
-                autoComplete="off"
-                placeholder={this.props.t("Username")}
-                value={this.props.resource?.metadata?.username}
+                value={this.props.resource.metadata?.username}
               />
             </div>
 
@@ -61,13 +57,10 @@ class AddResourcePasskey extends Component {
               <input
                 id="resource-domain"
                 disabled={true}
-                name="metadata.rp_id"
+                name="metadata.passkey.rp_id"
                 type="text"
                 className="fluid"
-                maxLength="255"
-                autoComplete="off"
-                placeholder={this.props.t("Domain")}
-                value={this.props.resource?.metadata?.passkey.rp_id}
+                value={this.props.resource.metadata?.passkey?.rp_id}
               />
             </div>
 
@@ -78,11 +71,9 @@ class AddResourcePasskey extends Component {
               <input
                 id="resource-prf-support"
                 disabled={true}
-                name="metadata.prf_support"
+                name="metadata.passkey.prf_support"
                 type="text"
                 className="fluid"
-                maxLength="255"
-                autoComplete="off"
                 value={prfSupportText}
               />
             </div>
@@ -94,9 +85,8 @@ class AddResourcePasskey extends Component {
 }
 
 AddResourcePasskey.propTypes = {
-  context: PropTypes.any, // The app context
   resource: PropTypes.object, // The resource to edit or create
   t: PropTypes.func, // The translation function
 };
 
-export default withAppContext(withTranslation("common")(AddResourcePasskey));
+export default withTranslation("common")(AddResourcePasskey);
