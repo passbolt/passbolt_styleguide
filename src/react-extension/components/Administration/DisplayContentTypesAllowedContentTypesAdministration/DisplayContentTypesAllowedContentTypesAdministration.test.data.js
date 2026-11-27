@@ -36,6 +36,8 @@ import {
 } from "../../../../shared/models/entity/resourceType/resourceTypeEntity.test.data";
 import { AdministrationWorkspaceMenuTypes } from "../../../contexts/AdministrationWorkspaceContext";
 import { defaultAdministrationWorkspaceContext } from "../../../contexts/AdministrationWorkspaceContext.test.data";
+import SiteSettingsEntity from "../../../../shared/models/entity/siteSettings/siteSettingsEntity";
+import { passkeyResourceTypesDisabledSiteSettings } from "../../../../shared/models/entity/siteSettings/siteSettingsEntity.test.data";
 
 /**
  * Default props.
@@ -108,5 +110,13 @@ export const withOnlyTotpV4Enabled = (props = {}) =>
     metadataSettingsServiceWorkerService: {
       findTypesSettings: () => new MetadataTypesSettingsEntity(defaultMetadataTypesSettingsV50FreshDto()),
     },
+    ...props,
+  });
+
+export const withPasskeyResourceTypesDisabled = (props = {}) =>
+  defaultProps({
+    context: defaultAdministratorAppContext({
+      siteSettings: new SiteSettingsEntity(passkeyResourceTypesDisabledSiteSettings()),
+    }),
     ...props,
   });
