@@ -89,8 +89,8 @@ describe("PasskeySelectPage", () => {
     expect(props.context.closeWindow).toHaveBeenCalledTimes(1);
   });
 
-  it("As a signed-in user, I should see why the site could not be signed in", async () => {
-    expect.assertions(4);
+  it("As a signed-in user, I should see why the site could not be signed in, and pick a passkey again or use another authenticator", async () => {
+    expect.assertions(7);
     const props = defaultProps();
     mockGetRequest(props.context);
     props.context.port.addRequestListener("passbolt.passkey.authenticate", () => {
@@ -99,9 +99,29 @@ describe("PasskeySelectPage", () => {
     const page = await renderWithRequest(props);
     await page.clickOnPasskey(0);
     expect(page.errorMessage.textContent).toStrictEqual("The passkey cannot be used.");
-    expect(page.closeButton.textContent).toStrictEqual("Close");
-    expect(page.passkeyButton(0).disabled).toStrictEqual(true);
+    expect(page.closeButton).toBeNull();
+    expect(page.passkeyButton(0).disabled).toStrictEqual(false);
+    expect(page.passkeyButton(1).disabled).toStrictEqual(false);
+    expect(page.cancelButton.disabled).toStrictEqual(false);
+    expect(props.context.closeWindow).not.toHaveBeenCalled();
     expect(props.context.setWindowBlurBehaviour).toHaveBeenLastCalledWith(true);
+  });
+
+  it("As a signed-in user, I should sign in with a passkey again after a failed sign-in", async () => {
+    expect.assertions(4);
+    const props = defaultProps();
+    mockGetRequest(props.context);
+    const authenticate = jest.fn().mockImplementationOnce(() => {
+      throw new Error("The passkey cannot be used.");
+    });
+    props.context.port.addRequestListener("passbolt.passkey.authenticate", authenticate);
+    const page = await renderWithRequest(props);
+    await page.clickOnPasskey(0);
+    await page.clickOnPasskey(1);
+    expect(authenticate).toHaveBeenCalledTimes(2);
+    expect(authenticate.mock.calls[1][1]).toStrictEqual("f848277c-5398-58f8-a82a-72397af2d450");
+    expect(page.errorMessage).toBeNull();
+    expect(props.context.closeWindow).toHaveBeenCalledTimes(1);
   });
 
   it("As a signed-in user who cancels the passphrase prompt, I should be able to pick a passkey again", async () => {

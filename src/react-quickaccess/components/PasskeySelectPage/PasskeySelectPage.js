@@ -79,7 +79,7 @@ class PasskeySelectPage extends React.Component {
    * @returns {Promise<void>}
    */
   async handleSelect(passkeyId) {
-    this.setState({ processingPasskeyId: passkeyId });
+    this.setState({ processingPasskeyId: passkeyId, errorMessage: null });
     // The site is signed in while the window may lose the focus to it, which must not close it meanwhile.
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
     this.props.context.setWindowBlurBehaviour(false);
@@ -93,8 +93,8 @@ class PasskeySelectPage extends React.Component {
   }
 
   /**
-   * Show why the site could not be signed in; the site is already told so. When the user cancelled the passphrase
-   * prompt, the request still waits: the user may pick another passkey or leave the request to the browser.
+   * Show why the site could not be signed in. The request still waits: the user may pick a passkey again or leave the
+   * request to the browser. When the user cancelled the passphrase prompt, there is nothing to show.
    * @param {Error} error The error.
    */
   handleSelectError(error) {
@@ -114,11 +114,11 @@ class PasskeySelectPage extends React.Component {
   }
 
   /**
-   * Whether the request is ended and the window only offers to close.
+   * Whether the pending request could not be loaded and the window only offers to close.
    * @returns {boolean}
    */
   get isEnded() {
-    return Boolean(this.state.errorMessage);
+    return !this.state.request && Boolean(this.state.errorMessage);
   }
 
   /**
@@ -144,7 +144,7 @@ class PasskeySelectPage extends React.Component {
                 type="button"
                 className={`passkey-entry ${isProcessing ? "processing" : ""}`}
                 onClick={() => this.handleSelect(passkey.id)}
-                disabled={this.isProcessing || this.isEnded}
+                disabled={this.isProcessing}
               >
                 <span className="teaser-image" aria-hidden="true">
                   <PasskeyTypeSVG />
@@ -186,11 +186,9 @@ class PasskeySelectPage extends React.Component {
                 Sign in to <bdi id="rp-id">{{ rpId }}</bdi>
               </Trans>
             </h1>
-            {!this.isEnded && (
-              <p className="passkey-message instruction">
-                <Trans>Choose the passkey to sign in with.</Trans>
-              </p>
-            )}
+            <p className="passkey-message instruction">
+              <Trans>Choose the passkey to sign in with.</Trans>
+            </p>
             <div className="index-list">
               <div className="list-container">{this.renderPasskeys()}</div>
             </div>
