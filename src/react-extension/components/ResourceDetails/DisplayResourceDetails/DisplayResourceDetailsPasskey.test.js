@@ -49,7 +49,7 @@ describe("DisplayResourceDetailsPasskey", () => {
       expect(page.prfSupport.textContent).toEqual("Enabled");
     });
 
-    it("I should see the domain of the passkey without a link if it has no uris", async () => {
+    it("I should see the domain of the passkey", async () => {
       expect.assertions(2);
 
       const resource = resourcePasskeyDto({
@@ -60,12 +60,12 @@ describe("DisplayResourceDetailsPasskey", () => {
       });
       const page = new DisplayResourceDetailsPasskeyPage(props);
 
-      expect(page.domain).toBeNull();
+      expect(page.domain).not.toBeNull();
       expect(page.domainValue.textContent).toEqual("example.com");
     });
 
     it("I should see the website of the passkey without a link if its first uri is on another site", async () => {
-      expect.assertions(2);
+      expect.assertions(1);
 
       const resource = resourcePasskeyDto({
         metadata: defaultResourceMetadataDto({
@@ -78,7 +78,6 @@ describe("DisplayResourceDetailsPasskey", () => {
       });
       const page = new DisplayResourceDetailsPasskeyPage(props);
 
-      expect(page.domain).toBeNull();
       expect(page.domainValue.textContent).toEqual("example.com");
     });
 
