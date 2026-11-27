@@ -235,17 +235,25 @@ describe("AskInFormMenuDisplay", () => {
       await waitFor(() => expect(page.iconCount).toEqual("5+"));
     });
 
-    it("As a logged in user on a password field, I should not ask for the count when the page's passkey request changes", async () => {
+    it("As a logged in user on a password field, I should see the count the background returns when the page's passkey request changes", async () => {
       const context = getContextWithAuthenticatedUserAndResources();
       context.fieldType = "password";
       jest.spyOn(context.port, "request");
 
-      new AskInFormMenuDisplayTestPage(context);
+      const page = new AskInFormMenuDisplayTestPage(context);
 
       await waitFor(() => expect(context.port.request).toHaveBeenCalledTimes(2));
+      expect(page.iconCount).toEqual("4");
+
       await context.port.emit("passbolt.passkey.conditional-request-changed");
 
-      expect(context.port.request).toHaveBeenCalledTimes(2);
+      await waitFor(() => expect(context.port.request).toHaveBeenCalledTimes(4));
+      expect(context.port.request).toHaveBeenLastCalledWith(
+        "passbolt.in-form-cta.suggested-resources",
+        "password",
+        false,
+      );
+      expect(page.iconCount).toEqual("4");
     });
 
     it("As a logged in user on a field asking for a passkey, I should ask for the count with the passkey flag", async () => {

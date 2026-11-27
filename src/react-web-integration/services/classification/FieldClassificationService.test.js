@@ -366,12 +366,34 @@ describe("FieldClassificationService", () => {
     });
 
     describe("webauthn autocomplete (declaredByWebauthn)", () => {
-      it("should classify a text field with the lone webauthn token as USERNAME at the AUTOCOMPLETE tier", () => {
+      it("should classify a text field with the lone webauthn token as USERNAME at the ATTRIBUTE_KEYWORD tier", () => {
         expect.assertions(1);
 
         expect(FieldClassificationService.classify(defaultField({ autoComplete: "webauthn" }))).toStrictEqual({
           role: FieldRole.USERNAME,
-          tier: Tier.AUTOCOMPLETE,
+          tier: Tier.ATTRIBUTE_KEYWORD,
+        });
+      });
+
+      it("should let the ignore veto win over the lone webauthn token", () => {
+        expect.assertions(1);
+
+        expect(
+          FieldClassificationService.classify(defaultField({ name: "search", autoComplete: "webauthn" })),
+        ).toStrictEqual({
+          role: FieldRole.OTHER,
+          tier: Tier.ATTRIBUTE_KEYWORD,
+        });
+      });
+
+      it("should let a label name the role of a field carrying the lone webauthn token", () => {
+        expect.assertions(1);
+
+        expect(
+          FieldClassificationService.classify(defaultField({ labelText: "Email", autoComplete: "webauthn" })),
+        ).toStrictEqual({
+          role: FieldRole.EMAIL,
+          tier: Tier.EXPLICIT_LABEL,
         });
       });
 
