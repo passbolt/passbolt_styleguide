@@ -66,6 +66,13 @@ export default class DisplayResourceDetailsPasskeyPage {
   }
 
   /**
+   * Returns the domain value
+   */
+  get domainValue() {
+    return this._page.container.querySelector(".information-value .domain.value");
+  }
+
+  /**
    * Returns the website value
    */
   get websiteValue() {
