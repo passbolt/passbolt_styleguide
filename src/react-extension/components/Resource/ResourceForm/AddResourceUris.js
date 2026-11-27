@@ -182,8 +182,8 @@ class AddResourceUris extends Component {
               </label>
               {this.hasMultipleUris &&
                 this.additionalUris.map((uri, index) => (
-                  <>
-                    <div key={index} className="additional-uri-wrapper">
+                  <Fragment key={index}>
+                    <div className="additional-uri-wrapper">
                       <input
                         id={`resource-additional-uri-${index + 1}`}
                         autoFocus={index + 1 === this.additionalUris.length}
@@ -218,7 +218,7 @@ class AddResourceUris extends Component {
                         <Trans>this is the maximum size for this field, make sure your data was not truncated.</Trans>
                       </div>
                     )}
-                  </>
+                  </Fragment>
                 ))}
             </div>
             <div className="uri-add">

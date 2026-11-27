@@ -49,9 +49,13 @@ import CustomFieldsCollection from "../../../../shared/models/entity/customField
 class EditResource extends Component {
   constructor(props) {
     super(props);
-    this.initializeResourceForm();
-    this.state = this.defaultState;
     this.bindCallbacks();
+    if (this.isAPasskeyForm) {
+      this.state = this.initializeResourcePasskeyForm();
+    } else {
+      this.state = this.defaultState;
+      this.initializeResourceForm();
+    }
   }
 
   /**
@@ -95,6 +99,33 @@ class EditResource extends Component {
   }
 
   /**
+   * Initialize resource form ass a passkey form
+   * @returns {object}
+   */
+  initializeResourcePasskeyForm() {
+    /*
+     * structuredClone (Node > 17) will create a deep clone to not modify the object in reference
+     * Warning: if the object has function this will throw an error
+     */
+    const resourceDto = structuredClone(this.props.resource);
+    const resourceType = this.props.resourceTypes.getFirstById(this.props.resource.resource_type_id);
+
+    this.resourceFormEntity = new ResourceFormEntity(resourceDto, {
+      validate: false,
+      resourceTypes: this.props.resourceTypes,
+    });
+
+    // The state to applied is returned as this method should be called from the constructor.
+    // As it's not using any promise a setState would apply before the first rendering which crashes React
+    return Object.assign(this.defaultState, {
+      isSecretDecrypting: false,
+      resource: this.resourceFormEntity.toDto(),
+      resourceType: resourceType,
+      resourceFormSelected: ResourceEditCreateFormEnumerationTypes.PASSKEY,
+    });
+  }
+
+  /**
    * Initialize resource form
    * @returns {Promise<void>}
    */
@@ -105,7 +136,10 @@ class EditResource extends Component {
        * Warning: if the object has function this will throw an error
        */
       const resourceDto = structuredClone(this.props.resource);
+      const resourceType = this.props.resourceTypes.getFirstById(this.props.resource.resource_type_id);
+
       const secret = await this.getDecryptedSecret();
+
       this.mergeCustomFieldsMetadataAndSecret(resourceDto, secret);
       resourceDto.secret = secret;
       this.resourceFormEntity = new ResourceFormEntity(resourceDto, {
@@ -118,7 +152,7 @@ class EditResource extends Component {
         isSecretDecrypting: false,
         originalSecret: secret,
         resource: this.resourceFormEntity.toDto(),
-        resourceType: this.props.resourceTypes.getFirstById(this.props.resource.resource_type_id),
+        resourceType: resourceType,
         resourceFormSelected: this.selectResourceFormByResourceSecretData(),
         passwordEntropy,
       });
@@ -159,6 +193,10 @@ class EditResource extends Component {
    * Whenever the component has been mounted
    */
   async componentDidMount() {
+    if (this.isAPasskeyForm) {
+      return;
+    }
+
     const [, policies] = await Promise.all([
       this.props.passwordExpiryContext.findSettings(),
       this.props.passwordPoliciesContext.loadPolicies(),
@@ -229,8 +267,18 @@ class EditResource extends Component {
       return ResourceEditCreateFormEnumerationTypes.PIN_CODE;
     } else if (this.resourceFormEntity?.secret?.description != null) {
       return ResourceEditCreateFormEnumerationTypes.NOTE;
+    } else if (this.isAPasskeyForm) {
+      return ResourceEditCreateFormEnumerationTypes.PASSKEY;
     }
     return null;
+  }
+
+  /**
+   * Returns true if the edited resource is a passkey
+   * @returns {boolean}
+   */
+  get isAPasskeyForm() {
+    return Boolean(this.props.resourceTypes.getFirstById(this.props.resource.resource_type_id)?.hasPasskey());
   }
 
   /**
@@ -459,6 +507,7 @@ class EditResource extends Component {
     resourceFormEntity.removeEmptySecret({ validate: false });
     resourceFormEntity.addRequiredSecret({ validate: false });
     resourceFormEntity.removeUnusedNonEmptyMetadata();
+    resourceFormEntity.removePasskeySecret();
 
     const resourceType = this.props.resourceTypes.getFirstById(resourceFormEntity.resourceTypeId);
     const shouldResetUsername =
@@ -481,6 +530,12 @@ class EditResource extends Component {
    * @returns {Promise<void>}
    */
   async save(resource) {
+    if (this.isAPasskeyForm) {
+      // passkey does not handle secret, so we skip everything
+      await this.props.onSubmit(resource, null);
+      return;
+    }
+
     const isSecretChanged = resource.secret.areSecretsDifferent(this.state.originalSecret);
     if (isSecretChanged && this.shouldUpdateExpirationDate()) {
       resource.set("expired", this.getResourceExpirationDate());

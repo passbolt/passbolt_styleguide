@@ -18,13 +18,10 @@ import { withAppContext } from "../../../../../shared/context/AppContext/AppCont
 import { withDialog } from "../../../../contexts/DialogContext";
 import { withActionFeedback } from "../../../../contexts/ActionFeedbackContext";
 import EditResource from "../../EditResource/EditResource";
-import EditPasskeyResource from "../../EditPasskeyResource/EditPasskeyResource";
 import ShareDialog from "../../../Share/ShareDialog";
 import PermissionEntity from "../../../../../shared/models/entity/permission/permissionEntity";
 import { AbstractPermissionFlow, PERMISSION_FLOW_STATUS } from "./AbstractPermissionFlow";
 import { withResourceWorkspace } from "../../../../contexts/ResourceWorkspaceContext";
-import { withResourceTypesLocalStorage } from "../../../../../shared/context/ResourceTypesLocalStorageContext/ResourceTypesLocalStorageContext";
-import ResourceTypesCollection from "../../../../../shared/models/entity/resourceType/resourceTypesCollection";
 
 /**
  * Status values driving the resource-edition flow state machine.
@@ -67,7 +64,6 @@ export class ResourceEditFlow extends AbstractPermissionFlow {
     this.pendingResourceSecret = null;
     this.editResourceDialogFocusBackListener = null;
     this.handleEditResourceSubmit = this.handleEditResourceSubmit.bind(this);
-    this.handleEditPasskeyResourceSubmit = this.handleEditPasskeyResourceSubmit.bind(this);
     this.handleEditResourceClose = this.handleEditResourceClose.bind(this);
     this.handleShareDialogConfirm = this.handleShareDialogConfirm.bind(this);
     this.handleShareDialogClose = this.handleShareDialogClose.bind(this);
@@ -106,30 +102,15 @@ export class ResourceEditFlow extends AbstractPermissionFlow {
   }
 
   /**
-   * Whether the edited resource is a passkey: only its name is editable and its secret is never decrypted.
-   * @returns {boolean}
-   */
-  get isPasskey() {
-    return Boolean(this.props.resourceTypes?.getFirstById(this.props.resource.resource_type_id)?.hasPasskey());
-  }
-
-  /**
-   * Open the edition dialog (EditPasskeyResource for a passkey, EditResource otherwise) and transition to the
-   * EDIT_RESOURCE_OPEN state.
+   * Open the EditResource dialog and transition to the EDIT_RESOURCE_OPEN state.
    */
   openEditResourceDialog() {
-    const editResourceDialogId = this.isPasskey
-      ? this.props.dialogContext.open(EditPasskeyResource, {
-          resource: this.props.resource,
-          onSubmit: this.handleEditPasskeyResourceSubmit,
-          onClose: this.handleEditResourceClose,
-        })
-      : this.props.dialogContext.open(EditResource, {
-          resource: this.props.resource,
-          onSubmit: this.handleEditResourceSubmit,
-          onClose: this.handleEditResourceClose,
-          setFocusBackListener: this.setFocusBackListener,
-        });
+    const editResourceDialogId = this.props.dialogContext.open(EditResource, {
+      resource: this.props.resource,
+      onSubmit: this.handleEditResourceSubmit,
+      onClose: this.handleEditResourceClose,
+      setFocusBackListener: this.setFocusBackListener,
+    });
     this.setState({ status: RESOURCE_EDIT_FLOW_STATUS.EDIT_RESOURCE_OPEN, editResourceDialogId: editResourceDialogId });
   }
 
@@ -165,15 +146,6 @@ export class ResourceEditFlow extends AbstractPermissionFlow {
    */
   async handleEditResourceSubmit(resourceFormEntity, secretDto) {
     await this.submitResource(resourceFormEntity.toResourceDto(), secretDto);
-  }
-
-  /**
-   * Handle the operator's submission of the passkey edition form: a metadata-only update.
-   * @param {object} resourceDto The resource DTO with the updated metadata.
-   * @returns {Promise<void>}
-   */
-  async handleEditPasskeyResourceSubmit(resourceDto) {
-    await this.submitResource(resourceDto, null);
   }
 
   /**
@@ -312,13 +284,8 @@ ResourceEditFlow.propTypes = {
   ...AbstractPermissionFlow.propTypes,
   resource: PropTypes.object.isRequired, // the resource DTO being edited (carries the operator's own permission)
   resourceWorkspaceContext: PropTypes.any, // The resource workspace context
-  resourceTypes: PropTypes.instanceOf(ResourceTypesCollection), // The resource types collection
 };
 
 export default withAppContext(
-  withDialog(
-    withActionFeedback(
-      withRouter(withResourceWorkspace(withResourceTypesLocalStorage(withTranslation("common")(ResourceEditFlow)))),
-    ),
-  ),
+  withDialog(withActionFeedback(withRouter(withResourceWorkspace(withTranslation("common")(ResourceEditFlow))))),
 );

@@ -20,7 +20,7 @@ import {
   defaultPropsOneResource,
   defaultPropsMultipleResource,
   propsWithPasskeyResource,
-  propsWithTwoPasskeyResources,
+  propsWithSinglePasskeyResource,
 } from "./DeleteResource.test.data";
 import DeleteResourcePage from "./DeleteResource.test.page";
 import { fireEvent } from "@testing-library/react";
@@ -151,11 +151,22 @@ describe("See Password Delete Dialog", () => {
   });
 
   describe("As LU I am told to remove a deleted passkey from the website", () => {
+    it("As LU I should see the passkey notice when deleting a single passkey", () => {
+      expect.assertions(3);
+      const props = propsWithSinglePasskeyResource();
+      page = new DeleteResourcePage(props);
+      expect(page.deleteResourcePageObject.dialogTitle.textContent).toBe("Delete resource?");
+      expect(page.deleteResourcePageObject.resourceName.textContent).toBe(props.resources[0].metadata.name);
+      expect(page.deleteResourcePageObject.passkeyNotice.textContent).toContain(
+        "Warning: Passkeys will remain active on their respective websites until you delete them there.",
+      );
+    });
+
     it("As LU I should see the passkey notice when a passkey is among the resources to delete", () => {
       expect.assertions(1);
       page = new DeleteResourcePage(propsWithPasskeyResource());
       expect(page.deleteResourcePageObject.passkeyNotice.textContent).toContain(
-        "Deleting a passkey in passbolt does not remove it from the website.",
+        "Warning: Passkeys will remain active on their respective websites until you delete them there.",
       );
     });
 
@@ -163,24 +174,6 @@ describe("See Password Delete Dialog", () => {
       expect.assertions(1);
       page = new DeleteResourcePage(defaultPropsMultipleResource());
       expect(page.deleteResourcePageObject.passkeyNotice).toBeNull();
-    });
-  });
-
-  describe("As LU I am warned that deleting a passkey may make data encrypted by the website unreadable", () => {
-    it("As LU I should see the single passkey warning when one passkey is among the resources to delete", () => {
-      expect.assertions(1);
-      page = new DeleteResourcePage(propsWithPasskeyResource());
-      expect(page.deleteResourcePageObject.passkeyPrfNotice.textContent).toStrictEqual(
-        "If the website uses this passkey to encrypt your data, such as end-to-end encrypted messages or files, that data may no longer be readable once the passkey is deleted.",
-      );
-    });
-
-    it("As LU I should see the multiple passkeys warning when several passkeys are among the resources to delete", () => {
-      expect.assertions(1);
-      page = new DeleteResourcePage(propsWithTwoPasskeyResources());
-      expect(page.deleteResourcePageObject.passkeyPrfNotice.textContent).toStrictEqual(
-        "If a website uses one of these passkeys to encrypt your data, such as end-to-end encrypted messages or files, that data may no longer be readable once that passkey is deleted.",
-      );
     });
   });
 });

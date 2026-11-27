@@ -88,4 +88,12 @@ export default class OrchestrateResourceFormPage {
   get hasPinCodeForm() {
     return Boolean(this._page.container.querySelector(".pin-code"));
   }
+
+  /**
+   * Returns the passkey form
+   * @returns {boolean}
+   */
+  get hasPasskeyForm() {
+    return Boolean(this._page.container.querySelector(".passkey"));
+  }
 }

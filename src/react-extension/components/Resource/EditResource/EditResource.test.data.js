@@ -27,7 +27,10 @@ import { defaultPasswordExpirySettingsContext } from "../../../contexts/Password
 import { defaultDialogContext } from "../../../contexts/DialogContext.test.data";
 import { defaultPasswordPoliciesContext } from "../../../../shared/context/PasswordPoliciesContext/PasswordPoliciesContext.test.data";
 import { defaultPasswordPoliciesDto } from "../../../../shared/models/passwordPolicies/PasswordPoliciesDto.test.data";
-import { defaultResourceDto } from "../../../../shared/models/entity/resource/resourceEntity.test.data";
+import {
+  defaultResourceDto,
+  resourcePasskeyDto,
+} from "../../../../shared/models/entity/resource/resourceEntity.test.data";
 import MetadataTypesSettingsEntity from "../../../../shared/models/entity/metadata/metadataTypesSettingsEntity";
 import { defaultMetadataTypesSettingsV50OngoingMigrationFromV4Dto } from "../../../../shared/models/entity/metadata/metadataTypesSettingsEntity.test.data";
 import { defaultResourceMetadataDto } from "../../../../shared/models/entity/resource/metadata/resourceMetadataEntity.test.data";
@@ -80,6 +83,18 @@ export function defaultProps(data = {}) {
 export function defaultTotpProps(data = {}) {
   const defaultData = defaultProps({
     resource: defaultResourceDto({ resource_type_id: TEST_RESOURCE_TYPE_V5_TOTP }),
+  });
+
+  return Object.assign(defaultData, data);
+}
+
+/**
+ * Default passkey props
+ * @returns {*}
+ */
+export function defaultPasskeyProps(data = {}) {
+  const defaultData = defaultProps({
+    resource: resourcePasskeyDto(),
   });
 
   return Object.assign(defaultData, data);
