@@ -49,10 +49,10 @@ class FieldClassificationService {
       FieldClassificationService.declaredBySawf,
       FieldClassificationService.declaredByAutocomplete,
       FieldClassificationService.byInputType,
-      FieldClassificationService.declaredByWebauthn,
       FieldClassificationService.ignoreVeto,
       FieldClassificationService.byExplicitLabel,
       FieldClassificationService.byAttributeKeyword,
+      FieldClassificationService.declaredByWebauthn,
     ];
     for (const step of ladder) {
       const decided = step(field, signals);
@@ -192,19 +192,6 @@ class FieldClassificationService {
   }
 
   /**
-   * Returns USERNAME when the autocomplete attribute holds the `webauthn` token, which alone maps to no role.
-   * Runs after the input type, so a password or email field keeps its role.
-   * @param {FieldScraping} field The field.
-   * @returns {{role: string, tier: number}|null} A webauthn decision, or null.
-   */
-  static declaredByWebauthn(field) {
-    if (FieldFeatureService.autoCompleteHasWebauthn(field)) {
-      return { role: FieldRole.USERNAME, tier: Tier.AUTOCOMPLETE };
-    }
-    return null;
-  }
-
-  /**
    * A non-credential keyword (search / query / find / captcha / forgot …) vetoes the field to OTHER,
    * catching page utilities that carry an incidental identifier token before the keyword tiers misread
    * them as a username. Runs after the declared (SAWF / autocomplete) and native `type=email|password`
@@ -284,6 +271,20 @@ class FieldClassificationService {
       !KeywordMatchingService.matchesAny(weakTexts, Keywords.IDENTIFIER_EXCLUDE) &&
       !KeywordMatchingService.matchesAny(weakTexts, Keywords.ACCOUNT_NUMBER)
     ) {
+      return { role: FieldRole.USERNAME, tier: Tier.ATTRIBUTE_KEYWORD };
+    }
+    return null;
+  }
+
+  /**
+   * Returns USERNAME when the autocomplete attribute holds the `webauthn` token, which alone maps to no role.
+   * Runs last, as a fallback for a field no other step named, so it never overrides the ignore veto nor outranks
+   * a username found by label or keyword. It only gives a lone webauthn field a call-to-action.
+   * @param {FieldScraping} field The field.
+   * @returns {{role: string, tier: number}|null} A webauthn decision, or null.
+   */
+  static declaredByWebauthn(field) {
+    if (FieldFeatureService.autoCompleteHasWebauthn(field)) {
       return { role: FieldRole.USERNAME, tier: Tier.ATTRIBUTE_KEYWORD };
     }
     return null;

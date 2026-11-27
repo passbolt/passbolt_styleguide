@@ -92,7 +92,8 @@ class InFormCallToActionField {
 
   /**
    * Returns true when the field's autocomplete attribute asks for a passkey (`webauthn` token).
-   * Read live, as the page may set the attribute after the field was found.
+   * Read live when the in-form menu asks for it, as the page may set the attribute after the field was found.
+   * The call-to-action iframe only gets a snapshot of it in its URL, taken when the iframe is created.
    * @returns {boolean}
    */
   get isPasskeyField() {

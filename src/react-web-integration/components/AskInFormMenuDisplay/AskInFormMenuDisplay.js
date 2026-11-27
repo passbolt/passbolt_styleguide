@@ -71,14 +71,11 @@ class AskInFormMenuDisplay extends React.Component {
   }
 
   /**
-   * Handle when the passkey request of the page comes or goes: its passkeys count as suggestions on a username field
-   * or on a field whose autocomplete asks for a passkey.
+   * Handle when the passkey request of the page comes or goes: the count is asked again, and the background decides
+   * whether the request's passkeys count as suggestions on this field.
    * The status is checked again, as the request may come while the first check is still running.
    */
   async handlePasskeyRequestChanged() {
-    if (this.props.context.fieldType !== "username" && !this.props.context.isPasskeyField) {
-      return;
-    }
     await this.checkAuthenticationStatus();
   }
 
