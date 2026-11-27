@@ -29,6 +29,7 @@ export function defaultPropsMultipleResource() {
   return {
     context: defaultUserAppContext(),
     resources: resourcesMock,
+    resourceTypes: new ResourceTypesCollection(resourceTypesCollectionDto()),
     onClose: jest.fn(),
     actionFeedbackContext: defaultActionFeedbackContext(),
   };
@@ -44,6 +45,20 @@ export function defaultPropsOneResourceLongPassword() {
   return {
     context: defaultUserAppContext(),
     resources: [resource],
+    onClose: jest.fn(),
+    actionFeedbackContext: defaultActionFeedbackContext(),
+  };
+}
+
+/**
+ * Props with a single passkey resource selected, as opened from the context menu
+ * @returns {*}
+ */
+export function propsWithSinglePasskeyResource() {
+  return {
+    context: defaultUserAppContext(),
+    resources: [resourcePasskeyDto()],
+    resourceTypes: new ResourceTypesCollection(resourceTypesCollectionDto()),
     onClose: jest.fn(),
     actionFeedbackContext: defaultActionFeedbackContext(),
   };
