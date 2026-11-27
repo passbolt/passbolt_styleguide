@@ -16,9 +16,13 @@ import PropTypes from "prop-types";
 import { Trans, withTranslation } from "react-i18next";
 import SpinnerSVG from "../../../img/svg/spinner.svg";
 import { withAppContext } from "../../../shared/context/AppContext/AppContext";
+import { RESOURCE_NAME_MAX_LENGTH } from "../../../shared/constants/inputs.const";
 
 /** The error the background gives when the site excludes a passkey the user already holds. */
 const PASSKEY_CREDENTIAL_EXCLUDED_ERROR = "PasskeyCredentialExcludedError";
+
+/** The error the background gives when the site could not register a passkey passbolt saved, or may have saved. */
+const PASSKEY_NOT_REGISTERED_ERROR = "PasskeyNotRegisteredError";
 
 /**
  * Asks the user whether to save in passbolt the passkey a site wants to register. Closing the window hands the
@@ -38,8 +42,10 @@ class PasskeyCreatePage extends React.Component {
   get defaultState() {
     return {
       request: null, // The site and account of the request
+      name: "", // The name the passkey is saved with
       processing: false,
       isAlreadySaved: false, // The site excludes a passkey the user already holds
+      isNotRegistered: false, // The passkey is or may be saved, but the site could not register it
       errorMessage: null,
     };
   }
@@ -50,6 +56,7 @@ class PasskeyCreatePage extends React.Component {
   bindCallbacks() {
     this.handleSave = this.handleSave.bind(this);
     this.handleClose = this.handleClose.bind(this);
+    this.handleNameChange = this.handleNameChange.bind(this);
   }
 
   /**
@@ -63,7 +70,7 @@ class PasskeyCreatePage extends React.Component {
         "passbolt.passkey.get-pending-request",
         this.props.requestId,
       );
-      this.setState({ request });
+      this.setState({ request, name: request.name });
     } catch (error) {
       this.setState({ errorMessage: error.message });
     }
@@ -81,32 +88,43 @@ class PasskeyCreatePage extends React.Component {
    * @returns {Promise<void>}
    */
   async handleSave() {
-    this.setState({ processing: true });
+    this.setState({ processing: true, errorMessage: null });
     // The passkey is saved while the window may lose the focus to the site, which must not close it meanwhile.
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
     this.props.context.setWindowBlurBehaviour(false);
     try {
-      await this.props.context.port.request("passbolt.passkey.create", this.props.requestId);
+      await this.props.context.port.request("passbolt.passkey.create", this.props.requestId, this.state.name);
       await this.props.context.closeWindow();
     } catch (error) {
       this.props.context.setWindowBlurBehaviour(currentWindowBlurState);
-      await this.handleSaveError(error);
+      this.handleSaveError(error);
     }
   }
 
   /**
-   * Show why the passkey was not saved, or close the window when the user cancelled. The site is already told so.
+   * Show why the passkey was not saved. When the passkey is already saved, or is or may be saved but not registered,
+   * the site is already told so. Otherwise nothing was saved and the request still waits: the user may save again or
+   * leave the request to the browser.
    * @param {Error} error The error.
-   * @returns {Promise<void>}
    */
-  async handleSaveError(error) {
+  handleSaveError(error) {
     if (error.name === "UserAbortsOperationError") {
-      await this.props.context.closeWindow();
+      this.setState({ processing: false });
     } else if (error.name === PASSKEY_CREDENTIAL_EXCLUDED_ERROR) {
       this.setState({ processing: false, isAlreadySaved: true });
+    } else if (error.name === PASSKEY_NOT_REGISTERED_ERROR) {
+      this.setState({ processing: false, isNotRegistered: true });
     } else {
       this.setState({ processing: false, errorMessage: error.message });
     }
+  }
+
+  /**
+   * Handle the change of the name. It may be left empty: the passkey is then saved without a name.
+   * @param {React.ChangeEvent<HTMLInputElement>} event The event.
+   */
+  handleNameChange(event) {
+    this.setState({ name: event.target.value });
   }
 
   /**
@@ -122,7 +140,8 @@ class PasskeyCreatePage extends React.Component {
    * @returns {boolean}
    */
   get isEnded() {
-    return this.state.isAlreadySaved || Boolean(this.state.errorMessage);
+    const isRequestMissing = !this.state.request && Boolean(this.state.errorMessage);
+    return this.state.isAlreadySaved || this.state.isNotRegistered || isRequestMissing;
   }
 
   /**
@@ -166,7 +185,24 @@ class PasskeyCreatePage extends React.Component {
               </Trans>
             </h1>
             <ul className="properties">
-              {this.renderProperty("name", <Trans>Name</Trans>, request.name)}
+              <li className="property name">
+                <div className="input text">
+                  <label htmlFor="name">
+                    <Trans>Name</Trans>
+                  </label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    className="fluid"
+                    value={this.state.name}
+                    onChange={this.handleNameChange}
+                    disabled={this.state.processing || this.isEnded}
+                    maxLength={RESOURCE_NAME_MAX_LENGTH}
+                    autoComplete="off"
+                  />
+                </div>
+              </li>
               {this.renderProperty("user-name", <Trans>Username</Trans>, request.user_name)}
               {this.renderProperty("user-display-name", <Trans>Display name</Trans>, request.user_display_name)}
             </ul>
@@ -175,6 +211,11 @@ class PasskeyCreatePage extends React.Component {
         {this.state.isAlreadySaved && (
           <p className="passkey-message already-saved">
             <Trans>A passkey for this account is already saved in passbolt.</Trans>
+          </p>
+        )}
+        {this.state.isNotRegistered && (
+          <p className="passkey-message not-registered">
+            <Trans>The passkey may be saved in passbolt, but the website could not register it.</Trans>
           </p>
         )}
         {this.state.errorMessage && <p className="passkey-message error-message">{this.state.errorMessage}</p>}

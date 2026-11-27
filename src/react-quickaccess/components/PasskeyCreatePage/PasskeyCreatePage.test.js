@@ -13,7 +13,12 @@
  */
 import { waitForTrue } from "../../../../test/utils/waitFor";
 import PasskeyCreatePagePage from "./PasskeyCreatePage.test.page";
-import { defaultPasskeyCreateRequestDto, defaultProps, mockCreateRequest } from "./PasskeyCreatePage.test.data";
+import {
+  defaultPasskeyCreateRequestDto,
+  defaultProps,
+  mockCreateError,
+  mockCreateRequest,
+} from "./PasskeyCreatePage.test.data";
 
 beforeEach(() => {
   jest.resetModules();
@@ -37,7 +42,7 @@ describe("PasskeyCreatePage", () => {
     mockCreateRequest(props.context);
     const page = await renderWithRequest(props);
     expect(page.title.textContent).toStrictEqual("Save a passkey for example.com");
-    expect(page.name.textContent).toStrictEqual("Example");
+    expect(page.name.value).toStrictEqual("Example");
     expect(page.userName.textContent).toStrictEqual("ada@example.com");
     expect(page.userDisplayName.textContent).toStrictEqual("Ada Lovelace");
     expect(page.hint.textContent).toStrictEqual("Close this window to use a security key or another passkey.");
@@ -53,8 +58,8 @@ describe("PasskeyCreatePage", () => {
       defaultPasskeyCreateRequestDto({ name: markup, user_name: `${rightToLeftOverride}evil` }),
     );
     const page = await renderWithRequest(props);
-    expect(page.name.textContent).toStrictEqual(markup);
-    expect(page.name.querySelector("img")).toBeNull();
+    expect(page.name.value).toStrictEqual(markup);
+    expect(page.name.parentElement.querySelector("img")).toBeNull();
     expect(page.userName.firstElementChild.tagName).toStrictEqual("BDI");
   });
 
@@ -66,9 +71,32 @@ describe("PasskeyCreatePage", () => {
     props.context.port.addRequestListener("passbolt.passkey.create", create);
     const page = await renderWithRequest(props);
     await page.clickOnSave();
-    expect(create.mock.calls[0][0]).toStrictEqual(props.requestId);
+    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.requestId, "Example"]);
     expect(props.context.setWindowBlurBehaviour).toHaveBeenCalledWith(false);
     expect(props.context.closeWindow).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["a name of my choice", "Work account"],
+    ["no name", ""],
+  ])("As a signed-in user, I should save the passkey with %s", async (_, name) => {
+    expect.assertions(1);
+    const props = defaultProps();
+    mockCreateRequest(props.context);
+    const create = jest.fn();
+    props.context.port.addRequestListener("passbolt.passkey.create", create);
+    const page = await renderWithRequest(props);
+    await page.fillName(name);
+    await page.clickOnSave();
+    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.requestId, name]);
+  });
+
+  it("As a signed-in user, I should not type a name longer than a resource name can be", async () => {
+    expect.assertions(1);
+    const props = defaultProps();
+    mockCreateRequest(props.context);
+    const page = await renderWithRequest(props);
+    expect(page.name.maxLength).toStrictEqual(255);
   });
 
   it("As a signed-in user, I should be told when a passkey for this account is already saved", async () => {
@@ -90,8 +118,8 @@ describe("PasskeyCreatePage", () => {
     expect(props.context.closeWindow).not.toHaveBeenCalled();
   });
 
-  it("As a signed-in user, I should see why the passkey could not be saved", async () => {
-    expect.assertions(3);
+  it("As a signed-in user, I should see why the passkey could not be saved, and save again or use another authenticator", async () => {
+    expect.assertions(5);
     const props = defaultProps();
     mockCreateRequest(props.context);
     props.context.port.addRequestListener("passbolt.passkey.create", () => {
@@ -100,12 +128,47 @@ describe("PasskeyCreatePage", () => {
     const page = await renderWithRequest(props);
     await page.clickOnSave();
     expect(page.errorMessage.textContent).toStrictEqual("Could not save.");
-    expect(page.closeButton.textContent).toStrictEqual("Close");
+    expect(page.saveButton.disabled).toBe(false);
+    expect(page.useAnotherAuthenticatorButton.disabled).toBe(false);
+    expect(page.closeButton).toBeNull();
     expect(props.context.setWindowBlurBehaviour).toHaveBeenLastCalledWith(true);
   });
 
-  it("As a signed-in user who cancels the passphrase prompt, the window should close", async () => {
+  it("As a signed-in user, I should save the passkey again after a failed save", async () => {
     expect.assertions(2);
+    const props = defaultProps();
+    mockCreateRequest(props.context);
+    const create = jest
+      .fn()
+      .mockImplementationOnce(() => {
+        throw new Error("Could not save.");
+      })
+      .mockImplementationOnce(() => {});
+    props.context.port.addRequestListener("passbolt.passkey.create", create);
+    const page = await renderWithRequest(props);
+    await page.clickOnSave();
+    await page.clickOnSave();
+    expect(page.errorMessage).toBeNull();
+    expect(props.context.closeWindow).toHaveBeenCalledTimes(1);
+  });
+
+  it("As a signed-in user, I should only close the window when the site could not register the saved passkey", async () => {
+    expect.assertions(4);
+    const props = defaultProps();
+    mockCreateRequest(props.context);
+    mockCreateError(props.context, "The passkey may be saved in passbolt.", "PasskeyNotRegisteredError");
+    const page = await renderWithRequest(props);
+    await page.clickOnSave();
+    expect(page.notRegisteredMessage.textContent).toStrictEqual(
+      "The passkey may be saved in passbolt, but the website could not register it.",
+    );
+    expect(page.errorMessage).toBeNull();
+    expect(page.closeButton.textContent).toStrictEqual("Close");
+    expect(page.saveButton).toBeNull();
+  });
+
+  it("As a signed-in user who cancels the passphrase prompt, I should be back on the save window", async () => {
+    expect.assertions(4);
     const props = defaultProps();
     mockCreateRequest(props.context);
     props.context.port.addRequestListener("passbolt.passkey.create", () => {
@@ -115,8 +178,10 @@ describe("PasskeyCreatePage", () => {
     });
     const page = await renderWithRequest(props);
     await page.clickOnSave();
-    expect(props.context.closeWindow).toHaveBeenCalledTimes(1);
+    expect(props.context.closeWindow).not.toHaveBeenCalled();
     expect(page.errorMessage).toBeNull();
+    expect(page.saveButton.disabled).toBe(false);
+    expect(page.useAnotherAuthenticatorButton.disabled).toBe(false);
   });
 
   it("As a signed-in user, the window should restore its blur behaviour after a failed save", async () => {

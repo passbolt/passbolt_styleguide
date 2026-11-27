@@ -1492,6 +1492,7 @@
   "The parent folder permissions changed during your review. Please retry the operation and verify the permissions again.": "The parent folder permissions changed during your review. Please retry the operation and verify the permissions again.",
   "The passkey has been added successfully.": "The passkey has been added successfully.",
   "The passkey has been deleted successfully.": "The passkey has been deleted successfully.",
+  "The passkey may be saved in passbolt, but the website could not register it.": "The passkey may be saved in passbolt, but the website could not register it.",
   "The passkey setting has been updated successfully": "The passkey setting has been updated successfully",
   "The passkey was created on your device. Give it a name to finish adding it to your account.": "The passkey was created on your device. Give it a name to finish adding it to your account.",
   "The passkey was not added to your account.": "The passkey was not added to your account.",

@@ -42,10 +42,10 @@ export default class PasskeyCreatePagePage {
   }
 
   /**
-   * Returns the name the passkey is saved with
+   * Returns the input of the name the passkey is saved with
    */
   get name() {
-    return this._page.container.querySelector("#name");
+    return this._page.container.querySelector("input#name");
   }
 
   /**
@@ -84,6 +84,13 @@ export default class PasskeyCreatePagePage {
   }
 
   /**
+   * Returns the message telling the website could not register the passkey
+   */
+  get notRegisteredMessage() {
+    return this._page.container.querySelector(".passkey-message.not-registered");
+  }
+
+  /**
    * Returns the error message
    */
   get errorMessage() {
@@ -109,6 +116,17 @@ export default class PasskeyCreatePagePage {
    */
   get useAnotherAuthenticatorButton() {
     return this._page.container.querySelector(".submit-wrapper .cancel");
+  }
+
+  /**
+   * Replace the name the passkey is saved with
+   * @param {string} name The name, empty to clear it
+   */
+  async fillName(name) {
+    await this.user.clear(this.name);
+    if (name) {
+      await this.user.type(this.name, name);
+    }
   }
 
   /**

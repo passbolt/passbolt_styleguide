@@ -47,3 +47,17 @@ export function defaultProps(data = {}) {
 export function mockCreateRequest(context, request = defaultPasskeyCreateRequestDto()) {
   context.port.addRequestListener("passbolt.passkey.get-pending-request", () => request);
 }
+
+/**
+ * Make the background fail to save the passkey.
+ * @param {object} context The app context.
+ * @param {string} message The error message.
+ * @param {string} [name] The error name.
+ */
+export function mockCreateError(context, message, name = "Error") {
+  context.port.addRequestListener("passbolt.passkey.create", () => {
+    const error = new Error(message);
+    error.name = name;
+    throw error;
+  });
+}
