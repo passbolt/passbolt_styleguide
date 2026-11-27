@@ -192,6 +192,34 @@ describe("ClassificationService", () => {
       expect(result.forms.f1.multiStep).toBe(false);
     });
 
+    it("should keep a lone webauthn text field as USERNAME next to a password field", () => {
+      expect.assertions(3);
+
+      const page = defaultPage(
+        [
+          defaultField("passkey", { formId: "f1", type: "text", autoComplete: "webauthn" }),
+          defaultField("password", { formId: "f1", type: "password" }),
+        ],
+        { f1: defaultForm() },
+      );
+
+      const result = ClassificationService.classify(page);
+
+      expect(result.fields.passkey).toBe(FieldRole.USERNAME);
+      expect(result.fields.password).toBe(FieldRole.CURRENT_PASSWORD);
+      expect(result.forms.f1.role).toBe(FormRole.LOGIN);
+    });
+
+    it("should keep a lone webauthn text field as USERNAME when it is alone in its form", () => {
+      expect.assertions(1);
+
+      const page = defaultPage([defaultField("passkey", { formId: "f1", type: "text", autoComplete: "webauthn" })], {
+        f1: defaultForm(),
+      });
+
+      expect(ClassificationService.classify(page).fields.passkey).toBe(FieldRole.USERNAME);
+    });
+
     it("should classify a signup page (two passwords + username, Register button) as SIGNUP with new + confirmation", () => {
       expect.assertions(4);
 

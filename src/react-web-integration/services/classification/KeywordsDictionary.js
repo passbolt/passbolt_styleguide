@@ -483,6 +483,12 @@ export const BOUNDED_TOKENS = Object.freeze(new Map([["2fa", /(?<!\p{N})2 ?f ?a(
 export const AUTOCOMPLETE_OTP_TOKEN = "one-time-code";
 
 /**
+ * The HTML autocomplete token a page adds to the fields which accept a passkey.
+ * @type {string}
+ */
+export const AUTOCOMPLETE_WEBAUTHN_TOKEN = "webauthn";
+
+/**
  * The HTML autocomplete tokens which map to a field role.
  * @type {Readonly<Object<string, string>>}
  */

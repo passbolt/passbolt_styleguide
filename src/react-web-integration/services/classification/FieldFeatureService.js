@@ -13,7 +13,7 @@
  */
 
 import TextNormalizer from "../../lib/InForm/TextNormalizer";
-import { AUTOCOMPLETE_OTP_TOKEN } from "./KeywordsDictionary";
+import { AUTOCOMPLETE_OTP_TOKEN, AUTOCOMPLETE_WEBAUTHN_TOKEN } from "./KeywordsDictionary";
 
 /**
  * An inputMode value asking for a numeric keyboard, case-insensitive.
@@ -52,6 +52,15 @@ class FieldFeatureService {
    */
   static autoCompleteHasOtp(field) {
     return (field.autoComplete || "").toLowerCase().split(/\s+/).includes(AUTOCOMPLETE_OTP_TOKEN);
+  }
+
+  /**
+   * Returns true when the autocomplete attribute contains `webauthn`.
+   * @param {FieldScraping} field The field record.
+   * @returns {boolean} Whether the passkey autocomplete value is present.
+   */
+  static autoCompleteHasWebauthn(field) {
+    return (field.autoComplete || "").toLowerCase().split(/\s+/).includes(AUTOCOMPLETE_WEBAUTHN_TOKEN);
   }
 
   /**
