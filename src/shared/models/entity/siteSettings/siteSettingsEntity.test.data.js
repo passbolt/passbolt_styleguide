@@ -317,6 +317,16 @@ export const passkeyResourceTypesDisabledSiteSettings = (siteSettings) => {
   return { ...defaultData, ...siteSettings };
 };
 
+export const passkeyResourceTypesAbsentSiteSettings = (siteSettings) => {
+  const defaultData = defaultProSiteSettings();
+  defaultData.passbolt.plugins.passkeys = {
+    userVerificationPolicy: "user_choice",
+    interceptionEnabled: true,
+  };
+
+  return { ...defaultData, ...siteSettings };
+};
+
 export const customEmailValidationProSiteSettings = (siteSettings) => {
   const defaultData = defaultProSiteSettings();
   defaultData.passbolt.email = {

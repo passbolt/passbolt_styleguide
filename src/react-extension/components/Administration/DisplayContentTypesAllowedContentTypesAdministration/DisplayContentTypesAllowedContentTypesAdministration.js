@@ -33,6 +33,7 @@ import TablePropertiesSVG from "../../../../img/svg/table_properties.svg";
 import NoteSVG from "../../../../img/svg/notes.svg";
 import PinCodeSVG from "../../../../img/svg/pin.svg";
 import PasskeySVG from "../../../../img/svg/passkey.svg";
+import { RESOURCE_TYPE_V5_PASSKEY_SLUG } from "../../../../shared/models/entity/resourceType/resourceTypeSchemasDefinition";
 
 class DisplayContentTypesAllowedContentTypesAdministration extends Component {
   /** @type {ResourceTypesFormEntity}*/
@@ -115,6 +116,10 @@ class DisplayContentTypesAllowedContentTypesAdministration extends Component {
    */
   async componentDidMount() {
     const resourceTypes = await this.resourceTypesServiceWorkerService.findAllByDeletedAndNonDeleted();
+
+    if (!this.canUsePasskeyResourceTypes) {
+      resourceTypes.filterByCallback(rt => rt.slug !== RESOURCE_TYPE_V5_PASSKEY_SLUG);
+    }
 
     this.metadataTypesSettings = await this.metadataSettingsServiceWorkerService.findTypesSettings();
     this.metadataKeys = await this.metadataKeysServiceWorkerService.findAll();
