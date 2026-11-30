@@ -469,6 +469,32 @@ describe("See the passkeys in the Inform Menu", () => {
     expect(props.context.port.request).not.toHaveBeenCalledWith("passbolt.in-form-menu.close");
   });
 
+  it("I should see the passkeys first, then the passwords, on a password field asking for a passkey", async () => {
+    expect.assertions(3);
+    await renderWithPasskeys({ inputType: "password" });
+    expect(page.groupLabels).toStrictEqual(["Passkeys", "Passwords"]);
+    expect(page.itemTitle(0)).toBe("GitHub");
+    expect(page.itemTitle(1)).toBe("GitHub work");
+  });
+
+  it("I should sign in with the passkey I click on a password field asking for a passkey", async () => {
+    expect.assertions(1);
+    const props = await renderWithPasskeys({ inputType: "password" });
+    page.clickItem(0);
+    await waitUntil(() => hasRequested(props, "passbolt.in-form-menu.close"));
+    expect(props.context.port.request).toHaveBeenCalledWith(
+      "passbolt.in-form-menu.use-passkey",
+      passkeyRequestId,
+      suggestedPasskeys[0].id,
+    );
+  });
+
+  it("I should see no label on a password field when the page offers no passkey", async () => {
+    expect.assertions(1);
+    await renderWithPasskeys({ inputType: "password", passkeyRequestId: null, suggestedPasskeys: [] });
+    expect(page.groupLabels).toStrictEqual([]);
+  });
+
   it("I should no longer see the passkeys once the page's passkey request ends", async () => {
     expect.assertions(2);
     const props = await renderWithPasskeys();

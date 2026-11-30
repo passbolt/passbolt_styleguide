@@ -41,6 +41,7 @@ import {
   domElementLoginWithNameAttributeLogto,
   domElementLoginWithNameAttributeUsername,
   domElementLoginWithNameAttributeUtente,
+  domElementLoginWithWebauthnAutocomplete,
   domElementLoginWithNoTypeAndAutocompleteAttributeEmail,
   domElementLoginWithNoTypeAndAutocompleteAttributeUsername,
   domElementLoginWithNoTypeAndClassCreateAccount,
@@ -1526,6 +1527,39 @@ describe("InformManager", () => {
         username: "",
       };
       expect(window.port.emit).toHaveBeenCalledWith("passbolt.web-integration.autosave", save);
+    });
+
+    it("As LU I should get the type, value and passkey flag of the input attached to the last call-to-action clicked", async () => {
+      expect.assertions(2);
+      // Set up document body
+      document.body.innerHTML = domElementLoginWithWebauthnAutocomplete; // The Dom
+      await act(async () => new InformManagerPage());
+      const emitSpy = jest.spyOn(window.port, "emit");
+
+      InFormManager.lastCallToActionFieldClicked = InFormManager.callToActionFields.find(
+        (field) => field.fieldType === "password",
+      );
+      await port.emit("passbolt.web-integration.last-performed-call-to-action-input", "request-id");
+
+      expect(emitSpy).toHaveBeenCalledWith("request-id", "SUCCESS", {
+        type: "password",
+        value: "",
+        isPasskeyField: true,
+      });
+
+      document.body.innerHTML = domElementLoginWithNameAttributeUsername; // The Dom
+      InFormManager.destroy();
+      await act(async () => new InformManagerPage());
+      InFormManager.lastCallToActionFieldClicked = InFormManager.callToActionFields.find(
+        (field) => field.fieldType === "password",
+      );
+      await port.emit("passbolt.web-integration.last-performed-call-to-action-input", "request-id-2");
+
+      expect(emitSpy).toHaveBeenCalledWith("request-id-2", "SUCCESS", {
+        type: "password",
+        value: "",
+        isPasskeyField: false,
+      });
     });
   });
 
