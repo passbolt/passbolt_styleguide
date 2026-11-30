@@ -93,7 +93,8 @@ class PasskeyCreatePage extends React.Component {
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
     this.props.context.setWindowBlurBehaviour(false);
     try {
-      await this.props.context.port.request("passbolt.passkey.create", this.props.requestId, this.state.name);
+      const name = this.state.name.length === 0 ? "no name" : this.state.name;
+      await this.props.context.port.request("passbolt.passkey.create", this.props.requestId, name);
       await this.props.context.closeWindow();
     } catch (error) {
       this.props.context.setWindowBlurBehaviour(currentWindowBlurState);
@@ -120,7 +121,7 @@ class PasskeyCreatePage extends React.Component {
   }
 
   /**
-   * Handle the change of the name. It may be left empty: the passkey is then saved without a name.
+   * Handle the change of the name. It may be left empty: the passkey is then saved as "no name".
    * @param {React.ChangeEvent<HTMLInputElement>} event The event.
    */
   handleNameChange(event) {

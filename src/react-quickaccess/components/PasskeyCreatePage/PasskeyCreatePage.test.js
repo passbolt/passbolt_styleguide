@@ -77,9 +77,10 @@ describe("PasskeyCreatePage", () => {
   });
 
   it.each([
-    ["a name of my choice", "Work account"],
-    ["no name", ""],
-  ])("As a signed-in user, I should save the passkey with %s", async (_, name) => {
+    ["a name of my choice", "Work account", "Work account"],
+    ["a cleared name", "", "no name"],
+    ["a name made of spaces", "   ", "   "],
+  ])("As a signed-in user, I should save the passkey with %s", async (_, name, expectedName) => {
     expect.assertions(1);
     const props = defaultProps();
     mockCreateRequest(props.context);
@@ -88,7 +89,7 @@ describe("PasskeyCreatePage", () => {
     const page = await renderWithRequest(props);
     await page.fillName(name);
     await page.clickOnSave();
-    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.requestId, name]);
+    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.requestId, expectedName]);
   });
 
   it("As a signed-in user, I should not type a name longer than a resource name can be", async () => {
@@ -150,6 +151,22 @@ describe("PasskeyCreatePage", () => {
     await page.clickOnSave();
     expect(page.errorMessage).toBeNull();
     expect(props.context.closeWindow).toHaveBeenCalledTimes(1);
+  });
+
+  it("As a signed-in user who cleared the name, I should still see it empty after a failed save", async () => {
+    expect.assertions(3);
+    const props = defaultProps();
+    mockCreateRequest(props.context);
+    const create = jest.fn(() => {
+      throw new Error("Could not save.");
+    });
+    props.context.port.addRequestListener("passbolt.passkey.create", create);
+    const page = await renderWithRequest(props);
+    await page.fillName("");
+    await page.clickOnSave();
+    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.requestId, "no name"]);
+    expect(page.errorMessage.textContent).toStrictEqual("Could not save.");
+    expect(page.name.value).toStrictEqual("");
   });
 
   it("As a signed-in user, I should only close the window when the site could not register the saved passkey", async () => {
