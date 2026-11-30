@@ -118,7 +118,7 @@ class DisplayContentTypesAllowedContentTypesAdministration extends Component {
     const resourceTypes = await this.resourceTypesServiceWorkerService.findAllByDeletedAndNonDeleted();
 
     if (!this.canUsePasskeyResourceTypes) {
-      resourceTypes.filterByCallback(rt => rt.slug !== RESOURCE_TYPE_V5_PASSKEY_SLUG);
+      resourceTypes.filterByCallback((rt) => rt.slug !== RESOURCE_TYPE_V5_PASSKEY_SLUG);
     }
 
     this.metadataTypesSettings = await this.metadataSettingsServiceWorkerService.findTypesSettings();
