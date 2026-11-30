@@ -77,9 +77,10 @@ describe("PasskeyCreatePage", () => {
   });
 
   it.each([
-    ["a name of my choice", "Work account"],
-    ["no name", ""],
-  ])("As a signed-in user, I should save the passkey with %s", async (_, name) => {
+    ["a name of my choice", "Work account", "Work account"],
+    ["no name", "", "no name"],
+    ["a name made of spaces", "   ", "   "],
+  ])("As a signed-in user, I should save the passkey with %s", async (_, name, expectedName) => {
     expect.assertions(1);
     const props = defaultProps();
     mockCreateRequest(props.context);
@@ -88,7 +89,7 @@ describe("PasskeyCreatePage", () => {
     const page = await renderWithRequest(props);
     await page.fillName(name);
     await page.clickOnSave();
-    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.requestId, name]);
+    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.requestId, expectedName]);
   });
 
   it("As a signed-in user, I should not type a name longer than a resource name can be", async () => {
