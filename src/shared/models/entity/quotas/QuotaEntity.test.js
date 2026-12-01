@@ -115,6 +115,14 @@ describe("QuotaEntity", () => {
     });
   });
 
+  describe("::toJSON", () => {
+    it("should serialize the domain association", () => {
+      expect.assertions(1);
+      const dto = defaultQuotaDto();
+      expect(JSON.parse(JSON.stringify(new QuotaEntity(dto)))).toEqual(dto);
+    });
+  });
+
   describe("::createFromApi", () => {
     it("should map the API maximum to the quota and drop the other API fields", () => {
       expect.assertions(2);

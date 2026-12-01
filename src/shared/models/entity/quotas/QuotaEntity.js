@@ -119,6 +119,14 @@ class QuotaEntity extends EntityV2 {
     return result;
   }
 
+  /**
+   * Customizes JSON stringification behavior, the collection clones its entities with it.
+   * @returns {object}
+   */
+  toJSON() {
+    return this.toDto();
+  }
+
   /*
    * ==================================================
    * Dynamic properties getters
