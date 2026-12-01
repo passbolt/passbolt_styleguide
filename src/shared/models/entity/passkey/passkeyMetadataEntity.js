@@ -12,7 +12,7 @@
  * @since         5.18.0
  */
 import EntityV2 from "../abstract/entityV2";
-import { PASSKEY_RP_ID_MAX_LENGTH, PASSKEY_RP_ID_REGEXP } from "../../../utils/passkeyRpIdUtils";
+import { isRpIdOfUrl, PASSKEY_RP_ID_MAX_LENGTH, PASSKEY_RP_ID_REGEXP } from "../../../utils/passkeyRpIdUtils";
 import {
   PASSKEY_BASE64URL_REGEXP,
   PASSKEY_CREDENTIAL_ID_MAX_LENGTH,
@@ -56,6 +56,17 @@ class PasskeyMetadataEntity extends EntityV2 {
         },
       },
     };
+  }
+
+  /**
+   * Check that a resource uri belongs to the relying party of the passkey: its host is the relying party id or one of
+   * its subdomains. A uri without scheme is read as https.
+   * @param {string} uri The resource uri.
+   * @returns {boolean}
+   */
+  isUriOfRpId(uri) {
+    const url = /^[a-z][a-z0-9+.-]*:\/\//i.test(uri) ? uri : `https://${uri}`;
+    return isRpIdOfUrl(this.rpId, url);
   }
 
   /*
