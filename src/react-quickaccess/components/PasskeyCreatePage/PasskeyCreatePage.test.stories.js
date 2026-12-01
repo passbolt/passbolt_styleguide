@@ -53,7 +53,7 @@ mockCreateRequest(
   defaultPasskeyCreateRequestDto({
     rp_id: "accounts.a-very-long-subdomain-name-for-a-relying-party.example.com",
     name: "A site with a very long name that does not fit on one line of the window",
-    user_display_name: "مستخدم بالعربية",
+    user_name: "مستخدم بالعربية",
   }),
 );
 
@@ -61,6 +61,12 @@ export const LongAndRightToLeftNames = {
   render: Template,
   args: defaultProps({ context: longNamesAppContext }),
   parameters: parameters,
+  play: async ({ canvasElement }) => {
+    const moreInformationButton = await waitFor(() =>
+      within(canvasElement).getByRole("button", { name: "More information" }),
+    );
+    moreInformationButton.click();
+  },
 };
 
 /**
@@ -95,6 +101,21 @@ mockCreateError(
 export const NotRegistered = {
   render: Template,
   args: defaultProps({ context: notRegisteredAppContext }),
+  parameters: parameters,
+  play: clickOnSave,
+};
+
+const alreadySavedAppContext = defaultAppContext();
+mockCreateRequest(alreadySavedAppContext);
+mockCreateError(
+  alreadySavedAppContext,
+  "A passkey for this account is already saved.",
+  "PasskeyCredentialExcludedError",
+);
+
+export const AlreadySaved = {
+  render: Template,
+  args: defaultProps({ context: alreadySavedAppContext }),
   parameters: parameters,
   play: clickOnSave,
 };

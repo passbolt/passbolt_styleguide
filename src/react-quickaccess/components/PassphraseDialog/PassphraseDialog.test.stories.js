@@ -52,7 +52,7 @@ const passkeyPromptStory = (passkeyPrompt) => ({
   args: {
     context: defaultAppContext(),
     requestId: "8e3874ae-4b40-590b-968a-418f704b9d9a",
-    passkeyPrompt: { rpId: "github.com", ceremony: "get", ...passkeyPrompt },
+    passkeyPrompt: { ceremony: "get", ...passkeyPrompt },
     onComplete: () => {},
   },
 

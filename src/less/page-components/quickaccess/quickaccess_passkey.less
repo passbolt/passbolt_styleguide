@@ -8,49 +8,82 @@
 
     .passkey-message {
       margin: 1.6rem;
-
-      &.hint {
-        font-size: 1.3rem;
-        color: var(--Text-and-icons-Secondary-text);
-      }
     }
   }
 
   .passkey-create {
+    .title {
+      margin-bottom: .4rem;
+    }
+
+    .title-domain {
+      margin: 0 1.6rem 1.6rem;
+      overflow-wrap: anywhere;
+    }
+
+    .form-container {
+      margin: 0 1.6rem 1.6rem;
+    }
+
+    .accordion-header {
+      h4 {
+        margin: 0;
+        font-size: inherit;
+        font-weight: normal;
+      }
+
+      button {
+        justify-content: space-between;
+        width: 100%;
+        color: var(--Text-and-icons-Main-text);
+
+        &:focus-visible {
+          outline: .1rem solid var(--States-Focus);
+        }
+
+        svg {
+          width: 1.6rem;
+          height: 1.6rem;
+        }
+      }
+    }
+
     .properties {
-      border-top: .1rem solid var(--Workspace-Dividers);
+      margin-top: 1.6rem;
 
       .property {
-        padding: 1.2rem 1.6rem;
-        border-bottom: .1rem solid var(--Workspace-Dividers);
+        display: flex;
+        flex-direction: column;
 
-        &.name .input.text {
-          margin-bottom: 0;
+        & + .property {
+          margin-top: 1.6rem;
         }
       }
 
-      .information {
-        display: flex;
-        flex-direction: column;
-      }
-
       .property-name {
-        font-size: 1.3rem;
-        line-height: 1.8rem;
         color: var(--Text-and-icons-Secondary-text);
-        margin-bottom: .4rem;
       }
 
       .property-value {
         overflow-wrap: anywhere;
       }
     }
+
+    .passkey-warning {
+      margin: 0;
+      padding: 1.6rem;
+      background: var(--Palette-Warning);
+      overflow-wrap: anywhere;
+    }
   }
 
   .passkey-select {
-    .passkey-message.instruction {
-      margin-top: -.8rem;
-      color: var(--Text-and-icons-Main-text);
+    .submit-wrapper.other-authenticator {
+      align-items: center;
+
+      .cancel {
+        margin-right: 0;
+      }
     }
 
     .passkeys {
@@ -153,16 +186,16 @@
     }
   }
 
-  .passphrase .passkey-messages,
-  .passkey-verification-preference .form-container {
-    p {
-      margin: 0 0 1.6rem;
-      overflow-wrap: anywhere;
-    }
+  .passkey-heading {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+    margin: 1.6rem 1.6rem 0;
 
-    .hint {
-      font-size: 1.3rem;
-      color: var(--Text-and-icons-Secondary-text);
+    .title {
+      flex: 1;
+      margin: 0;
+      overflow-wrap: anywhere;
     }
   }
 

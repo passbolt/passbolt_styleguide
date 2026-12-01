@@ -44,7 +44,6 @@ export const Initial = {
   args: {
     context: defaultAppContext(),
     requestId: "d57c10f5-639d-5160-9c81-8a0c6c4ec856",
-    rpId: "github.com",
     onComplete: () => {},
   },
   parameters: {
