@@ -15,6 +15,7 @@
 import EntitySchema from "../abstract/entitySchema";
 import EntityValidationError from "../abstract/entityValidationError";
 import * as assertEntityProperty from "../../../../../test/assert/assertEntityProperty";
+import QuotaDomainEntity from "./QuotaDomainEntity";
 import QuotaEntity, { QUOTA_STATUS_ERROR, QUOTA_STATUS_PASS, QUOTA_STATUS_WARNING } from "./QuotaEntity";
 import { defaultQuotaApiDto, defaultQuotaDto } from "./QuotaEntity.test.data";
 
@@ -27,23 +28,47 @@ describe("QuotaEntity", () => {
     it("validates key property", () => {
       assertEntityProperty.string(QuotaEntity, "key");
       assertEntityProperty.minLength(QuotaEntity, "key", 1);
+      assertEntityProperty.maxLength(QuotaEntity, "key", 255);
       assertEntityProperty.required(QuotaEntity, "key");
     });
 
-    it("validates domain property", () => {
-      const successScenarios = [assertEntityProperty.SCENARIO_OBJECT];
+    it("validates key property pattern", () => {
+      const successScenarios = [
+        { scenario: "a kebab-case key", value: "users-add" },
+        { scenario: "a single word", value: "users" },
+        { scenario: "a key with digits", value: "users2-add" },
+      ];
       const failingScenarios = [
+        { scenario: "uppercase", value: "Users-add" },
+        { scenario: "spaces", value: "users add" },
+        { scenario: "a leading dash", value: "-users" },
+        { scenario: "a trailing dash", value: "users-" },
+        { scenario: "a double dash", value: "users--add" },
+        { scenario: "an underscore", value: "users_add" },
+      ];
+      assertEntityProperty.assert(QuotaEntity, "key", successScenarios, failingScenarios, "pattern");
+    });
+
+    it("validates domain property", () => {
+      const dto = defaultQuotaDto();
+      const successScenarios = [{ scenario: "a valid domain", value: { key: "users", title: "Users" } }];
+      const failingScenarios = [
+        assertEntityProperty.SCENARIO_NULL,
         assertEntityProperty.SCENARIO_STRING,
         assertEntityProperty.SCENARIO_INTEGER,
         assertEntityProperty.SCENARIO_TRUE,
+        { scenario: "an empty object", value: {} },
+        { scenario: "a domain without title", value: { key: "users" } },
+        { scenario: "a domain with an empty key", value: { key: "", title: "Users" } },
       ];
-      assertEntityProperty.assert(QuotaEntity, "domain", successScenarios, failingScenarios, "type");
+      assertEntityProperty.assertAssociation(QuotaEntity, "domain", dto, successScenarios, failingScenarios);
       assertEntityProperty.required(QuotaEntity, "domain");
     });
 
     it("validates title property", () => {
       assertEntityProperty.string(QuotaEntity, "title");
       assertEntityProperty.minLength(QuotaEntity, "title", 1);
+      assertEntityProperty.maxLength(QuotaEntity, "title", 255);
       assertEntityProperty.required(QuotaEntity, "title");
     });
 
@@ -68,16 +93,19 @@ describe("QuotaEntity", () => {
 
   describe("::constructor", () => {
     it("should instantiate the entity with a minimal dto", () => {
-      expect.assertions(7);
+      expect.assertions(10);
       const dto = defaultQuotaDto();
       const entity = new QuotaEntity(dto);
       expect(entity).toBeInstanceOf(QuotaEntity);
       expect(entity.key).toEqual("resources-add");
-      expect(entity.domain).toEqual({ key: "resources", title: "Resources" });
+      expect(entity.domain).toBeInstanceOf(QuotaDomainEntity);
+      expect(entity.domain.key).toEqual("resources");
+      expect(entity.domain.title).toEqual("Resources");
       expect(entity.title).toEqual("Active resources");
       expect(entity.description).toBeNull();
       expect(entity.quota).toEqual(2000);
       expect(entity.count).toEqual(500);
+      expect(entity.toDto()).toEqual(dto);
     });
 
     it("should instantiate the entity with a description", () => {

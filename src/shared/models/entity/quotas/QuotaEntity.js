@@ -13,8 +13,13 @@
  */
 
 import EntityV2 from "../abstract/entityV2";
+import EntityValidationError from "../abstract/entityValidationError";
+import QuotaDomainEntity from "./QuotaDomainEntity";
 
 const ENTITY_NAME = "Quota";
+const QUOTA_KEY_MAX_LENGTH = 255;
+const QUOTA_TITLE_MAX_LENGTH = 255;
+export const QUOTA_KEY_REGEX = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const QUOTA_STATUS_PASS = "pass";
 export const QUOTA_STATUS_WARNING = "warning";
 export const QUOTA_STATUS_ERROR = "error";
@@ -36,13 +41,14 @@ class QuotaEntity extends EntityV2 {
         key: {
           type: "string",
           minLength: 1,
+          maxLength: QUOTA_KEY_MAX_LENGTH,
+          pattern: QUOTA_KEY_REGEX,
         },
-        domain: {
-          type: "object",
-        },
+        domain: QuotaDomainEntity.getSchema(),
         title: {
           type: "string",
           minLength: 1,
+          maxLength: QUOTA_TITLE_MAX_LENGTH,
         },
         description: {
           type: "string",
@@ -58,6 +64,28 @@ class QuotaEntity extends EntityV2 {
         },
       },
     };
+  }
+
+  /**
+   * @inheritDoc
+   */
+  static get associations() {
+    return {
+      domain: QuotaDomainEntity,
+    };
+  }
+
+  /**
+   * @inheritDoc
+   * The schema accepts a null domain as an object, it is rejected here once the associations are created.
+   * @throws {EntityValidationError} If the domain is missing.
+   */
+  validateBuildRules() {
+    if (!this._domain) {
+      const error = new EntityValidationError();
+      error.addError("domain", "required", "The domain is required.");
+      throw error;
+    }
   }
 
   /**
@@ -79,6 +107,18 @@ class QuotaEntity extends EntityV2 {
     return new QuotaEntity(quotaDto);
   }
 
+  /**
+   * Return a DTO ready to be sent to API or content code
+   * @returns {object}
+   */
+  toDto() {
+    const result = Object.assign({}, this._props);
+    if (this._domain) {
+      result.domain = this._domain.toDto();
+    }
+    return result;
+  }
+
   /*
    * ==================================================
    * Dynamic properties getters
@@ -95,10 +135,10 @@ class QuotaEntity extends EntityV2 {
 
   /**
    * Get the domain the quota belongs to
-   * @returns {{key: string, title: string}}
+   * @returns {QuotaDomainEntity}
    */
   get domain() {
-    return this._props.domain;
+    return this._domain;
   }
 
   /**
