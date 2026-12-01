@@ -88,20 +88,6 @@ export default class PasskeySelectPagePage {
   }
 
   /**
-   * Returns the instruction to pick a passkey
-   */
-  get instruction() {
-    return this._page.container.querySelector(".passkey-message.instruction");
-  }
-
-  /**
-   * Returns the hint telling how to use another authenticator
-   */
-  get hint() {
-    return this._page.container.querySelector(".passkey-message.hint");
-  }
-
-  /**
    * Returns the error message
    */
   get errorMessage() {
@@ -116,9 +102,9 @@ export default class PasskeySelectPagePage {
   }
 
   /**
-   * Returns the cancel button
+   * Returns the link to use another authenticator
    */
-  get cancelButton() {
+  get otherAuthenticatorLink() {
     return this._page.container.querySelector(".submit-wrapper .cancel");
   }
 
@@ -138,9 +124,9 @@ export default class PasskeySelectPagePage {
   }
 
   /**
-   * Click on the cancel button
+   * Click on the link to use another authenticator
    */
-  async clickOnCancel() {
-    await this.user.click(this.cancelButton);
+  async clickOnOtherAuthenticator() {
+    await this.user.click(this.otherAuthenticatorLink);
   }
 }

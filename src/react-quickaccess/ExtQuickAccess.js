@@ -130,7 +130,6 @@ class ExtQuickAccess extends React.Component {
       // Passkey verification preference
       passkeyVerificationPreferenceRequired: false,
       passkeyVerificationPreferenceRequestId: null,
-      passkeyVerificationPreferenceRpId: null,
       // Confirm metadata key
       confirmMetadataKeyRequired: false,
       confirmMetadataKeyRequestId: null,
@@ -164,7 +163,7 @@ class ExtQuickAccess extends React.Component {
   /**
    * Handle background page require passphrase event
    * @param {string} requestId
-   * @param {{rpId: string, purpose: string, ceremony: string}} [passkeyPrompt] The passkey variant of the prompt.
+   * @param {{purpose: string, ceremony: string}} [passkeyPrompt] The passkey variant of the prompt.
    */
   handleBackgroundPageRequiresPassphraseEvent(requestId, passkeyPrompt) {
     this.setState({
@@ -177,13 +176,11 @@ class ExtQuickAccess extends React.Component {
   /**
    * Handle background page require passkey verification preference event
    * @param {string} requestId
-   * @param {{rpId: string}} request The request.
    */
-  handleBackgroundPageRequiresPasskeyVerificationPreferenceEvent(requestId, { rpId }) {
+  handleBackgroundPageRequiresPasskeyVerificationPreferenceEvent(requestId) {
     this.setState({
       passkeyVerificationPreferenceRequired: true,
       passkeyVerificationPreferenceRequestId: requestId,
-      passkeyVerificationPreferenceRpId: rpId,
     });
   }
 
@@ -243,10 +240,7 @@ class ExtQuickAccess extends React.Component {
    */
   handlePasskeyVerificationPreferenceRequest() {
     if (this.props.bootstrapFeature === BOOTSTRAP_FEATURE.PASSKEY_VERIFICATION_PREFERENCE) {
-      this.handleBackgroundPageRequiresPasskeyVerificationPreferenceEvent(
-        this.props.bootstrapRequestId,
-        this.props.bootstrapPasskeyPrompt,
-      );
+      this.handleBackgroundPageRequiresPasskeyVerificationPreferenceEvent(this.props.bootstrapRequestId);
     }
   }
 
@@ -262,7 +256,6 @@ class ExtQuickAccess extends React.Component {
       this.setState({
         passkeyVerificationPreferenceRequired: false,
         passkeyVerificationPreferenceRequestId: null,
-        passkeyVerificationPreferenceRpId: null,
       });
     }
   }
@@ -360,7 +353,6 @@ class ExtQuickAccess extends React.Component {
                       {this.state.passkeyVerificationPreferenceRequired && (
                         <PasskeyVerificationPreferencePage
                           requestId={this.state.passkeyVerificationPreferenceRequestId}
-                          rpId={this.state.passkeyVerificationPreferenceRpId}
                           onComplete={this.handlePasskeyVerificationPreferenceCompleted}
                         />
                       )}
@@ -508,10 +500,9 @@ ExtQuickAccess.propTypes = {
   bootstrapFeature: PropTypes.string,
   bootstrapRequestId: PropTypes.string,
   bootstrapPasskeyPrompt: PropTypes.shape({
-    rpId: PropTypes.string,
     purpose: PropTypes.string,
     ceremony: PropTypes.string,
-  }), // The passkey prompt or choice screen a detached QuickAccess opens on
+  }), // The passkey prompt a detached QuickAccess opens on
   openerTabId: PropTypes.string,
   passwordDraftId: PropTypes.string,
   detached: PropTypes.bool,

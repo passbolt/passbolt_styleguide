@@ -32,17 +32,16 @@ describe("PasskeySelectPage", () => {
   };
 
   it("As a signed-in user asked to sign in with a passkey, I should see the verified site first, then my passkeys for it", async () => {
-    expect.assertions(7);
+    expect.assertions(6);
     const props = defaultProps();
     mockGetRequest(props.context);
     const page = await renderWithRequest(props);
     expect(page.title.textContent).toStrictEqual("Sign in to example.com");
-    expect(page.instruction.textContent).toStrictEqual("Choose the passkey to sign in with.");
     expect(page.passkeys).toHaveLength(2);
     expect(page.passkeyName(0).textContent).toStrictEqual("Example");
     expect(page.passkeyUsername(0).textContent).toStrictEqual("ada@example.com");
     expect(page.passkeyName(1).textContent).toStrictEqual("Example work");
-    expect(page.hint.textContent).toStrictEqual("Select Cancel to use a security key or a passkey stored elsewhere.");
+    expect(page.otherAuthenticatorLink.textContent).toStrictEqual("or use another authenticator");
   });
 
   it("As a signed-in user, I should see the passkey names as plain text isolated from the page direction", async () => {
@@ -102,7 +101,7 @@ describe("PasskeySelectPage", () => {
     expect(page.closeButton).toBeNull();
     expect(page.passkeyButton(0).disabled).toStrictEqual(false);
     expect(page.passkeyButton(1).disabled).toStrictEqual(false);
-    expect(page.cancelButton.disabled).toStrictEqual(false);
+    expect(page.otherAuthenticatorLink.disabled).toStrictEqual(false);
     expect(props.context.closeWindow).not.toHaveBeenCalled();
     expect(props.context.setWindowBlurBehaviour).toHaveBeenLastCalledWith(true);
   });
@@ -138,7 +137,7 @@ describe("PasskeySelectPage", () => {
     expect(props.context.closeWindow).not.toHaveBeenCalled();
     expect(page.errorMessage).toBeNull();
     expect(page.passkeyButton(1).disabled).toStrictEqual(false);
-    expect(page.cancelButton.disabled).toStrictEqual(false);
+    expect(page.otherAuthenticatorLink.disabled).toStrictEqual(false);
   });
 
   it("As a signed-in user, I should not pick another passkey nor leave while the site is being signed in", async () => {
@@ -151,7 +150,7 @@ describe("PasskeySelectPage", () => {
     expect(page.isPasskeyProcessing(1)).toStrictEqual(true);
     expect(page.passkeyButton(0).disabled).toStrictEqual(true);
     expect(page.passkeyButton(1).disabled).toStrictEqual(true);
-    expect(page.cancelButton.disabled).toStrictEqual(true);
+    expect(page.otherAuthenticatorLink.disabled).toStrictEqual(true);
   });
 
   it("As a signed-in user, the window should close when the site ends the request", async () => {
@@ -183,17 +182,17 @@ describe("PasskeySelectPage", () => {
     await waitForTrue(() => page.errorMessage !== null);
     expect(page.errorMessage.textContent).toStrictEqual("The passkey request is no longer pending.");
     expect(page.closeButton.textContent).toStrictEqual("Close");
-    expect(page.cancelButton).toBeNull();
+    expect(page.otherAuthenticatorLink).toBeNull();
   });
 
-  it("As a signed-in user, I should cancel to leave the sign-in to another authenticator without using a passkey", async () => {
+  it("As a signed-in user, I should leave the sign-in to another authenticator without using a passkey", async () => {
     expect.assertions(2);
     const props = defaultProps();
     mockGetRequest(props.context);
     const authenticate = jest.fn();
     props.context.port.addRequestListener("passbolt.passkey.authenticate", authenticate);
     const page = await renderWithRequest(props);
-    await page.clickOnCancel();
+    await page.clickOnOtherAuthenticator();
     expect(props.context.closeWindow).toHaveBeenCalledTimes(1);
     expect(authenticate).not.toHaveBeenCalled();
   });

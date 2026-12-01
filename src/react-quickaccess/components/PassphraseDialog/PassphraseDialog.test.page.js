@@ -46,20 +46,6 @@ export default class PassphraseDialogPage {
   }
 
   /**
-   * Returns the explanation of a passkey prompt
-   */
-  get passkeyMessages() {
-    return this._page.container.querySelector(".passkey-messages");
-  }
-
-  /**
-   * Returns the rp id the passkey prompt names
-   */
-  get rpId() {
-    return this._page.container.querySelector("#rp-id");
-  }
-
-  /**
    * Returns the passphrase label
    */
   get passphraseLabel() {

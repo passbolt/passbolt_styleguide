@@ -110,15 +110,12 @@ class PasskeyVerificationPreferencePage extends React.Component {
   }
 
   render() {
-    const rpId = this.props.rpId;
     return (
       <div className="passkey-verification-preference" onKeyDown={this.handleKeyDown} ref={this.containerRef}>
-        <div className="back-link">
-          <a className="primary-action">
-            <span className="primary-action-title">
-              <Trans>Choose how to verify passkeys</Trans>
-            </span>
-          </a>
+        <div className="passkey-heading">
+          <h1 className="title">
+            <Trans>Choose how to verify passkeys</Trans>
+          </h1>
           <a
             onClick={this.handleCloseClick}
             className="secondary-action button-transparent button"
@@ -132,12 +129,6 @@ class PasskeyVerificationPreferencePage extends React.Component {
         </div>
         <form onSubmit={this.handleFormSubmit}>
           <div className="form-container">
-            <p>
-              <Trans>
-                <bdi id="rp-id">{{ rpId }}</bdi> requires user verification as part of the passkey protocol. Choose how
-                Passbolt handles these requests.
-              </Trans>
-            </p>
             <PasskeyVerificationOptions
               value={this.state.value}
               onChange={this.handleChange}
@@ -161,7 +152,6 @@ class PasskeyVerificationPreferencePage extends React.Component {
 PasskeyVerificationPreferencePage.propTypes = {
   context: PropTypes.object, // The application context
   requestId: PropTypes.string.isRequired, // The request id
-  rpId: PropTypes.string.isRequired, // The relying party id of the request
   onComplete: PropTypes.func.isRequired, // Called once the user answered or closed the page
   t: PropTypes.func, // The translation function
 };

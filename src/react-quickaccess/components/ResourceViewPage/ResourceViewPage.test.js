@@ -359,7 +359,7 @@ describe("ResourceViewPage", () => {
       );
     });
 
-    it("As LU, I should see the username and uri of a passkey, and no password, totp or use on this page off its site", async () => {
+    it("As LU, I should see the username, domain and PRF support of a passkey, and no uri, password, totp or use on this page off its site", async () => {
       expect.assertions(5);
       const props = passkeyResourceProps();
       const passkeyId = (await props.context.storage.local.get(["resources"])).resources[0].id;
@@ -377,7 +377,7 @@ describe("ResourceViewPage", () => {
         await Promise.all(props.context.port.request.mock.results.map((result) => result.value));
       });
 
-      expect(page.propertyNames).toStrictEqual(["Username", "URI"]);
+      expect(page.propertyNames).toStrictEqual(["Username", "Domain", "PRF support"]);
       expect(page.password).toBeNull();
       expect(page.totp).toBeNull();
       expect(page.useOnThisPageButton).toBeNull();

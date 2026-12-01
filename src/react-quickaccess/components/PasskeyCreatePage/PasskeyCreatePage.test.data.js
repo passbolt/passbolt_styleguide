@@ -22,7 +22,7 @@ export const defaultPasskeyCreateRequestDto = (data = {}) => ({
   rp_id: "example.com",
   name: "Example",
   user_name: "ada@example.com",
-  user_display_name: "Ada Lovelace",
+  prf_support: true,
   ...data,
 });
 

@@ -35,10 +35,24 @@ export default class PasskeyCreatePagePage {
   }
 
   /**
-   * Returns the rp id of the title
+   * Returns the domain of the "More information" section
    */
-  get rpId() {
+  get domain() {
     return this._page.container.querySelector("#rp-id");
+  }
+
+  /**
+   * Returns the PRF support of the "More information" section
+   */
+  get prfSupport() {
+    return this._page.container.querySelector("#prf-support");
+  }
+
+  /**
+   * Returns the button toggling the "More information" section
+   */
+  get moreInformationButton() {
+    return this._page.container.querySelector(".more-information .accordion-header button");
   }
 
   /**
@@ -56,13 +70,6 @@ export default class PasskeyCreatePagePage {
   }
 
   /**
-   * Returns the user display name
-   */
-  get userDisplayName() {
-    return this._page.container.querySelector("#user-display-name");
-  }
-
-  /**
    * Returns the title
    */
   get title() {
@@ -70,24 +77,25 @@ export default class PasskeyCreatePagePage {
   }
 
   /**
-   * Returns the hint telling how to use another authenticator
+   * The domain line under the title.
+   * @returns {Element}
    */
-  get hint() {
-    return this._page.container.querySelector(".passkey-message.hint");
+  get titleDomain() {
+    return this._page.container.querySelector(".title-domain");
   }
 
   /**
    * Returns the message telling the passkey is already saved
    */
   get alreadySavedMessage() {
-    return this._page.container.querySelector(".passkey-message.already-saved");
+    return this._page.container.querySelector(".passkey-warning.already-saved");
   }
 
   /**
    * Returns the message telling the website could not register the passkey
    */
   get notRegisteredMessage() {
-    return this._page.container.querySelector(".passkey-message.not-registered");
+    return this._page.container.querySelector(".passkey-warning.not-registered");
   }
 
   /**
@@ -127,6 +135,14 @@ export default class PasskeyCreatePagePage {
     if (name) {
       await this.user.type(this.name, name);
     }
+  }
+
+  /**
+   * Toggle the "More information" section
+   * @returns {Promise<void>}
+   */
+  async clickOnMoreInformation() {
+    await this.user.click(this.moreInformationButton);
   }
 
   /**
