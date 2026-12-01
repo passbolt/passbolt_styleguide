@@ -1296,6 +1296,65 @@ describe("Resource Form entity", () => {
     });
   });
 
+  describe("::verifyHealth", () => {
+    /**
+     * Build the passkey resource form entity as the edit dialog does: from the resource, without its secret.
+     * @param {Array<string>} uris The uris of the passkey, its relying party id is example.com.
+     * @returns {ResourceFormEntity}
+     */
+    const buildPasskeyResourceFormEntity = (uris) => {
+      const resourceDto = resourcePasskeyDto();
+      resourceDto.metadata.uris = uris;
+      const resourceTypesCollection = new ResourceTypesCollection(resourceTypesCollectionDto());
+      return new ResourceFormEntity(resourceDto, { validate: false, resourceTypes: resourceTypesCollection });
+    };
+
+    it("should not warn if the uris of a passkey match its relying party id", () => {
+      expect.assertions(1);
+      const resourceFormEntity = buildPasskeyResourceFormEntity([
+        "https://example.com",
+        "https://login.example.com/sign-in",
+        "example.com",
+      ]);
+
+      expect(resourceFormEntity.verifyHealth()).toBeNull();
+    });
+
+    it("should warn on the uris and on each uri of a passkey not matching its relying party id", () => {
+      expect.assertions(4);
+      const resourceFormEntity = buildPasskeyResourceFormEntity([
+        "https://passbolt.com",
+        "https://example.com",
+        "https://example.org",
+      ]);
+
+      const warnings = resourceFormEntity.verifyHealth();
+
+      expect(warnings.hasError("metadata.uris", "rpId")).toBe(true);
+      expect(warnings.hasError("metadata.uris.0", "rpId")).toBe(true);
+      expect(warnings.hasError("metadata.uris.2", "rpId")).toBe(true);
+      expect(Object.keys(warnings.details)).toStrictEqual(["metadata.uris", "metadata.uris.0", "metadata.uris.2"]);
+    });
+
+    it("should ignore the empty uris of a passkey", () => {
+      expect.assertions(1);
+      const resourceFormEntity = buildPasskeyResourceFormEntity(["https://example.com", ""]);
+
+      expect(resourceFormEntity.verifyHealth()).toBeNull();
+    });
+
+    it("should not verify the uris of a resource which is not a passkey", () => {
+      expect.assertions(1);
+      const resourceDto = defaultResourceFormDto({
+        metadata: defaultResourceMetadataDto({ uris: ["https://example.com", "https://passbolt.com"] }),
+      });
+      const resourceTypesCollection = new ResourceTypesCollection(resourceTypesCollectionDto());
+      const resourceFormEntity = new ResourceFormEntity(resourceDto, { resourceTypes: resourceTypesCollection });
+
+      expect(resourceFormEntity.verifyHealth()).toBeNull();
+    });
+  });
+
   describe("::addRequiredSecret", () => {
     it("add require password secret from v4 password, description and totp resource", () => {
       expect.assertions(3);

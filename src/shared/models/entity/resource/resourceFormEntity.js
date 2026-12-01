@@ -485,7 +485,8 @@ class ResourceFormEntity extends EntityV2 {
   }
 
   /**
-   * Verifies data integrity to inform users if fields exceed their maximum allowed size
+   * Verifies data integrity to inform users if fields exceed their maximum allowed size or if the uris of a passkey
+   * do not match its relying party
    * @return {EntityValidationError|null} Validation errors or null if no errors are detected
    */
   verifyHealth() {
@@ -521,6 +522,10 @@ class ResourceFormEntity extends EntityV2 {
         validationError,
         "metadata",
       );
+
+      if (this.metadata.passkey) {
+        validationError = this.validatePasskeyUris(this.metadata, validationError);
+      }
     }
 
     return validationError;
@@ -620,6 +625,37 @@ class ResourceFormEntity extends EntityV2 {
         }
       }
     }
+    return error;
+  }
+
+  /**
+   * Validates the uris of a passkey belong to its relying party, the passkey is not usable on the other ones.
+   * - Warns on each uri not matching
+   * - Warns on the uris as a whole if any uri does not match
+   * Empty uris are ignored.
+   * @param {ResourceMetadataEntity} metadata - the metadata of the passkey
+   * @param {EntityValidationError|null} currentError - The existing error object or null
+   * @return {EntityValidationError|null} The updated or unchanged error object
+   * @private
+   */
+  validatePasskeyUris(metadata, currentError) {
+    let error = currentError;
+
+    metadata.uris.forEach((uri, index) => {
+      if (uri?.length > 0 && !metadata.passkey.isUriOfRpId(uri)) {
+        error = error || new EntityValidationError();
+        error.addError(
+          "metadata.uris",
+          "rpId",
+          "metadata.uris contains uris not matching the passkey relying party id",
+        );
+        error.addError(
+          `metadata.uris.${index}`,
+          "rpId",
+          `metadata.uris at index ${index} does not match the passkey relying party id`,
+        );
+      }
+    });
     return error;
   }
 

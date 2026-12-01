@@ -106,4 +106,38 @@ describe("PasskeyMetadataEntity", () => {
       expect(entity.toDto()).toStrictEqual(defaultPasskeyMetadataDto());
     });
   });
+
+  describe("::isUriOfRpId", () => {
+    const entity = new PasskeyMetadataEntity(defaultPasskeyMetadataDto({ rp_id: "example.com" }));
+
+    it.each([
+      { scenario: "the relying party id", uri: "https://example.com" },
+      { scenario: "a subdomain", uri: "https://login.example.com" },
+      { scenario: "a path, a query and a port", uri: "https://login.example.com:8443/sign-in?next=/" },
+      { scenario: "no scheme", uri: "example.com" },
+      { scenario: "a subdomain and no scheme", uri: "login.example.com/sign-in" },
+      { scenario: "an uppercase host", uri: "https://LOGIN.Example.com" },
+    ])("accepts a uri with $scenario", ({ uri }) => {
+      expect.assertions(1);
+      expect(entity.isUriOfRpId(uri)).toBe(true);
+    });
+
+    it.each([
+      { scenario: "another domain", uri: "https://passbolt.com" },
+      { scenario: "a parent domain", uri: "https://com" },
+      { scenario: "the relying party id as subdomain", uri: "https://example.com.attacker.com" },
+      { scenario: "the relying party id as suffix", uri: "https://attacker-example.com" },
+      { scenario: "an ip address", uri: "https://127.0.0.1" },
+      { scenario: "an unparseable value", uri: "https://exa mple.com" },
+    ])("rejects a uri with $scenario", ({ uri }) => {
+      expect.assertions(1);
+      expect(entity.isUriOfRpId(uri)).toBe(false);
+    });
+
+    it("rejects a parent domain of the relying party id", () => {
+      expect.assertions(1);
+      const subdomainEntity = new PasskeyMetadataEntity(defaultPasskeyMetadataDto({ rp_id: "login.example.com" }));
+      expect(subdomainEntity.isUriOfRpId("https://example.com")).toBe(false);
+    });
+  });
 });

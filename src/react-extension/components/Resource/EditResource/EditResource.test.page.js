@@ -243,6 +243,13 @@ export default class EditResourcePage {
   }
 
   /**
+   * Returns the warning message of the uris as a whole
+   */
+  get urisWarningMessage() {
+    return this._page.container.querySelector(".uris.warning.message");
+  }
+
+  /**
    * Returns the add uri button element
    */
   get addUri() {
@@ -659,5 +666,13 @@ export default class EditResourcePage {
   async fillInput(element, data) {
     const dataInputEvent = { target: { value: data } };
     fireEvent.change(element, dataInputEvent);
+  }
+
+  /**
+   * Blur the element
+   * @param {Element} element
+   */
+  blur(element) {
+    fireEvent.blur(element);
   }
 }
