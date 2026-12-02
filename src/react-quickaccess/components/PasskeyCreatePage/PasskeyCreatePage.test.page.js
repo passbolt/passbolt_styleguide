@@ -120,10 +120,17 @@ export default class PasskeyCreatePagePage {
   }
 
   /**
-   * Returns the use another authenticator button
+   * Returns the use another authenticator link
    */
-  get useAnotherAuthenticatorButton() {
+  get useAnotherAuthenticatorLink() {
     return this._page.container.querySelector(".submit-wrapper .cancel");
+  }
+
+  /**
+   * Returns true if the use another authenticator link is disabled
+   */
+  get isUseAnotherAuthenticatorDisabled() {
+    return this.useAnotherAuthenticatorLink.classList.contains("disabled");
   }
 
   /**
@@ -167,9 +174,9 @@ export default class PasskeyCreatePagePage {
   }
 
   /**
-   * Click on the use another authenticator button
+   * Click on the use another authenticator link
    */
   async clickOnUseAnotherAuthenticator() {
-    await this.user.click(this.useAnotherAuthenticatorButton);
+    await this.user.click(this.useAnotherAuthenticatorLink);
   }
 }
