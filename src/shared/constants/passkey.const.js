@@ -12,14 +12,16 @@
  * @since         5.19.0
  */
 
-/** Unpadded base64url whose length decodes */
-export const PASSKEY_BASE64URL_REGEXP = /^(?:[\w-]{4})*(?:[\w-]{2,3})?$/;
+/** Unpadded base64url whose length decodes, as in the v5-passkey resource type definition (RE2 compatible) */
+export const PASSKEY_BASE64URL_PATTERN = "^(?:[\\w-]{4})*(?:[\\w-]{2,3})?$";
+export const PASSKEY_BASE64URL_REGEXP = new RegExp(PASSKEY_BASE64URL_PATTERN);
 /**
  * Relying party id of a passkey: a lowercase domain name, labels of 1 to 63 characters from a-z, 0-9, "-" and "_",
  * without a hyphen at either end; "_" is allowed except in the last label, which starts with a letter (excludes IP
  * addresses). Same pattern as the API resource type definition (RE2 compatible).
  */
-const PASSKEY_RP_ID_HOST_PATTERN = "(?:[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?\\.)*[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?";
+export const PASSKEY_RP_ID_HOST_PATTERN =
+  "(?:[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?\\.)*[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?";
 export const PASSKEY_RP_ID_MAX_LENGTH = 253;
 export const PASSKEY_RP_ID_REGEXP = new RegExp(`^${PASSKEY_RP_ID_HOST_PATTERN}$`);
 /** WebAuthn credential ids: at least 16 random bytes, at most 1023 bytes, in unpadded base64url */
