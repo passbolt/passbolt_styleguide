@@ -61,7 +61,7 @@ class PasskeySelectPage extends React.Component {
     try {
       const request = await this.props.context.port.request(
         "passbolt.passkey.get-pending-request",
-        this.props.requestId,
+        this.props.context.bootstrapRequestId,
       );
       this.setState({ request });
     } catch (error) {
@@ -87,7 +87,11 @@ class PasskeySelectPage extends React.Component {
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
     this.props.context.setWindowBlurBehaviour(false);
     try {
-      await this.props.context.port.request("passbolt.passkey.authenticate", this.props.requestId, passkeyId);
+      await this.props.context.port.request(
+        "passbolt.passkey.authenticate",
+        this.props.context.bootstrapRequestId,
+        passkeyId,
+      );
       await this.props.context.closeWindow();
     } catch (error) {
       this.props.context.setWindowBlurBehaviour(currentWindowBlurState);
@@ -215,7 +219,6 @@ class PasskeySelectPage extends React.Component {
 
 PasskeySelectPage.propTypes = {
   context: PropTypes.any, // The application context
-  requestId: PropTypes.string, // The id of the get request QuickAccess was opened with
   resources: PropTypes.array, // The resources from the local storage
   resourceTypes: PropTypes.instanceOf(ResourceTypesCollection), // The resource types collection
 };

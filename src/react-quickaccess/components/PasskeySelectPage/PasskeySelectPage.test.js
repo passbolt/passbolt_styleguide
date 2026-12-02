@@ -101,7 +101,7 @@ describe("PasskeySelectPage", () => {
     props.context.port.addRequestListener("passbolt.passkey.authenticate", authenticate);
     const page = await renderWithRequest(props);
     await page.clickOnPasskey(1);
-    expect(authenticate.mock.calls[0][0]).toStrictEqual(props.requestId);
+    expect(authenticate.mock.calls[0][0]).toStrictEqual(props.context.bootstrapRequestId);
     expect(authenticate.mock.calls[0][1]).toStrictEqual("f848277c-5398-58f8-a82a-72397af2d450");
     expect(props.context.setWindowBlurBehaviour).toHaveBeenCalledWith(false);
     expect(props.context.closeWindow).toHaveBeenCalledTimes(1);

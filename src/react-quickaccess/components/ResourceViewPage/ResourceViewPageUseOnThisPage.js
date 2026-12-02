@@ -29,13 +29,28 @@ class ResourceViewPageUseOnThisPage extends React.Component {
    */
   constructor(props) {
     super(props);
-    this.state = {
+    this.state = this.defaultState;
+    this.bindCallbacks();
+  }
+
+  /**
+   * Get the default state
+   * @returns {object}
+   */
+  get defaultState() {
+    return {
       isReady: false, // Whether the tab and its waiting sign-ins are known
       activeTabUrl: null, // The url of the tab QuickAccess was opened for
       pendingPasskeyRequests: [], // The passkey sign-ins the pages of the tab wait for
       isProcessing: false, // Whether the user signs in
       error: null, // The error to display
     };
+  }
+
+  /**
+   * Bind callbacks methods
+   */
+  bindCallbacks() {
     this.handleClick = this.handleClick.bind(this);
   }
 

@@ -14,12 +14,15 @@
 import EntityV2 from "../abstract/entityV2";
 import EntityValidationError from "../abstract/entityValidationError";
 import PasskeyHmacCredentialsEntity from "./passkeyHmacCredentialsEntity";
-import { PASSKEY_RP_ID_MAX_LENGTH, PASSKEY_RP_ID_REGEXP } from "../../../utils/passkeyRpIdUtils";
 import {
   PASSKEY_BASE64URL_REGEXP,
   PASSKEY_CREDENTIAL_ID_MAX_LENGTH,
   PASSKEY_CREDENTIAL_ID_MIN_LENGTH,
   PASSKEY_ES256_ALGORITHM,
+  PASSKEY_PRIVATE_KEY_MAX_LENGTH,
+  PASSKEY_PRIVATE_KEY_MIN_LENGTH,
+  PASSKEY_RP_ID_MAX_LENGTH,
+  PASSKEY_RP_ID_REGEXP,
 } from "../../../constants/passkey.const";
 
 const PASSKEY_USER_DISPLAY_NAME_MAX_LENGTH = 255;
@@ -56,8 +59,8 @@ class PasskeySecretEntity extends EntityV2 {
         // PKCS#8 DER of an ECDSA P-256 key, with or without its public key.
         private_key: {
           type: "string",
-          minLength: 90,
-          maxLength: 256,
+          minLength: PASSKEY_PRIVATE_KEY_MIN_LENGTH,
+          maxLength: PASSKEY_PRIVATE_KEY_MAX_LENGTH,
           pattern: PASSKEY_BASE64URL_REGEXP,
         },
         user_display_name: {

@@ -13,15 +13,26 @@
  */
 import React from "react";
 import PropTypes from "prop-types";
-import { Trans } from "react-i18next";
+import { Trans, withTranslation } from "react-i18next";
 import { PASSKEY_VERIFICATION_NON_STRICT, PASSKEY_VERIFICATION_STRICT } from "../../constants/passkey.const";
 
 /**
  * The two passkey verification preferences, as a radio list.
  */
 class PasskeyVerificationOptions extends React.PureComponent {
+  /**
+   * Default constructor
+   * @param props Component props
+   */
   constructor(props) {
     super(props);
+    this.bindCallbacks();
+  }
+
+  /**
+   * Bind callbacks methods
+   */
+  bindCallbacks() {
     this.handleInputChange = this.handleInputChange.bind(this);
   }
 
@@ -62,6 +73,10 @@ class PasskeyVerificationOptions extends React.PureComponent {
     );
   }
 
+  /**
+   * Render the component
+   * @returns {JSX}
+   */
   render() {
     return (
       <div className="radiolist-alt">
@@ -89,6 +104,7 @@ PasskeyVerificationOptions.propTypes = {
   value: PropTypes.oneOf([PASSKEY_VERIFICATION_STRICT, PASSKEY_VERIFICATION_NON_STRICT]), // The selected preference
   onChange: PropTypes.func.isRequired, // Called with the selected preference
   disabled: PropTypes.bool, // Whether the options are disabled
+  t: PropTypes.func, // The translation function
 };
 
-export default PasskeyVerificationOptions;
+export default withTranslation("common")(PasskeyVerificationOptions);

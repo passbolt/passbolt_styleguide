@@ -18,8 +18,6 @@ import assertString from "validator/es/lib/util/assertString";
 import EntityValidationError from "../abstract/entityValidationError";
 
 const PASSKEY_USERNAME_MAX_LENGTH = 255;
-const PASSKEY_PROPERTIES = ["rp_id", "credential_id", "algorithm", "private_key", "user_display_name"];
-const HMAC_CREDENTIALS_PROPERTIES = ["algorithm", "cred_with_uv", "cred_without_uv"];
 
 class SecretDataV5PasskeyEntity extends SecretDataEntity {
   /**
@@ -102,10 +100,12 @@ class SecretDataV5PasskeyEntity extends SecretDataEntity {
   areSecretsDifferent(secretDto) {
     const passkey = this._passkey.toDto();
     const otherPasskey = secretDto?.passkey;
+    const { hmac_credentials: hmacCredentialsSchema, ...passkeyProperties } =
+      PasskeySecretEntity.getSchema().properties;
     return (
       this._props.username !== secretDto?.username ||
-      PASSKEY_PROPERTIES.some((prop) => passkey[prop] !== otherPasskey?.[prop]) ||
-      HMAC_CREDENTIALS_PROPERTIES.some(
+      Object.keys(passkeyProperties).some((prop) => passkey[prop] !== otherPasskey?.[prop]) ||
+      Object.keys(hmacCredentialsSchema.properties).some(
         (prop) => passkey.hmac_credentials?.[prop] !== otherPasskey?.hmac_credentials?.[prop],
       )
     );

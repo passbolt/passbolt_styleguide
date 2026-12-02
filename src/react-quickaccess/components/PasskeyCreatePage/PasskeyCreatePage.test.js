@@ -100,7 +100,7 @@ describe("PasskeyCreatePage", () => {
     props.context.port.addRequestListener("passbolt.passkey.create", create);
     const page = await renderWithRequest(props);
     await page.clickOnSave();
-    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.requestId, "Example"]);
+    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.context.bootstrapRequestId, "Example"]);
     expect(props.context.setWindowBlurBehaviour).toHaveBeenCalledWith(false);
     expect(props.context.closeWindow).toHaveBeenCalledTimes(1);
   });
@@ -118,7 +118,7 @@ describe("PasskeyCreatePage", () => {
     const page = await renderWithRequest(props);
     await page.fillName(name);
     await page.clickOnSave();
-    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.requestId, expectedName]);
+    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.context.bootstrapRequestId, name]);
   });
 
   it("As a signed-in user, I should not type a name longer than a resource name can be", async () => {
