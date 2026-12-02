@@ -49,11 +49,4 @@ export const defaultQuotasDto = () => [
  * @returns {Array<object>}
  */
 export const defaultQuotasApiDto = () =>
-  defaultQuotasDto().map(({ quota, ...dto }) =>
-    defaultQuotaApiDto({
-      ...dto,
-      domain_key: dto.domain.key,
-      maximum: quota,
-      quota: Math.floor((dto.count * 100) / quota),
-    }),
-  );
+  defaultQuotasDto().map((dto) => defaultQuotaApiDto({ ...dto, domain_key: dto.domain.key }));
