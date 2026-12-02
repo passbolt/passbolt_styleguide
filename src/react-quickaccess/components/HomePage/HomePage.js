@@ -45,6 +45,7 @@ import { withActiveSessionSessionStorage } from "../../../shared/context/ActiveS
 import UserActiveSessionEntity from "../../../shared/models/entity/session/userActiveSessionEntity";
 import { isRpIdOfUrl } from "../../../shared/utils/passkeyRpIdUtils";
 import ResourceIcon from "../../../shared/components/Icons/ResourceIcon";
+import PasskeyServiceWorkerService from "../../../shared/services/serviceWorker/passkey/passkeyServiceWorkerService";
 
 const SUGGESTED_RESOURCES_LIMIT = 20;
 const BROWSED_RESOURCES_LIMIT = 100;
@@ -65,6 +66,7 @@ class HomePage extends React.Component {
   constructor(props) {
     super(props);
     this.state = this.defaultState;
+    this.passkeyServiceWorkerService = new PasskeyServiceWorkerService(props.context.port);
     this.initEventHandlers();
   }
 
@@ -151,8 +153,7 @@ class HomePage extends React.Component {
    */
   async loadPendingPasskeyRequests() {
     try {
-      const pendingPasskeyRequests = await this.props.context.port.request(
-        "passbolt.passkey.get-tab-pending-requests",
+      const pendingPasskeyRequests = await this.passkeyServiceWorkerService.getTabPendingRequests(
         this.props.context.openerTabId,
       );
       this.setState({ pendingPasskeyRequests });
@@ -274,7 +275,7 @@ class HomePage extends React.Component {
   async handleSignInWithPasskeyClick(passkeyId, pendingRequestId) {
     this.setState({ signingInWithPasskeyId: passkeyId, useOnThisTabError: null });
     try {
-      await this.props.context.port.request("passbolt.passkey.authenticate", pendingRequestId, passkeyId);
+      await this.passkeyServiceWorkerService.authenticate(pendingRequestId, passkeyId);
       await this.props.context.closeWindow();
     } catch (error) {
       if (error?.name !== "UserAbortsOperationError") {

@@ -19,6 +19,7 @@ import CaretDownSVG from "../../../img/svg/caret_down.svg";
 import CaretRightSVG from "../../../img/svg/caret_right.svg";
 import { withAppContext } from "../../../shared/context/AppContext/AppContext";
 import { RESOURCE_NAME_MAX_LENGTH } from "../../../shared/constants/inputs.const";
+import PasskeyServiceWorkerService from "../../../shared/services/serviceWorker/passkey/passkeyServiceWorkerService";
 
 /** The error the background gives when the site excludes a passkey the user already holds. */
 const PASSKEY_CREDENTIAL_EXCLUDED_ERROR = "PasskeyCredentialExcludedError";
@@ -34,6 +35,7 @@ class PasskeyCreatePage extends React.Component {
   constructor(props) {
     super(props);
     this.state = this.defaultState;
+    this.passkeyServiceWorkerService = new PasskeyServiceWorkerService(props.context.port);
     this.bindCallbacks();
   }
 
@@ -70,10 +72,7 @@ class PasskeyCreatePage extends React.Component {
     // The page ended the request: the Save of this window could no longer answer it.
     this.props.context.port.on("passbolt.passkey.request-ended", this.handleClose);
     try {
-      const request = await this.props.context.port.request(
-        "passbolt.passkey.get-pending-request",
-        this.props.context.bootstrapRequestId,
-      );
+      const request = await this.passkeyServiceWorkerService.getPendingRequest(this.props.context.bootstrapRequestId);
       this.setState({ request, name: request.name });
     } catch (error) {
       this.setState({ errorMessage: error.message });
@@ -99,11 +98,7 @@ class PasskeyCreatePage extends React.Component {
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
     this.props.context.setWindowBlurBehaviour(false);
     try {
-      await this.props.context.port.request(
-        "passbolt.passkey.create",
-        this.props.context.bootstrapRequestId,
-        this.state.name,
-      );
+      await this.passkeyServiceWorkerService.create(this.props.context.bootstrapRequestId, this.state.name);
       await this.props.context.closeWindow();
     } catch (error) {
       this.props.context.setWindowBlurBehaviour(currentWindowBlurState);

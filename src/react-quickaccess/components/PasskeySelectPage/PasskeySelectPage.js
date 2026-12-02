@@ -21,6 +21,7 @@ import { withResourcesLocalStorage } from "../../contexts/ResourceLocalStorageCo
 import { withResourceTypesLocalStorage } from "../../../shared/context/ResourceTypesLocalStorageContext/ResourceTypesLocalStorageContext";
 import ResourceTypesCollection from "../../../shared/models/entity/resourceType/resourceTypesCollection";
 import ResourceIcon from "../../../shared/components/Icons/ResourceIcon";
+import PasskeyServiceWorkerService from "../../../shared/services/serviceWorker/passkey/passkeyServiceWorkerService";
 
 /**
  * Asks the user which passkey to sign in with on a site. Picking one is the user's consent; using another
@@ -30,6 +31,7 @@ class PasskeySelectPage extends React.Component {
   constructor(props) {
     super(props);
     this.state = this.defaultState;
+    this.passkeyServiceWorkerService = new PasskeyServiceWorkerService(props.context.port);
     this.bindCallbacks();
   }
 
@@ -59,10 +61,7 @@ class PasskeySelectPage extends React.Component {
     // The page ended the request: a pick in this window could no longer answer it.
     this.props.context.port.on("passbolt.passkey.request-ended", this.handleClose);
     try {
-      const request = await this.props.context.port.request(
-        "passbolt.passkey.get-pending-request",
-        this.props.context.bootstrapRequestId,
-      );
+      const request = await this.passkeyServiceWorkerService.getPendingRequest(this.props.context.bootstrapRequestId);
       this.setState({ request });
     } catch (error) {
       this.setState({ errorMessage: error.message });
@@ -87,11 +86,7 @@ class PasskeySelectPage extends React.Component {
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
     this.props.context.setWindowBlurBehaviour(false);
     try {
-      await this.props.context.port.request(
-        "passbolt.passkey.authenticate",
-        this.props.context.bootstrapRequestId,
-        passkeyId,
-      );
+      await this.passkeyServiceWorkerService.authenticate(this.props.context.bootstrapRequestId, passkeyId);
       await this.props.context.closeWindow();
     } catch (error) {
       this.props.context.setWindowBlurBehaviour(currentWindowBlurState);
