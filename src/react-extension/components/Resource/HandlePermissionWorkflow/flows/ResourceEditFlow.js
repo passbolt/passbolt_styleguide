@@ -60,7 +60,7 @@ export class ResourceEditFlow extends AbstractPermissionFlow {
     // at React commit boundaries and would race the close.
     this.formSubmitted = false;
     this.shareConfirmed = false;
-    this.pendingResourceDto = null;
+    this.pendingResourceFormEntity = null;
     this.pendingResourceSecret = null;
     this.editResourceDialogFocusBackListener = null;
     this.handleEditResourceSubmit = this.handleEditResourceSubmit.bind(this);
@@ -140,27 +140,17 @@ export class ResourceEditFlow extends AbstractPermissionFlow {
 
   /**
    * Handle the operator's submission of the resource-edition form.
+   * Captures the resource's permission snapshot now that the operator has committed, so the fetch
+   * runs while the form dialog's submit button spins. If the resource is shared, dispatches
+   * ShareDialog so the operator confirms the recipient set first (the secret is re-encrypted for
+   * them). Otherwise updates the resource immediately.
    * @param {ResourceFormEntity} resourceFormEntity The validated form entity.
    * @param {object|null} secretDto
    * @returns {Promise<void>}
    */
   async handleEditResourceSubmit(resourceFormEntity, secretDto) {
-    await this.submitResource(resourceFormEntity.toResourceDto(), secretDto);
-  }
-
-  /**
-   * Submit the edited resource.
-   * Captures the resource's permission snapshot now that the operator has committed, so the fetch
-   * runs while the form dialog's submit button spins. If the resource is shared, dispatches
-   * ShareDialog so the operator confirms the recipient set first (the secret is re-encrypted for
-   * them). Otherwise updates the resource immediately.
-   * @param {object} resourceDto The resource DTO to update.
-   * @param {object|null} secretDto
-   * @returns {Promise<void>}
-   */
-  async submitResource(resourceDto, secretDto) {
     this.formSubmitted = true;
-    this.pendingResourceDto = resourceDto;
+    this.pendingResourceFormEntity = resourceFormEntity;
     this.pendingResourceSecret = secretDto;
     const isSecretUpdated = Boolean(secretDto);
     try {
@@ -170,7 +160,7 @@ export class ResourceEditFlow extends AbstractPermissionFlow {
         this.setState({ snapshot }, () => this.openShareDialog());
         return;
       }
-      await this.updateResource(resourceDto, secretDto, null, !isShared);
+      await this.updateResource(resourceFormEntity, secretDto, null, !isShared);
       await this.finalizeSuccess(
         this.props.t("The resource has been updated successfully"),
         `/app/passwords/view/${this.props.resource.id}`,
@@ -219,7 +209,12 @@ export class ResourceEditFlow extends AbstractPermissionFlow {
         );
       }
       await this.assertAddedGroupsUnchanged(addedGroups);
-      await this.updateResource(this.pendingResourceDto, this.pendingResourceSecret, permissionChanges, isPersonal);
+      await this.updateResource(
+        this.pendingResourceFormEntity,
+        this.pendingResourceSecret,
+        permissionChanges,
+        isPersonal,
+      );
       await this.finalizeSuccess(
         this.props.t("The resource has been updated successfully"),
         `/app/passwords/view/${this.props.resource.id}`,
@@ -262,21 +257,19 @@ export class ResourceEditFlow extends AbstractPermissionFlow {
   }
 
   /**
-   * Call `passbolt.resources.update` with the resource and secret DTOs. When
+   * Call `passbolt.resources.update` with the DTOs the resource form entity exposes. When
    * `permissionChanges` is non-empty the extension re-encrypts the secret and runs the share
    * orchestration in the same call (single passphrase prompt, single progress dialog).
-   * @param {object} resourceDto
+   * @param {ResourceFormEntity} resourceFormEntity
    * @param {Object|null} secretDto the updated secret is any
    * @param {Array<object>} [permissionChanges] Operator-confirmed permission changes.
    * @param {boolean} [isPersonal=true] must be true when the resource is actually personal
    * @returns {Promise<Object>} The updated resource DTO.
    */
-  updateResource(resourceDto, secretDto, permissionChanges, isPersonal = true) {
-    return this.permissionServiceWorkerService.updateResource(
-      { ...resourceDto, personal: isPersonal },
-      secretDto,
-      permissionChanges,
-    );
+  updateResource(resourceFormEntity, secretDto, permissionChanges, isPersonal = true) {
+    const resourceDto = resourceFormEntity.toResourceDto();
+    resourceDto.personal = isPersonal;
+    return this.permissionServiceWorkerService.updateResource(resourceDto, secretDto, permissionChanges);
   }
 }
 
