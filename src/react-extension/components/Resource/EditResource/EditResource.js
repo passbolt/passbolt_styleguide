@@ -99,7 +99,7 @@ class EditResource extends Component {
   }
 
   /**
-   * Initialize resource form ass a passkey form
+   * Initialize resource form as a passkey form
    * @returns {object}
    */
   initializeResourcePasskeyForm() {

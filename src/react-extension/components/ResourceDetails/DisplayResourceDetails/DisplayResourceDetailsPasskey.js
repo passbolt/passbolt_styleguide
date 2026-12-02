@@ -37,6 +37,9 @@ class DisplayResourceDetailsPasskey extends React.Component {
     this.bindCallbacks();
   }
 
+  /**
+   * Bind callbacks methods
+   */
   bindCallbacks() {
     this.handleTitleClick = this.handleTitleClick.bind(this);
     this.handleUsernameClick = this.handleUsernameClick.bind(this);
@@ -53,10 +56,10 @@ class DisplayResourceDetailsPasskey extends React.Component {
   }
 
   /**
-   * The relying party id the passkey is bound to, null if the metadata uris do not name one.
-   * This is not the same a URI, the rpId is required to define by which domain the key could be used.
+   * The relying party id the passkey is bound to, read from the passkey metadata.
+   * This is not the same as a URI, the rpId is required to define by which domain the key could be used.
    * The passkey could be used on a domain `login.example.com` with a rpId `example.com`
-   * @returns {string|null}
+   * @returns {string|undefined}
    */
   get rpId() {
     return this.resource.metadata.passkey?.rp_id;
@@ -66,7 +69,7 @@ class DisplayResourceDetailsPasskey extends React.Component {
    * Get the main uri. The URI is not the same as the rp_id even though they can look alike.
    * This is used to define a URI on where to open a tab in order to use the resource.
    * The URL the user is redirected could be `example.com` while the rpId is for `login.example.com`
-   * @return {string}
+   * @return {string|null}
    */
   get mainUri() {
     return this.resource.metadata.uris?.[0] ?? null;
@@ -74,7 +77,7 @@ class DisplayResourceDetailsPasskey extends React.Component {
 
   /**
    * the resource safe uri
-   * @return {boolean}
+   * @return {string}
    */
   get safeUri() {
     return sanitizeUrl(this.mainUri, {
