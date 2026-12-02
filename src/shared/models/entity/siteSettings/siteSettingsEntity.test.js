@@ -244,7 +244,7 @@ describe("SiteSettingsEntity", () => {
     it.each([["strict"], ["unknown"]])("returns false when the passkeys policy is %s", (policy) => {
       expect.assertions(1);
       const dto = defaultProSiteSettings();
-      dto.passbolt.plugins.passkeys = { userVerificationPolicy: policy };
+      dto.passbolt.plugins.passkeyResourceTypes = { userVerificationPolicy: policy };
       const entity = new SiteSettingsEntity(dto);
       expect(entity.canUsersChoosePasskeyVerification).toBe(false);
     });
@@ -278,7 +278,7 @@ describe("SiteSettingsEntity", () => {
     it.each([["true"], [1]])("returns false when the passkeys interception value is %p, not true", (value) => {
       expect.assertions(1);
       const dto = passkeyInterceptionEnabledSiteSettings();
-      dto.passbolt.plugins.passkeys.interceptionEnabled = value;
+      dto.passbolt.plugins.passkeyResourceTypes.interceptionEnabled = value;
       const entity = new SiteSettingsEntity(dto);
       expect(entity.isPasskeyInterceptionEnabled).toBe(false);
     });

@@ -279,7 +279,7 @@ export const offlinePluginEnabledSiteSettings = (siteSettings) => {
 
 export const passkeyUserChoiceSiteSettings = (siteSettings) => {
   const defaultData = defaultProSiteSettings();
-  defaultData.passbolt.plugins.passkeys = {
+  defaultData.passbolt.plugins.passkeyResourceTypes = {
     userVerificationPolicy: "user_choice",
   };
 
@@ -288,7 +288,7 @@ export const passkeyUserChoiceSiteSettings = (siteSettings) => {
 
 export const passkeyInterceptionEnabledSiteSettings = (siteSettings) => {
   const defaultData = defaultProSiteSettings();
-  defaultData.passbolt.plugins.passkeys = {
+  defaultData.passbolt.plugins.passkeyResourceTypes = {
     interceptionEnabled: true,
   };
 
@@ -297,7 +297,7 @@ export const passkeyInterceptionEnabledSiteSettings = (siteSettings) => {
 
 export const passkeyInterceptionDisabledSiteSettings = (siteSettings) => {
   const defaultData = defaultProSiteSettings();
-  defaultData.passbolt.plugins.passkeys = {
+  defaultData.passbolt.plugins.passkeyResourceTypes = {
     interceptionEnabled: false,
   };
 
