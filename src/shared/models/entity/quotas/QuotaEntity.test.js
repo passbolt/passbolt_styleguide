@@ -124,9 +124,9 @@ describe("QuotaEntity", () => {
   });
 
   describe("::createFromApi", () => {
-    it("should map the API maximum to the quota and drop the other API fields", () => {
+    it("should keep the API quota and drop the other API fields", () => {
       expect.assertions(2);
-      const entity = QuotaEntity.createFromApi(defaultQuotaApiDto({ count: 1200, maximum: 2000 }));
+      const entity = QuotaEntity.createFromApi(defaultQuotaApiDto({ count: 1200, quota: 2000 }));
       expect(entity).toBeInstanceOf(QuotaEntity);
       expect(entity.toDto()).toEqual({
         key: "resources-add",
@@ -146,7 +146,7 @@ describe("QuotaEntity", () => {
     it("should throw if the API line is invalid", () => {
       expect.assertions(2);
       expect(() => QuotaEntity.createFromApi(defaultQuotaApiDto({ count: -1 }))).toThrow(EntityValidationError);
-      expect(() => QuotaEntity.createFromApi(defaultQuotaApiDto({ maximum: null }))).toThrow(EntityValidationError);
+      expect(() => QuotaEntity.createFromApi(defaultQuotaApiDto({ quota: null }))).toThrow(EntityValidationError);
     });
   });
 
