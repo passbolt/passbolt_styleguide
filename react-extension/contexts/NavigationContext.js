@@ -40,6 +40,7 @@ const ALLOWED_PATHNAMES = [
   "/app/administration/user-provisionning/scim",
   "/app/administration/user-passphrase-policies",
   "/app/administration/password-expiry",
+  "/app/administration/usage-report",
   "/app/administration/content-types/metadata",
   "/app/administration/content-types/metadata-key",
   "/app/administration/migrate-metadata",
@@ -59,7 +60,6 @@ const ALLOWED_PATHNAMES = [
   "/app/settings/passphrase",
   "/app/settings/security-token",
   "/app/settings/theme",
-  "/app/settings/passkeys",
   "/app/settings/mfa",
   "/app/settings/keys",
   "/app/settings/mobile",
@@ -88,6 +88,7 @@ export const NavigationContext = React.createContext({
   onGoToAdministrationUserPassphrasePoliciesRequested: () => {}, // Whenever the user wants to navigate to the administration workspace user passphrase policies
   onGoToAdministrationPasswordExpirySettingsRequested: () => {}, // Whenever the user wants to navigate to the administration workspace password expiry settings
   onGoToAdministrationHealthcheckRequested: () => {}, // Whenever the user wants to navigate to the administration workspace healthcheck section.
+  onGoToAdministrationUsageReportRequested: () => {}, // Whenever the user wants to navigate to the administration workspace usage report.
   // Passwords
   onGoToPasswordsRequested: () => {}, // Whenever the user wants to navigate to the passwords workspace
   // Users
@@ -101,7 +102,6 @@ export const NavigationContext = React.createContext({
   onGoToUserSettingsPassphraseRequested: () => {}, // Whenever the user wants to navigate to the users settings workspace passphrase section.
   onGoToUserSettingsSecurityTokenRequested: () => {}, // Whenever the user wants to navigate to the users settings workspace security token section.
   onGoToUserSettingsThemeRequested: () => {}, // Whenever the user wants to navigate to the users settings workspace theme section.
-  onGoToUserSettingsPasskeysRequested: () => {}, // Whenever the user wants to navigate to the users settings workspace passkeys section.
   onGoToUserSettingsMfaRequested: () => {}, // Whenever the user wants to navigate to the users settings workspace mfa section.
   onGoToUserSettingsKeysRequested: () => {}, // Whenever the user wants to navigate to the users settings workspace keys section.
   onGoToUserSettingsMobileRequested: () => {}, // Whenever the user wants to navigate to the users settings workspace mobile section.
@@ -164,6 +164,7 @@ export class NavigationContextProvider extends React.Component {
       onGoToAdministrationPasswordExpirySettingsRequested:
         this.onGoToAdministrationPasswordExpirySettingsRequested.bind(this), // Whenever the user wants to navigate to the administration workspace password expiry settings
       onGoToAdministrationHealthcheckRequested: this.onGoToAdministrationHealthcheckRequested.bind(this),
+      onGoToAdministrationUsageReportRequested: this.onGoToAdministrationUsageReportRequested.bind(this), // Whenever the user wants to navigate to the administration workspace usage report.
       onGoToAdministrationContentTypesEncryptedMetadataRequested:
         this.onGoToAdministrationContentTypesEncryptedMetadataRequested.bind(this), // Whenever the user wants to navigate to the administration workspace content types encrypted metadata settings.
       onGoToAdministrationContentTypesMetadataKeyRequested:
@@ -183,7 +184,6 @@ export class NavigationContextProvider extends React.Component {
       onGoToUserSettingsPassphraseRequested: this.onGoToUserSettingsPassphraseRequested.bind(this), // Whenever the user wants to navigate to the users settings workspace pasphrase section.
       onGoToUserSettingsSecurityTokenRequested: this.onGoToUserSettingsSecurityTokenRequested.bind(this), // Whenever the user wants to navigate to the users settings workspace security token section.
       onGoToUserSettingsThemeRequested: this.onGoToUserSettingsThemeRequested.bind(this), // Whenever the user wants to navigate to the users settings workspace theme section.
-      onGoToUserSettingsPasskeysRequested: this.onGoToUserSettingsPasskeysRequested.bind(this), // Whenever the user wants to navigate to the users settings workspace passkeys section.
       onGoToUserSettingsMfaRequested: this.onGoToUserSettingsMfaRequested.bind(this), // Whenever the user wants to navigate to the users settings workspace mfa section.
       onGoToUserSettingsKeysRequested: this.onGoToUserSettingsKeysRequested.bind(this), // Whenever the user wants to navigate to the users settings workspace keys section.
       onGoToUserSettingsMobileRequested: this.onGoToUserSettingsMobileRequested.bind(this), // Whenever the user wants to navigate to the users settings workspace mobile section.
@@ -419,6 +419,14 @@ export class NavigationContextProvider extends React.Component {
    */
   async onGoToAdministrationPasswordExpirySettingsRequested() {
     await this.goTo("browser-extension", "/app/administration/password-expiry");
+  }
+
+  /**
+   * Whenever the user wants to navigate to the administration workspace usage report.
+   * @returns {Promise<void>}
+   */
+  async onGoToAdministrationUsageReportRequested() {
+    await this.goTo("browser-extension", "/app/administration/usage-report");
   }
 
   /**
@@ -693,14 +701,6 @@ export class NavigationContextProvider extends React.Component {
    */
   async onGoToUserSettingsThemeRequested() {
     await this.goTo("browser-extension", "/app/settings/theme");
-  }
-
-  /**
-   * Whenever the user wants to navigate to the users settings workspace passkeys section.
-   * @returns {Promise<void>}
-   */
-  async onGoToUserSettingsPasskeysRequested() {
-    await this.goTo("browser-extension", "/app/settings/passkeys");
   }
 
   /**

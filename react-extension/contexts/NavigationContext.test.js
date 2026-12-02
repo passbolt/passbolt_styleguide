@@ -100,6 +100,30 @@ describe("NavigationContext", () => {
     });
   });
 
+  describe("onGoToAdministrationUsageReportRequested", () => {
+    it("navigates to the usage report within the browser extension", async () => {
+      expect.assertions(1);
+      const provider = buildProvider();
+
+      await provider.onGoToAdministrationUsageReportRequested();
+
+      expect(provider.props.history.push).toHaveBeenCalledWith({ pathname: "/app/administration/usage-report" });
+    });
+
+    it("opens the usage report on the trusted domain from the api", async () => {
+      expect.assertions(1);
+      const provider = buildProvider({ name: "api" });
+
+      await provider.onGoToAdministrationUsageReportRequested();
+
+      expect(openSpy).toHaveBeenCalledWith(
+        "https://passbolt.local/app/administration/usage-report",
+        "_parent",
+        "noopener,noreferrer",
+      );
+    });
+  });
+
   describe("external links open constant, trusted destinations", () => {
     it("opens the help documentation in a new tab", async () => {
       expect.assertions(1);
