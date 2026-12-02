@@ -15,12 +15,7 @@ import EntitySchema from "../abstract/entitySchema";
 import PasskeyMetadataEntity from "./passkeyMetadataEntity";
 import * as assertEntityProperty from "../../../../../test/assert/assertEntityProperty";
 import { defaultPasskeyMetadataDto } from "./passkeyMetadataEntity.test.data";
-
-const BASE64URL_PATTERN_SCENARIOS = [
-  { scenario: "base64", value: "yuDS1TCepE+VXzAgRc2VJw/1" },
-  { scenario: "padded", value: "yuDS1TCepE-VXzAgRc2VJw==" },
-  { scenario: "length that does not decode", value: "yuDS1TCepE-VXzAgRc2VJwAAA" },
-];
+import { BASE64URL_PATTERN_SCENARIOS } from "./passkeySecretEntity.test.data";
 
 describe("PasskeyMetadataEntity", () => {
   describe("::getSchema", () => {

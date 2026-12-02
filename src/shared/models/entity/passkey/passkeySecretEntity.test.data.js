@@ -29,3 +29,13 @@ export const defaultPasskeySecretDto = (data = {}) => ({
   hmac_credentials: defaultPasskeyHmacCredentialsDto(),
   ...data,
 });
+
+/**
+ * Values the unpadded base64url pattern of the passkey properties rejects.
+ * @type {Array<{scenario: string, value: string}>}
+ */
+export const BASE64URL_PATTERN_SCENARIOS = [
+  { scenario: "base64", value: "yuDS1TCepE+VXzAgRc2VJw/1" },
+  { scenario: "padded", value: "yuDS1TCepE-VXzAgRc2VJw==" },
+  { scenario: "length that does not decode", value: "yuDS1TCepE-VXzAgRc2VJwAAA" },
+];

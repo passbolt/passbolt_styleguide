@@ -30,6 +30,7 @@ import MetadataKeysSettingsEntity from "../../../shared/models/entity/metadata/m
 import { defaultMetadataKeysSettingsDto } from "../../../shared/models/entity/metadata/metadataKeysSettingsEntity.test.data";
 import UserActiveSessionEntity from "../../../shared/models/entity/session/userActiveSessionEntity";
 import { defaultUserActiveSessionDto } from "../../../shared/models/entity/session/userActiveSessionEntity.test.data";
+import { defaultTabPendingPasskeyRequestDto } from "../ResourceViewPage/ResourceViewPageUseOnThisPage.test.data";
 
 /**
  * Default component props.
@@ -142,7 +143,7 @@ export function sitePasskeysProps() {
   const port = new MockPort();
   port.addRequestListener("passbolt.active-tab.get-url", () => "https://www.example.com/login");
   port.addRequestListener("passbolt.passkey.get-tab-pending-requests", () => [
-    { id: "d57c10f5-639d-5160-9c81-8a0c6c4ec856", rp_id: "example.com", passkey_ids: [waitingPasskey.id] },
+    defaultTabPendingPasskeyRequestDto({ passkey_ids: [waitingPasskey.id] }),
   ]);
   return defaultProps({
     context: defaultAppContext({ port }),

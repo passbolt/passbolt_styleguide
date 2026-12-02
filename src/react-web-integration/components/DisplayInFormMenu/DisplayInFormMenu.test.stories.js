@@ -17,7 +17,12 @@ import MockPort from "../../../react-extension/test/mock/MockPort";
 import DisplayInFormMenu from "./DisplayInFormMenu";
 import { defaultPasswordPoliciesDto } from "../../../shared/models/passwordPolicies/PasswordPoliciesDto.test.data";
 import { defaultAppContext } from "../../../react-extension/contexts/ExtAppContext.test.data";
-import { defaultProps, offlineSessionProps, suggestedPasskeysDto } from "./DisplayInformMenu.test.data";
+import {
+  defaultProps,
+  defaultSuggestedPasskeysDto,
+  offlineSessionProps,
+  TEST_PASSKEY_REQUEST_ID,
+} from "./DisplayInformMenu.test.data";
 import { defaultResourceDto } from "../../../shared/models/entity/resource/resourceEntity.test.data";
 
 export default {
@@ -63,8 +68,8 @@ initMockPort(mockPortUsernameWithPasskeys, {
   inputType: "username",
   inputValue: "",
   suggestedResources: [defaultResourceDto()],
-  passkeyRequestId: "f3a9d1c4-62b8-4e0f-9b7a-2c5d8e1f4a30",
-  suggestedPasskeys: suggestedPasskeysDto(),
+  passkeyRequestId: TEST_PASSKEY_REQUEST_ID,
+  suggestedPasskeys: defaultSuggestedPasskeysDto(),
 });
 
 const mockPortPasswordNoSuggestion = new MockPort();
