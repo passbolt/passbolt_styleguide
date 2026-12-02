@@ -16,7 +16,6 @@ import IconEntity from "./IconEntity";
 import CustomFieldsCollection from "../../customField/customFieldsCollection";
 import assertString from "validator/es/lib/util/assertString";
 import PasskeyMetadataEntity from "../../passkey/passkeyMetadataEntity";
-import EntityValidationError from "../../abstract/entityValidationError";
 
 const ENTITY_NAME = "ResourceMetadataEntity";
 const RESOURCE_NAME_MAX_LENGTH = 255;
@@ -92,11 +91,7 @@ class ResourceMetadataEntity extends EntityV2 {
    * @throws {EntityValidationError} If the passkey is null.
    */
   validateBuildRules() {
-    if (this._props.passkey === null) {
-      const error = new EntityValidationError();
-      error.addError("passkey", "type", "The passkey is not a valid object.");
-      throw error;
-    }
+    this.assertAssociationIsNotNull("passkey");
   }
 
   /*

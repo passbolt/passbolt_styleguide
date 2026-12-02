@@ -15,7 +15,6 @@ import SecretDataEntity, { SECRET_DATA_OBJECT_TYPE } from "./secretDataEntity";
 import { RESOURCE_TYPE_V5_PASSKEY_SLUG } from "../resourceType/resourceTypeSchemasDefinition";
 import PasskeySecretEntity from "../passkey/passkeySecretEntity";
 import assertString from "validator/es/lib/util/assertString";
-import EntityValidationError from "../abstract/entityValidationError";
 
 const PASSKEY_USERNAME_MAX_LENGTH = 255;
 
@@ -60,11 +59,7 @@ class SecretDataV5PasskeyEntity extends SecretDataEntity {
    * @throws {EntityValidationError} If the passkey is null.
    */
   validateBuildRules() {
-    if (this._props.passkey === null) {
-      const error = new EntityValidationError();
-      error.addError("passkey", "type", "The passkey is not a valid object.");
-      throw error;
-    }
+    this.assertAssociationIsNotNull("passkey");
   }
 
   /**
