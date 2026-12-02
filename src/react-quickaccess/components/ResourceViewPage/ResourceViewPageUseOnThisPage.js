@@ -17,6 +17,7 @@ import { Trans, withTranslation } from "react-i18next";
 import SpinnerSVG from "../../../img/svg/spinner.svg";
 import { withAppContext } from "../../../shared/context/AppContext/AppContext";
 import { isRpIdOfUrl } from "../../../shared/utils/passkeyRpIdUtils";
+import PasskeyServiceWorkerService from "../../../shared/services/serviceWorker/passkey/passkeyServiceWorkerService";
 
 /**
  * The "Use on this page" action of a passkey: signs in with it when a waiting sign-in of the page accepts it. On the
@@ -30,6 +31,7 @@ class ResourceViewPageUseOnThisPage extends React.Component {
   constructor(props) {
     super(props);
     this.state = this.defaultState;
+    this.passkeyServiceWorkerService = new PasskeyServiceWorkerService(props.context.port);
     this.bindCallbacks();
   }
 
@@ -69,7 +71,7 @@ class ResourceViewPageUseOnThisPage extends React.Component {
     try {
       const [activeTabUrl, pendingPasskeyRequests] = await Promise.all([
         this.props.context.port.request("passbolt.active-tab.get-url", this.props.context.openerTabId),
-        this.props.context.port.request("passbolt.passkey.get-tab-pending-requests", this.props.context.openerTabId),
+        this.passkeyServiceWorkerService.getTabPendingRequests(this.props.context.openerTabId),
       ]);
       this.setState({ isReady: true, activeTabUrl, pendingPasskeyRequests });
     } catch (error) {
@@ -107,7 +109,7 @@ class ResourceViewPageUseOnThisPage extends React.Component {
     }
     this.setState({ isProcessing: true, error: null });
     try {
-      await this.props.context.port.request("passbolt.passkey.authenticate", request.id, this.props.resource.id);
+      await this.passkeyServiceWorkerService.authenticate(request.id, this.props.resource.id);
       await this.props.context.closeWindow();
     } catch (error) {
       if (error?.name !== "UserAbortsOperationError") {
