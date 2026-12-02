@@ -52,7 +52,7 @@ export default class PasskeySelectPagePage {
    * Returns the passkey entries
    */
   get passkeys() {
-    return this._page.container.querySelectorAll(".passkeys .passkey");
+    return this._page.container.querySelectorAll(".list-items .browse-resource-entry");
   }
 
   /**
@@ -60,7 +60,7 @@ export default class PasskeySelectPagePage {
    * @param {number} index The index of the passkey.
    */
   passkeyName(index) {
-    return this.passkeys[index].querySelector(".passkey-name");
+    return this.passkeys[index].querySelector(".inline-resource-name .title");
   }
 
   /**
@@ -68,7 +68,7 @@ export default class PasskeySelectPagePage {
    * @param {number} index The index of the passkey.
    */
   passkeyUsername(index) {
-    return this.passkeys[index].querySelector(".passkey-username");
+    return this.passkeys[index].querySelector(".uris .url");
   }
 
   /**
@@ -83,8 +83,16 @@ export default class PasskeySelectPagePage {
    * Returns the button of the passkey at the given index
    * @param {number} index The index of the passkey.
    */
-  passkeyButton(index) {
-    return this.passkeys[index].querySelector("button");
+  passkeyLink(index) {
+    return this.passkeys[index].querySelector("a");
+  }
+
+  /**
+   * Returns true if the passkey at the given index cannot be picked
+   * @param {number} index The index of the passkey.
+   */
+  isPasskeyDisabled(index) {
+    return this.passkeyLink(index).classList.contains("disabled");
   }
 
   /**
@@ -92,7 +100,7 @@ export default class PasskeySelectPagePage {
    * @param {number} index The index of the passkey.
    */
   isPasskeyProcessing(index) {
-    return this.passkeyButton(index).classList.contains("processing");
+    return this.passkeyLink(index).classList.contains("processing");
   }
 
   /**
@@ -121,7 +129,7 @@ export default class PasskeySelectPagePage {
    * @param {number} index The index of the passkey.
    */
   async clickOnPasskey(index) {
-    await this.user.click(this.passkeyButton(index));
+    await this.user.click(this.passkeyLink(index));
   }
 
   /**

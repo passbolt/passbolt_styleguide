@@ -77,11 +77,16 @@ class PasskeySelectPage extends React.Component {
 
   /**
    * Sign in with the passkey the user picked.
+   * @param {React.MouseEvent} event The click event.
    * @param {string} passkeyId The id of the passkey resource.
    * @returns {Promise<void>}
    */
-  async handleSelect(passkeyId) {
-    this.setState({ processingPasskeyId: passkeyId, errorMessage: null });
+  async handleSelect(event, passkeyId) {
+    event.preventDefault();
+    if (this.isProcessing || this.isEnded) {
+      return;
+    }
+    this.setState({ processingPasskeyId: passkeyId });
     // The site is signed in while the window may lose the focus to it, which must not close it meanwhile.
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
     this.props.context.setWindowBlurBehaviour(false);
@@ -138,33 +143,35 @@ class PasskeySelectPage extends React.Component {
    */
   renderPasskeys() {
     return (
-      <ul className="list-items passkeys">
+      <ul className="list-items">
         {this.state.request.passkeys.map((passkey) => {
           const isProcessing = this.state.processingPasskeyId === passkey.id;
           const resource = this.props.resources?.find((resource) => resource.id === passkey.id);
+          const isDisabled = !isProcessing && (this.isProcessing || this.isEnded);
           return (
-            <li className="passkey" key={passkey.id}>
-              <button
-                type="button"
-                className={`passkey-entry ${isProcessing ? "processing" : ""}`}
-                onClick={() => this.handleSelect(passkey.id)}
-                disabled={this.isProcessing}
+            <li className="browse-resource-entry" key={passkey.id}>
+              <a
+                href="#"
+                className={`${isProcessing ? "processing" : ""} ${isDisabled ? "disabled" : ""}`}
+                onClick={(event) => this.handleSelect(event, passkey.id)}
               >
                 {resource && <ResourceIcon resource={resource} resourceTypes={this.props.resourceTypes} />}
-                <span className="passkey-details">
-                  <span className="passkey-name">
-                    <bdi>{passkey.name}</bdi>
-                  </span>
-                  {passkey.username && (
-                    <span className="passkey-username">
-                      <bdi>{passkey.username}</bdi>
+                <div className="inline-resource-entry">
+                  <div className="inline-resource-name">
+                    <span className="title">
+                      <bdi>{passkey.name}</bdi>
                     </span>
+                  </div>
+                  {passkey.username && (
+                    <div className="uris">
+                      <span className="url">
+                        <bdi>{passkey.username}</bdi>
+                      </span>
+                    </div>
                   )}
-                </span>
-                <span className="passkey-action" aria-hidden="true">
-                  {isProcessing ? <SpinnerSVG /> : <CaretRightSVG />}
-                </span>
-              </button>
+                </div>
+                {isProcessing ? <SpinnerSVG /> : <CaretRightSVG />}
+              </a>
             </li>
           );
         })}
