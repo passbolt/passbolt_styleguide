@@ -52,7 +52,7 @@ export default class ResourceViewPageUseOnThisPagePage {
    * Returns the hint telling why the button is disabled
    */
   get hint() {
-    return this._page.container.querySelector(".use-passkey-hint");
+    return this._page.container.querySelector(".hint");
   }
 
   /**
