@@ -24,6 +24,7 @@ import { withResourceWorkspace } from "../../../contexts/ResourceWorkspaceContex
 import NotifyError from "../../Common/Error/NotifyError/NotifyError";
 import { Trans, withTranslation } from "react-i18next";
 import Password from "../../../../shared/components/Password/Password";
+import { displayExportResultFeedback } from "./exportResultFeedback";
 
 /**
  * This component is the second step of the export dialog when the file to import is KDB(X) file
@@ -188,19 +189,7 @@ class ExportResourcesCredentials extends Component {
    */
   async onExportSuccess(result) {
     await this.props.resourceWorkspaceContext.onResourcesToExport({ resourcesIds: null, foldersIds: null });
-    const skippedPasskeysCount = result?.skippedPasskeysCount;
-    if (skippedPasskeysCount > 0) {
-      await this.props.actionFeedbackContext.displayWarning(
-        this.translate(
-          "The passwords have been exported, {{count}} passkey was not exported: the export formats do not support passkeys.",
-          { count: skippedPasskeysCount },
-        ),
-      );
-    } else {
-      await this.props.actionFeedbackContext.displaySuccess(
-        this.translate("The passwords have been exported successfully"),
-      );
-    }
+    await displayExportResultFeedback(this.props.actionFeedbackContext, this.translate, result);
     const customFieldsConflicts = result?.customFieldsConflicts;
     if (customFieldsConflicts?.length > 0) {
       console.warn(
