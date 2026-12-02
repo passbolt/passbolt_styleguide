@@ -209,7 +209,7 @@ describe("PasskeyCreatePage", () => {
     expect.assertions(4);
     const props = defaultProps();
     mockCreateRequest(props.context);
-    mockCreateError(props.context, "The passkey may be saved in passbolt.", "PasskeyNotRegisteredError");
+    mockCreateError(props.context, "The passkey may be saved in Passbolt.", "PasskeyNotRegisteredError");
     const page = await renderWithRequest(props);
     await page.clickOnSave();
     expect(page.notRegisteredMessage.textContent).toStrictEqual(

@@ -272,6 +272,7 @@ class PasskeyCreatePage extends React.Component {
               </Trans>
             </p>
           )}
+          {this.state.errorMessage && <p className="passkey-message error-message">{this.state.errorMessage}</p>}
           <div className="submit-wrapper input flex-row-end">
             {this.isEnded ? (
               <button type="button" className="button primary big close" onClick={this.handleClose}>
