@@ -40,6 +40,7 @@ const ALLOWED_PATHNAMES = [
   "/app/administration/user-provisionning/scim",
   "/app/administration/user-passphrase-policies",
   "/app/administration/password-expiry",
+  "/app/administration/usage-report",
   "/app/administration/content-types/metadata",
   "/app/administration/content-types/metadata-key",
   "/app/administration/migrate-metadata",
@@ -87,6 +88,7 @@ export const NavigationContext = React.createContext({
   onGoToAdministrationUserPassphrasePoliciesRequested: () => {}, // Whenever the user wants to navigate to the administration workspace user passphrase policies
   onGoToAdministrationPasswordExpirySettingsRequested: () => {}, // Whenever the user wants to navigate to the administration workspace password expiry settings
   onGoToAdministrationHealthcheckRequested: () => {}, // Whenever the user wants to navigate to the administration workspace healthcheck section.
+  onGoToAdministrationUsageReportRequested: () => {}, // Whenever the user wants to navigate to the administration workspace usage report.
   // Passwords
   onGoToPasswordsRequested: () => {}, // Whenever the user wants to navigate to the passwords workspace
   // Users
@@ -162,6 +164,7 @@ export class NavigationContextProvider extends React.Component {
       onGoToAdministrationPasswordExpirySettingsRequested:
         this.onGoToAdministrationPasswordExpirySettingsRequested.bind(this), // Whenever the user wants to navigate to the administration workspace password expiry settings
       onGoToAdministrationHealthcheckRequested: this.onGoToAdministrationHealthcheckRequested.bind(this),
+      onGoToAdministrationUsageReportRequested: this.onGoToAdministrationUsageReportRequested.bind(this), // Whenever the user wants to navigate to the administration workspace usage report.
       onGoToAdministrationContentTypesEncryptedMetadataRequested:
         this.onGoToAdministrationContentTypesEncryptedMetadataRequested.bind(this), // Whenever the user wants to navigate to the administration workspace content types encrypted metadata settings.
       onGoToAdministrationContentTypesMetadataKeyRequested:
@@ -416,6 +419,14 @@ export class NavigationContextProvider extends React.Component {
    */
   async onGoToAdministrationPasswordExpirySettingsRequested() {
     await this.goTo("browser-extension", "/app/administration/password-expiry");
+  }
+
+  /**
+   * Whenever the user wants to navigate to the administration workspace usage report.
+   * @returns {Promise<void>}
+   */
+  async onGoToAdministrationUsageReportRequested() {
+    await this.goTo("browser-extension", "/app/administration/usage-report");
   }
 
   /**

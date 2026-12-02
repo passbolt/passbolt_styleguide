@@ -37,6 +37,7 @@ export function defaultNavigationContext(context = {}) {
     onGoToAdministrationUserPassphrasePoliciesRequested: jest.fn(),
     onGoToAdministrationPasswordExpirySettingsRequested: jest.fn(),
     onGoToAdministrationHealthcheckRequested: jest.fn(),
+    onGoToAdministrationUsageReportRequested: jest.fn(),
     onGoToUsersRequested: jest.fn(),
     onGoToHelpRequested: jest.fn(),
     onGoToTermsRequested: jest.fn(),
