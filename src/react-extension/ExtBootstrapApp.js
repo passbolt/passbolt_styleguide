@@ -115,6 +115,7 @@ class ExtBootstrapApp extends Component {
                   "/app/administration/password-policies",
                   "/app/administration/user-passphrase-policies",
                   "/app/administration/password-expiry",
+                  "/app/administration/usage-report",
                   "/app/administration/content-types/metadata",
                   "/app/administration/content-types/metadata-key",
                   "/app/administration/migrate-metadata",
