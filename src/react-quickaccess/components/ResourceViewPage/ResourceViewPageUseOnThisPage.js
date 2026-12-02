@@ -143,7 +143,7 @@ class ResourceViewPageUseOnThisPage extends React.Component {
           {this.state.isProcessing ? <SpinnerSVG /> : <Trans>Use on this page</Trans>}
         </a>
         {!isEnabled && (
-          <p className="use-passkey-hint">
+          <p className="hint">
             {this.state.pendingPasskeyRequests.length > 0 ? (
               <Trans>This page asks for a different passkey.</Trans>
             ) : (
