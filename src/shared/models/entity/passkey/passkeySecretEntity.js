@@ -12,7 +12,6 @@
  * @since         5.19.0
  */
 import EntityV2 from "../abstract/entityV2";
-import EntityValidationError from "../abstract/entityValidationError";
 import PasskeyHmacCredentialsEntity from "./passkeyHmacCredentialsEntity";
 import PasskeyMetadataEntity from "./passkeyMetadataEntity";
 import {
@@ -77,11 +76,7 @@ class PasskeySecretEntity extends EntityV2 {
    * @throws {EntityValidationError} If the PRF secrets are null.
    */
   validateBuildRules() {
-    if (this._props.hmac_credentials === null) {
-      const error = new EntityValidationError();
-      error.addError("hmac_credentials", "type", "The hmac_credentials is not a valid object.");
-      throw error;
-    }
+    this.assertAssociationIsNotNull("hmac_credentials");
   }
 
   /**
