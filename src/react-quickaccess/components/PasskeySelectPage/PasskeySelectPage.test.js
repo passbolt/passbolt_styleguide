@@ -163,8 +163,10 @@ describe("PasskeySelectPage", () => {
     expect.assertions(4);
     const props = defaultProps();
     mockGetRequest(props.context);
-    props.context.port.addRequestListener("passbolt.passkey.authenticate", () => new Promise(() => {}));
+    const authenticate = jest.fn(() => new Promise(() => {}));
+    props.context.port.addRequestListener("passbolt.passkey.authenticate", authenticate);
     const page = await renderWithRequest(props);
+    await page.clickOnPasskey(1);
     await page.clickOnPasskey(1);
     expect(page.isPasskeyProcessing(1)).toStrictEqual(true);
     expect(page.passkeyButton(0).disabled).toStrictEqual(true);
