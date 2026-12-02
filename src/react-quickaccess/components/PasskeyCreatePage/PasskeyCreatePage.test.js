@@ -105,6 +105,17 @@ describe("PasskeyCreatePage", () => {
     expect(props.context.closeWindow).toHaveBeenCalledTimes(1);
   });
 
+  it("As a signed-in user, I should save the passkey by pressing Enter in its name", async () => {
+    expect.assertions(1);
+    const props = defaultProps();
+    mockCreateRequest(props.context);
+    const create = jest.fn();
+    props.context.port.addRequestListener("passbolt.passkey.create", create);
+    const page = await renderWithRequest(props);
+    await page.pressEnterInName();
+    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.context.bootstrapRequestId, "Example"]);
+  });
+
   it.each([
     ["a name of my choice", "Work account", "Work account"],
     ["a cleared name", "", "no name"],

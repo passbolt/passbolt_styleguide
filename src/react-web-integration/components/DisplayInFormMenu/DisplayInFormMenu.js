@@ -74,6 +74,10 @@ class DisplayInFormMenu extends React.Component {
   }
 
   componentWillUnmount() {
+    this.props.context.port.removeListener(
+      "passbolt.passkey.conditional-request-changed",
+      this.handlePasskeyRequestChangedEvent,
+    );
     document.removeEventListener("click", this.handleInFormMenuClickEvent, { capture: true });
   }
 

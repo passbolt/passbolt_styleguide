@@ -89,6 +89,23 @@ describe("DisplayResourceDetailsPasskey", () => {
       expect(page.domainValue.textContent).toEqual("example.com");
     });
 
+    it("I should see the uri of the passkey as a link even if it has no protocol", async () => {
+      expect.assertions(1);
+
+      const resource = resourcePasskeyDto({
+        metadata: defaultResourceMetadataDto({
+          uris: ["example.com/login"],
+          passkey: defaultPasskeyMetadataDto(),
+        }),
+      });
+      props = defaultProps({
+        resourceWorkspaceContext: defaultResourceWorkspaceContext({ details: { resource } }),
+      });
+      const page = new DisplayResourceDetailsPasskeyPage(props);
+
+      expect(page.uri.textContent).toEqual("example.com/login");
+    });
+
     it("I should be able to close the passkey section", async () => {
       expect.assertions(1);
 

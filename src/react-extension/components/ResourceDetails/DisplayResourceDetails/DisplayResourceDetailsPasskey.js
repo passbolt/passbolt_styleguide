@@ -15,7 +15,7 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { Trans, withTranslation } from "react-i18next";
-import { withResourceWorkspace } from "../../../contexts/ResourceWorkspaceContext";
+import { resourceLinkAuthorizedProtocols, withResourceWorkspace } from "../../../contexts/ResourceWorkspaceContext";
 import { withClipboard } from "../../../contexts/Clipboard/ManagedClipboardServiceProvider";
 import CaretDownSVG from "../../../../img/svg/caret_down.svg";
 import CaretRightSVG from "../../../../img/svg/caret_right.svg";
@@ -81,8 +81,8 @@ class DisplayResourceDetailsPasskey extends React.Component {
    */
   get safeUri() {
     return sanitizeUrl(this.mainUri, {
-      whiteListedProtocols: [urlProtocols.HTTPS],
-      defaultProtocol: "",
+      whiteListedProtocols: resourceLinkAuthorizedProtocols,
+      defaultProtocol: urlProtocols.HTTPS,
     });
   }
 
