@@ -57,7 +57,7 @@ class PasskeyCreatePage extends React.Component {
    * Bind callbacks methods
    */
   bindCallbacks() {
-    this.handleSave = this.handleSave.bind(this);
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleClose = this.handleClose.bind(this);
     this.handleNameChange = this.handleNameChange.bind(this);
     this.handleMoreInformationClick = this.handleMoreInformationClick.bind(this);
@@ -88,10 +88,12 @@ class PasskeyCreatePage extends React.Component {
   }
 
   /**
-   * Save the passkey in passbolt.
+   * Save the passkey in passbolt when the form is submitted.
+   * @param {React.Event} event The submit event.
    * @returns {Promise<void>}
    */
-  async handleSave() {
+  async handleFormSubmit(event) {
+    event.preventDefault();
     this.setState({ processing: true, errorMessage: null });
     // The passkey is saved while the window may lose the focus to the site, which must not close it meanwhile.
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
@@ -223,74 +225,80 @@ class PasskeyCreatePage extends React.Component {
     const request = this.state.request;
     return (
       <div className="passkey-create">
-        {request && (
-          <>
-            <h1 className="title">
-              <Trans>Would you like to save this passkey?</Trans>
-            </h1>
-            <p className="title-domain">
-              <Trans>
-                For <bdi>{{ rpId: request.rp_id }}</bdi>
-              </Trans>
-            </p>
-            <div className="form-container">
-              <div className="input text">
-                <label htmlFor="name">
-                  <Trans>Name</Trans>
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  className="fluid"
-                  value={this.state.name}
-                  onChange={this.handleNameChange}
-                  disabled={this.state.processing || this.isEnded}
-                  maxLength={RESOURCE_NAME_MAX_LENGTH}
-                  autoComplete="off"
-                />
-              </div>
-              {this.renderMoreInformation()}
-            </div>
-          </>
-        )}
-        {this.state.errorMessage && <p className="passkey-message error-message">{this.state.errorMessage}</p>}
-        {this.state.isAlreadySaved && (
-          <p className="passkey-warning already-saved">
-            <Trans>
-              <strong>Warning</strong>: A passkey for this account is already saved in Passbolt.
-            </Trans>
-          </p>
-        )}
-        {this.state.isNotRegistered && (
-          <p className="passkey-warning not-registered">
-            <Trans>
-              <strong>Warning</strong>: The passkey may be saved in Passbolt, but the website could not register it.
-            </Trans>
-          </p>
-        )}
-        <div className="submit-wrapper input flex-row-end">
-          {this.isEnded ? (
-            <button type="button" className="button primary big close" onClick={this.handleClose}>
-              <Trans>Close</Trans>
-            </button>
-          ) : (
+        <form onSubmit={this.handleFormSubmit}>
+          {request && (
             <>
-              <button type="button" className="link cancel" onClick={this.handleClose} disabled={this.state.processing}>
-                <Trans>Use another authenticator</Trans>
-              </button>
-              <button
-                type="button"
-                className={`button primary big save ${this.state.processing ? "processing" : ""}`}
-                onClick={this.handleSave}
-                disabled={!request || this.state.processing}
-              >
-                <Trans>Save</Trans>
-                {this.state.processing && <SpinnerSVG />}
-              </button>
+              <h1 className="title">
+                <Trans>Would you like to save this passkey?</Trans>
+              </h1>
+              <p className="title-domain">
+                <Trans>
+                  For <bdi>{{ rpId: request.rp_id }}</bdi>
+                </Trans>
+              </p>
+              <div className="form-container">
+                <div className="input text">
+                  <label htmlFor="name">
+                    <Trans>Name</Trans>
+                  </label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    className="fluid"
+                    value={this.state.name}
+                    onChange={this.handleNameChange}
+                    disabled={this.state.processing || this.isEnded}
+                    maxLength={RESOURCE_NAME_MAX_LENGTH}
+                    autoComplete="off"
+                  />
+                </div>
+                {this.renderMoreInformation()}
+              </div>
             </>
           )}
-        </div>
+          {this.state.errorMessage && <p className="passkey-message error-message">{this.state.errorMessage}</p>}
+          {this.state.isAlreadySaved && (
+            <p className="passkey-warning already-saved">
+              <Trans>
+                <strong>Warning</strong>: A passkey for this account is already saved in Passbolt.
+              </Trans>
+            </p>
+          )}
+          {this.state.isNotRegistered && (
+            <p className="passkey-warning not-registered">
+              <Trans>
+                <strong>Warning</strong>: The passkey may be saved in Passbolt, but the website could not register it.
+              </Trans>
+            </p>
+          )}
+          <div className="submit-wrapper input flex-row-end">
+            {this.isEnded ? (
+              <button type="button" className="button primary big close" onClick={this.handleClose}>
+                <Trans>Close</Trans>
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="link cancel"
+                  onClick={this.handleClose}
+                  disabled={this.state.processing}
+                >
+                  <Trans>Use another authenticator</Trans>
+                </button>
+                <button
+                  type="submit"
+                  className={`button primary big save ${this.state.processing ? "processing" : ""}`}
+                  disabled={!request || this.state.processing}
+                >
+                  <Trans>Save</Trans>
+                  {this.state.processing && <SpinnerSVG />}
+                </button>
+              </>
+            )}
+          </div>
+        </form>
       </div>
     );
   }

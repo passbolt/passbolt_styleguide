@@ -153,6 +153,13 @@ export default class PasskeyCreatePagePage {
   }
 
   /**
+   * Press Enter in the name input
+   */
+  async pressEnterInName() {
+    await this.user.type(this.name, "{Enter}");
+  }
+
+  /**
    * Unmount the page, as when the user navigates away from it
    */
   unmount() {
