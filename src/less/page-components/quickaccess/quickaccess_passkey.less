@@ -52,15 +52,23 @@
       margin-top: 1.6rem;
 
       .property {
-        display: flex;
-        flex-direction: column;
+        padding: 1.6rem;
+        border-bottom: .1rem solid var(--Workspace-Dividers);
 
         & + .property {
           margin-top: 1.6rem;
         }
       }
 
+      .information {
+        display: flex;
+        flex-direction: column;
+      }
+
+      // Same metrics as the properties of the resource view; values wrap as sites write them.
       .property-name {
+        font-size: 1.5rem;
+        line-height: 2rem;
         color: var(--Text-and-icons-Secondary-text);
       }
 
