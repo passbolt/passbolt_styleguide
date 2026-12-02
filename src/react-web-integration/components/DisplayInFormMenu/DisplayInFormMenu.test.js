@@ -20,8 +20,9 @@ import DisplayInFormMenuTestPage from "./DisplayInformMenu.test.page";
 import {
   defaultProps,
   defaultPropsWithMissingMetadataKey,
+  defaultSuggestedPasskeysDto,
   offlineSessionProps,
-  suggestedPasskeysDto,
+  TEST_PASSKEY_REQUEST_ID,
 } from "./DisplayInformMenu.test.data";
 import UserActiveSessionEntity from "../../../shared/models/entity/session/userActiveSessionEntity";
 import { defaultUserActiveSessionDto } from "../../../shared/models/entity/session/userActiveSessionEntity.test.data";
@@ -356,8 +357,8 @@ describe("See the Inform Menu", () => {
 
 describe("See the passkeys in the Inform Menu", () => {
   let page;
-  const passkeyRequestId = "f3a9d1c4-62b8-4e0f-9b7a-2c5d8e1f4a30";
-  const suggestedPasskeys = suggestedPasskeysDto();
+  const passkeyRequestId = TEST_PASSKEY_REQUEST_ID;
+  const suggestedPasskeys = defaultSuggestedPasskeysDto();
 
   /**
    * Render the menu of a username field the conditional passkey request of the page offers passkeys on.

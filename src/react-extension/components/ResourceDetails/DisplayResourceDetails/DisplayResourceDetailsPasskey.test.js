@@ -49,7 +49,7 @@ describe("DisplayResourceDetailsPasskey", () => {
       expect(page.prfSupport.textContent).toEqual("Enabled");
     });
 
-    it("I should PRF support disabled on passkey that does not support it", async () => {
+    it("I should see the PRF support disabled on a passkey that does not support it", async () => {
       expect.assertions(1);
       props.resourceWorkspaceContext.details.resource.metadata.passkey.prf_support = false;
 
@@ -72,7 +72,7 @@ describe("DisplayResourceDetailsPasskey", () => {
       expect(page.domainValue.textContent).toEqual("example.com");
     });
 
-    it("I should see the website of the passkey without a link if its first uri is on another site", async () => {
+    it("I should see the domain of the passkey even if its first uri is on another site", async () => {
       expect.assertions(1);
 
       const resource = resourcePasskeyDto({

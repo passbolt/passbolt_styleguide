@@ -14,6 +14,8 @@
 import MockPort from "../../../../react-extension/test/mock/MockPort";
 import PasskeyVerificationPreferenceEntity from "../../../models/entity/passkey/passkeyVerificationPreferenceEntity";
 import PasskeyVerificationPreferenceServiceWorkerService from "./passkeyVerificationPreferenceServiceWorkerService";
+import { defaultPasskeyVerificationPreferenceDto } from "../../../models/entity/passkey/passkeyVerificationPreferenceEntity.test.data";
+import { PASSKEY_VERIFICATION_NON_STRICT } from "../../../constants/passkey.const";
 
 describe("PasskeyVerificationPreferenceServiceWorkerService", () => {
   let port, service;
@@ -26,13 +28,14 @@ describe("PasskeyVerificationPreferenceServiceWorkerService", () => {
   describe("::get", () => {
     it("requests the preference and returns an entity", async () => {
       expect.assertions(2);
-      port.addRequestListener("passbolt.passkey.get-verification-preference", () => ({ value: "non_strict" }));
+      const dto = defaultPasskeyVerificationPreferenceDto({ value: PASSKEY_VERIFICATION_NON_STRICT });
+      port.addRequestListener("passbolt.passkey.get-verification-preference", () => dto);
       jest.spyOn(port, "request");
 
       const preference = await service.get();
 
       expect(port.request).toHaveBeenCalledWith("passbolt.passkey.get-verification-preference");
-      expect(preference).toEqual(new PasskeyVerificationPreferenceEntity({ value: "non_strict" }));
+      expect(preference).toEqual(new PasskeyVerificationPreferenceEntity(dto));
     });
 
     it("returns null when the user has not chosen yet", async () => {
@@ -48,13 +51,14 @@ describe("PasskeyVerificationPreferenceServiceWorkerService", () => {
       expect.assertions(2);
       port.addRequestListener("passbolt.passkey.update-verification-preference", (dto) => dto);
       jest.spyOn(port, "request");
-      const preference = new PasskeyVerificationPreferenceEntity({ value: "strict" });
+      const preference = new PasskeyVerificationPreferenceEntity(defaultPasskeyVerificationPreferenceDto());
 
       const saved = await service.update(preference);
 
-      expect(port.request).toHaveBeenCalledWith("passbolt.passkey.update-verification-preference", {
-        value: "strict",
-      });
+      expect(port.request).toHaveBeenCalledWith(
+        "passbolt.passkey.update-verification-preference",
+        defaultPasskeyVerificationPreferenceDto(),
+      );
       expect(saved).toEqual(preference);
     });
 

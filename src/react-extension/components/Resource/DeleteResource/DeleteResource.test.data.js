@@ -56,11 +56,8 @@ export function defaultPropsOneResourceLongPassword() {
  */
 export function propsWithSinglePasskeyResource() {
   return {
-    context: defaultUserAppContext(),
+    ...defaultPropsMultipleResource(),
     resources: [resourcePasskeyDto()],
-    resourceTypes: new ResourceTypesCollection(resourceTypesCollectionDto()),
-    onClose: jest.fn(),
-    actionFeedbackContext: defaultActionFeedbackContext(),
   };
 }
 
@@ -70,11 +67,8 @@ export function propsWithSinglePasskeyResource() {
  */
 export function propsWithPasskeyResource() {
   return {
-    context: defaultUserAppContext(),
+    ...defaultPropsMultipleResource(),
     resources: [resourcePasskeyDto(), resourcesMock[0]],
-    resourceTypes: new ResourceTypesCollection(resourceTypesCollectionDto()),
-    onClose: jest.fn(),
-    actionFeedbackContext: defaultActionFeedbackContext(),
   };
 }
 

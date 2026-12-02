@@ -14,7 +14,7 @@
 
 import { v4 as uuidv4 } from "uuid";
 import { ICON_TYPE_KEEPASS_ICON_SET, ICON_TYPE_PASSBOLT_ICON_SET } from "../resource/metadata/IconEntity";
-import ResourceTypeSchemasDefinition, { RESOURCE_TYPE_V5_PASSKEY_SLUG } from "./resourceTypeSchemasDefinition";
+import { RESOURCE_TYPE_V5_PASSKEY_SLUG } from "./resourceTypeSchemasDefinition";
 export const TEST_RESOURCE_TYPE_PASSWORD_STRING = uuidv4();
 export const TEST_RESOURCE_TYPE_PASSWORD_AND_DESCRIPTION = uuidv4();
 export const TEST_RESOURCE_TYPE_PASSWORD_DESCRIPTION_TOTP = uuidv4();
@@ -1005,6 +1005,154 @@ export const resourceTypeV5PasskeyDto = (data = {}) => ({
   id: TEST_RESOURCE_TYPE_V5_PASSKEY,
   name: "Passkey",
   slug: RESOURCE_TYPE_V5_PASSKEY_SLUG,
-  definition: ResourceTypeSchemasDefinition.SCHEMAS[RESOURCE_TYPE_V5_PASSKEY_SLUG],
+  definition: {
+    resource: {
+      type: "object",
+      required: ["name", "username", "passkey"],
+      properties: {
+        name: {
+          type: "string",
+          maxLength: 255,
+        },
+        username: {
+          type: "string",
+          maxLength: 255,
+        },
+        passkey: {
+          type: "object",
+          required: ["rp_id", "credential_id", "user_handle", "prf_support"],
+          properties: {
+            rp_id: {
+              type: "string",
+              minLength: 1,
+              maxLength: 253,
+              pattern: "^(?:[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?\\.)*[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+            },
+            credential_id: {
+              type: "string",
+              minLength: 22,
+              maxLength: 1364,
+              pattern: "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$",
+            },
+            user_handle: {
+              type: "string",
+              minLength: 2,
+              maxLength: 86,
+              pattern: "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$",
+            },
+            prf_support: {
+              type: "boolean",
+            },
+          },
+        },
+        uris: {
+          type: "array",
+          items: {
+            type: "string",
+            maxLength: 1024,
+            nullable: true,
+          },
+          maxItems: 32,
+        },
+        description: {
+          type: "string",
+          maxLength: 10000,
+          nullable: true,
+        },
+        icon: {
+          type: "object",
+          required: [],
+          properties: {
+            type: {
+              type: "string",
+              enum: [ICON_TYPE_KEEPASS_ICON_SET, ICON_TYPE_PASSBOLT_ICON_SET],
+            },
+            value: {
+              type: "number",
+              minimum: 0,
+              nullable: true,
+            },
+            background_color: {
+              type: "string",
+              nullable: true,
+            },
+          },
+        },
+      },
+    },
+    secret: {
+      type: "object",
+      required: ["object_type", "resource_type_slug", "username", "passkey"],
+      properties: {
+        object_type: {
+          type: "string",
+          enum: ["PASSBOLT_SECRET_DATA"],
+        },
+        resource_type_slug: {
+          type: "string",
+          enum: [RESOURCE_TYPE_V5_PASSKEY_SLUG],
+        },
+        username: {
+          type: "string",
+          maxLength: 255,
+        },
+        passkey: {
+          type: "object",
+          required: ["rp_id", "credential_id", "algorithm", "private_key"],
+          properties: {
+            rp_id: {
+              type: "string",
+              minLength: 1,
+              maxLength: 253,
+              pattern: "^(?:[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?\\.)*[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+            },
+            credential_id: {
+              type: "string",
+              minLength: 22,
+              maxLength: 1364,
+              pattern: "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$",
+            },
+            algorithm: {
+              type: "integer",
+              enum: [-7],
+            },
+            private_key: {
+              type: "string",
+              minLength: 90,
+              maxLength: 256,
+              pattern: "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$",
+            },
+            user_display_name: {
+              type: "string",
+              maxLength: 255,
+              nullable: true,
+            },
+            hmac_credentials: {
+              type: "object",
+              required: ["algorithm", "cred_with_uv", "cred_without_uv"],
+              properties: {
+                algorithm: {
+                  type: "string",
+                  enum: ["hmac-sha256"],
+                },
+                cred_with_uv: {
+                  type: "string",
+                  minLength: 43,
+                  maxLength: 43,
+                  pattern: "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$",
+                },
+                cred_without_uv: {
+                  type: "string",
+                  minLength: 43,
+                  maxLength: 43,
+                  pattern: "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$",
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
   ...data,
 });

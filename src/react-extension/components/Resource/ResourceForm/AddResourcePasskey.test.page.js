@@ -14,7 +14,6 @@
 import { render } from "@testing-library/react";
 import React from "react";
 import MockTranslationProvider from "../../../test/mock/components/Internationalisation/MockTranslationProvider";
-import AppContext from "../../../../shared/context/AppContext/AppContext";
 import AddResourcePasskey from "./AddResourcePasskey";
 
 /**
@@ -28,9 +27,7 @@ export default class AddResourcePasskeyPage {
   constructor(props) {
     this._page = render(
       <MockTranslationProvider>
-        <AppContext.Provider value={props.context}>
-          <AddResourcePasskey {...props} />
-        </AppContext.Provider>
+        <AddResourcePasskey {...props} />
       </MockTranslationProvider>,
     );
   }
