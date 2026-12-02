@@ -22,7 +22,7 @@ import { isRpIdOfUrl } from "../../../shared/utils/passkeyRpIdUtils";
  * The "Use on this page" action of a passkey: signs in with it when a waiting sign-in of the page accepts it. On the
  * passkey's site without such a sign-in, the action is disabled and tells the user why; on another site it is hidden.
  */
-class UsePasskeyOnThisPage extends React.Component {
+class ResourceViewPageUseOnThisPage extends React.Component {
   /**
    * Default constructor
    * @param props The component props
@@ -140,10 +140,10 @@ class UsePasskeyOnThisPage extends React.Component {
   }
 }
 
-UsePasskeyOnThisPage.propTypes = {
+ResourceViewPageUseOnThisPage.propTypes = {
   context: PropTypes.any, // The application context
   resource: PropTypes.object.isRequired, // The passkey resource
   t: PropTypes.func, // The translation function
 };
 
-export default withAppContext(withTranslation("common")(UsePasskeyOnThisPage));
+export default withAppContext(withTranslation("common")(ResourceViewPageUseOnThisPage));
