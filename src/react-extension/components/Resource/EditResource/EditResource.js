@@ -267,8 +267,6 @@ class EditResource extends Component {
       return ResourceEditCreateFormEnumerationTypes.PIN_CODE;
     } else if (this.resourceFormEntity?.secret?.description != null) {
       return ResourceEditCreateFormEnumerationTypes.NOTE;
-    } else if (this.isAPasskeyForm) {
-      return ResourceEditCreateFormEnumerationTypes.PASSKEY;
     }
     return null;
   }
