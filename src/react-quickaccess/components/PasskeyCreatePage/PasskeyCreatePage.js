@@ -72,7 +72,7 @@ class PasskeyCreatePage extends React.Component {
     try {
       const request = await this.props.context.port.request(
         "passbolt.passkey.get-pending-request",
-        this.props.requestId,
+        this.props.context.bootstrapRequestId,
       );
       this.setState({ request, name: request.name });
     } catch (error) {
@@ -97,8 +97,11 @@ class PasskeyCreatePage extends React.Component {
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
     this.props.context.setWindowBlurBehaviour(false);
     try {
-      const name = this.state.name.length === 0 ? "no name" : this.state.name;
-      await this.props.context.port.request("passbolt.passkey.create", this.props.requestId, name);
+      await this.props.context.port.request(
+        "passbolt.passkey.create",
+        this.props.context.bootstrapRequestId,
+        this.state.name,
+      );
       await this.props.context.closeWindow();
     } catch (error) {
       this.props.context.setWindowBlurBehaviour(currentWindowBlurState);
@@ -295,7 +298,6 @@ class PasskeyCreatePage extends React.Component {
 
 PasskeyCreatePage.propTypes = {
   context: PropTypes.any, // The application context
-  requestId: PropTypes.string, // The id of the create request QuickAccess was opened with
 };
 
 export default withAppContext(withTranslation("common")(PasskeyCreatePage));

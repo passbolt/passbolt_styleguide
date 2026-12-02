@@ -33,8 +33,11 @@ export const defaultPasskeyCreateRequestDto = (data = {}) => ({
  */
 export function defaultProps(data = {}) {
   return {
-    context: defaultAppContext({ setWindowBlurBehaviour: jest.fn(), shouldCloseAtWindowBlur: true }),
-    requestId: "d57c10f5-639d-5160-9c81-8a0c6c4ec856",
+    context: defaultAppContext({
+      setWindowBlurBehaviour: jest.fn(),
+      shouldCloseAtWindowBlur: true,
+      bootstrapRequestId: "d57c10f5-639d-5160-9c81-8a0c6c4ec856",
+    }),
     ...data,
   };
 }

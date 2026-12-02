@@ -17,6 +17,10 @@ import {
   PASSKEY_BASE64URL_REGEXP,
   PASSKEY_CREDENTIAL_ID_MAX_LENGTH,
   PASSKEY_CREDENTIAL_ID_MIN_LENGTH,
+  PASSKEY_RP_ID_MAX_LENGTH,
+  PASSKEY_RP_ID_REGEXP,
+  PASSKEY_USER_HANDLE_MAX_LENGTH,
+  PASSKEY_USER_HANDLE_MIN_LENGTH,
 } from "../../../constants/passkey.const";
 
 /**
@@ -46,8 +50,8 @@ class PasskeyMetadataEntity extends EntityV2 {
         // WebAuthn user.id: 1 to 64 bytes.
         user_handle: {
           type: "string",
-          minLength: 2,
-          maxLength: 86,
+          minLength: PASSKEY_USER_HANDLE_MIN_LENGTH,
+          maxLength: PASSKEY_USER_HANDLE_MAX_LENGTH,
           pattern: PASSKEY_BASE64URL_REGEXP,
         },
         // Display only: true when the secret holds PRF secrets, which alone decide whether PRF is evaluated.
