@@ -15,12 +15,12 @@ import React from "react";
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MockTranslationProvider from "../../../react-extension/test/mock/components/Internationalisation/MockTranslationProvider";
-import UsePasskeyOnThisPage from "./UsePasskeyOnThisPage";
+import ResourceViewPageUseOnThisPage from "./ResourceViewPageUseOnThisPage";
 
 /**
- * The UsePasskeyOnThisPage component represented as a page
+ * The ResourceViewPageUseOnThisPage component represented as a page
  */
-export default class UsePasskeyOnThisPagePage {
+export default class ResourceViewPageUseOnThisPagePage {
   /**
    * Default constructor
    * @param props Props to attach
@@ -28,7 +28,7 @@ export default class UsePasskeyOnThisPagePage {
   constructor(props) {
     this._page = render(
       <MockTranslationProvider>
-        <UsePasskeyOnThisPage {...props} />
+        <ResourceViewPageUseOnThisPage {...props} />
       </MockTranslationProvider>,
     );
     this.user = userEvent.setup();
