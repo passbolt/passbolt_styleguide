@@ -107,7 +107,9 @@ describe("QuotaCollection", () => {
 
     it("should drop the API lines without a limit", () => {
       expect.assertions(2);
-      const dtos = [defaultQuotaApiDto({ key: "users-add", maximum: null }), defaultQuotaApiDto()];
+      const unlimitedQuota = defaultQuotaApiDto({ key: "users-add" });
+      delete unlimitedQuota.quota;
+      const dtos = [defaultQuotaApiDto({ key: "users-add", quota: null }), unlimitedQuota, defaultQuotaApiDto()];
       const collection = QuotaCollection.createFromApi(dtos);
       expect(collection).toHaveLength(1);
       expect(collection.getByKey("users-add")).toBeNull();

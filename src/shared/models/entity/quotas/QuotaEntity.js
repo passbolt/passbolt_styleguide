@@ -89,7 +89,7 @@ class QuotaEntity extends EntityV2 {
   }
 
   /**
-   * Create a quota from an API quota line. The API maximum is the quota.
+   * Create a quota from an API quota line, keeping only the entity fields.
    * @param {object} dto The API quota line
    * @returns {QuotaEntity}
    */
@@ -98,7 +98,7 @@ class QuotaEntity extends EntityV2 {
       key: dto.key,
       domain: dto.domain,
       title: dto.title,
-      quota: dto.maximum,
+      quota: dto.quota,
       count: dto.count,
     };
     if (dto.description) {

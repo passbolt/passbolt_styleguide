@@ -38,8 +38,7 @@ export const defaultQuotaApiDto = (data = {}) => ({
   domain: { key: "resources", title: "Resources" },
   status: "pass",
   count: 500,
-  maximum: 2000,
-  quota: 25,
+  quota: 2000,
   help: [],
   ...data,
 });

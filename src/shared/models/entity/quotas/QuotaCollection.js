@@ -107,7 +107,7 @@ class QuotaCollection extends EntityV2Collection {
    * @returns {QuotaCollection}
    */
   static createFromApi(dtos = []) {
-    const quotas = dtos.filter((dto) => typeof dto?.maximum === "number").map((dto) => QuotaEntity.createFromApi(dto));
+    const quotas = dtos.filter((dto) => typeof dto?.quota === "number").map((dto) => QuotaEntity.createFromApi(dto));
     return new QuotaCollection(quotas);
   }
 
