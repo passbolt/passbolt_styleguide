@@ -14,15 +14,12 @@
 import EntityV2 from "../abstract/entityV2";
 import EntityValidationError from "../abstract/entityValidationError";
 import PasskeyHmacCredentialsEntity from "./passkeyHmacCredentialsEntity";
+import PasskeyMetadataEntity from "./passkeyMetadataEntity";
 import {
   PASSKEY_BASE64URL_REGEXP,
-  PASSKEY_CREDENTIAL_ID_MAX_LENGTH,
-  PASSKEY_CREDENTIAL_ID_MIN_LENGTH,
   PASSKEY_ES256_ALGORITHM,
   PASSKEY_PRIVATE_KEY_MAX_LENGTH,
   PASSKEY_PRIVATE_KEY_MIN_LENGTH,
-  PASSKEY_RP_ID_MAX_LENGTH,
-  PASSKEY_RP_ID_REGEXP,
 } from "../../../constants/passkey.const";
 
 const PASSKEY_USER_DISPLAY_NAME_MAX_LENGTH = 255;
@@ -35,22 +32,14 @@ class PasskeySecretEntity extends EntityV2 {
    * @inheritDoc
    */
   static getSchema() {
+    // The relying party and the credential are the ones the resource metadata names.
+    const metadataProperties = PasskeyMetadataEntity.getSchema().properties;
     return {
       type: "object",
       required: ["rp_id", "credential_id", "algorithm", "private_key"],
       properties: {
-        rp_id: {
-          type: "string",
-          minLength: 1,
-          maxLength: PASSKEY_RP_ID_MAX_LENGTH,
-          pattern: PASSKEY_RP_ID_REGEXP,
-        },
-        credential_id: {
-          type: "string",
-          minLength: PASSKEY_CREDENTIAL_ID_MIN_LENGTH,
-          maxLength: PASSKEY_CREDENTIAL_ID_MAX_LENGTH,
-          pattern: PASSKEY_BASE64URL_REGEXP,
-        },
+        rp_id: metadataProperties.rp_id,
+        credential_id: metadataProperties.credential_id,
         // COSE algorithm identifier of the credential.
         algorithm: {
           type: "integer",
