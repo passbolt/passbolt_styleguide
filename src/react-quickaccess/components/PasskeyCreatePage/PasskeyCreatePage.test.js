@@ -150,8 +150,8 @@ describe("PasskeyCreatePage", () => {
     expect(page.alreadySavedMessage.textContent).toStrictEqual(
       "Warning: A passkey for this account is already saved in Passbolt.",
     );
-    expect(page.closeButton.textContent).toStrictEqual("Close");
-    expect(page.useAnotherAuthenticatorButton).toBeNull();
+    expect(page.hint).toBeNull();
+    expect(page.useAnotherAuthenticatorLink).toBeNull();
     expect(props.context.closeWindow).not.toHaveBeenCalled();
   });
 
@@ -166,7 +166,7 @@ describe("PasskeyCreatePage", () => {
     await page.clickOnSave();
     expect(page.errorMessage.textContent).toStrictEqual("Could not save.");
     expect(page.saveButton.disabled).toBe(false);
-    expect(page.useAnotherAuthenticatorButton.disabled).toBe(false);
+    expect(page.isUseAnotherAuthenticatorDisabled).toBe(false);
     expect(page.closeButton).toBeNull();
     expect(props.context.setWindowBlurBehaviour).toHaveBeenLastCalledWith(true);
   });
@@ -234,7 +234,7 @@ describe("PasskeyCreatePage", () => {
     expect(props.context.closeWindow).not.toHaveBeenCalled();
     expect(page.errorMessage).toBeNull();
     expect(page.saveButton.disabled).toBe(false);
-    expect(page.useAnotherAuthenticatorButton.disabled).toBe(false);
+    expect(page.isUseAnotherAuthenticatorDisabled).toBe(false);
   });
 
   it("As a signed-in user, the window should restore its blur behaviour after a failed save", async () => {
@@ -302,5 +302,17 @@ describe("PasskeyCreatePage", () => {
     await page.clickOnUseAnotherAuthenticator();
     expect(props.context.closeWindow).toHaveBeenCalledTimes(1);
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it("As a signed-in user, I should not leave the passkey to another authenticator while it is being saved", async () => {
+    expect.assertions(2);
+    const props = defaultProps();
+    mockCreateRequest(props.context);
+    props.context.port.addRequestListener("passbolt.passkey.create", () => new Promise(() => {}));
+    const page = await renderWithRequest(props);
+    await page.clickOnSave();
+    await page.clickOnUseAnotherAuthenticator();
+    expect(page.isUseAnotherAuthenticatorDisabled).toBe(true);
+    expect(props.context.closeWindow).not.toHaveBeenCalled();
   });
 });

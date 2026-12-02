@@ -61,6 +61,7 @@ class PasskeyCreatePage extends React.Component {
   bindCallbacks() {
     this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleClose = this.handleClose.bind(this);
+    this.handleUseAnotherAuthenticatorClick = this.handleUseAnotherAuthenticatorClick.bind(this);
     this.handleNameChange = this.handleNameChange.bind(this);
     this.handleMoreInformationClick = this.handleMoreInformationClick.bind(this);
   }
@@ -145,6 +146,20 @@ class PasskeyCreatePage extends React.Component {
    */
   async handleClose() {
     await this.props.context.closeWindow();
+  }
+
+  /**
+   * Handle the click on "Use another authenticator": close the window, the browser handles the request. Nothing
+   * happens while the passkey is being saved.
+   * @param {React.MouseEvent} event The click event.
+   * @returns {Promise<void>}
+   */
+  async handleUseAnotherAuthenticatorClick(event) {
+    event.preventDefault();
+    if (this.state.processing) {
+      return;
+    }
+    await this.handleClose();
   }
 
   /**
@@ -275,14 +290,13 @@ class PasskeyCreatePage extends React.Component {
               </button>
             ) : (
               <>
-                <button
-                  type="button"
-                  className="link cancel"
-                  onClick={this.handleClose}
-                  disabled={this.state.processing}
+                <a
+                  className={`cancel ${this.state.processing ? "disabled" : ""}`}
+                  role="button"
+                  onClick={this.handleUseAnotherAuthenticatorClick}
                 >
                   <Trans>Use another authenticator</Trans>
-                </button>
+                </a>
                 <button
                   type="submit"
                   className={`button primary big save ${this.state.processing ? "processing" : ""}`}
