@@ -2442,5 +2442,111 @@ describe("See the Create Resource", () => {
         expect.anything(),
       );
     });
+
+    it("As a signed-in user I should be warned if the URIs of a passkey do not match its domain", async () => {
+      expect.assertions(6);
+      const props = defaultPasskeyProps();
+      props.resource.metadata.uris = ["https://example.com", "https://www.passbolt.com"];
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      await page.click(page.menuUris);
+
+      expect(page.urisWarningMessage.textContent).toStrictEqual(
+        "Some URIs do not match the passkey domain example.com, the passkey will probably not be usable on them.",
+      );
+      expect(page.mainUriWarningMessage).toBeNull();
+      expect(page.getAdditionalUriWarningMessage(1).textContent).toStrictEqual(
+        "Warning: this URI does not match the passkey domain example.com.",
+      );
+
+      await page.fillInput(page.getAdditionalUri(1), "https://login.example.com");
+      page.blur(page.getAdditionalUri(1));
+
+      expect(page.getAdditionalUri(1).value).toStrictEqual("https://login.example.com");
+      expect(page.urisWarningMessage).toBeNull();
+      expect(page.getAdditionalUriWarningMessage(1)).toBeNull();
+    });
+
+    it("As a signed-in user I should be warned about a URI not matching the passkey domain once I leave the URI", async () => {
+      expect.assertions(4);
+      const props = defaultPasskeyProps();
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      await page.click(page.menuUris);
+      await page.fillInput(page.mainUri, "https://www.passbolt.com");
+
+      // No warning appears while the URI is edited
+      expect(page.mainUriWarningMessage).toBeNull();
+      expect(page.urisWarningMessage).toBeNull();
+
+      page.blur(page.mainUri);
+
+      expect(page.mainUriWarningMessage.textContent).toStrictEqual(
+        "Warning: this URI does not match the passkey domain example.com.",
+      );
+      expect(page.urisWarningMessage).not.toBeNull();
+    });
+
+    it("As a signed-in user I should see the domain warning of a URI unchanged until I leave the URI", async () => {
+      expect.assertions(6);
+      const props = defaultPasskeyProps();
+      props.resource.metadata.uris = ["https://www.passbolt.com"];
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      await page.click(page.menuUris);
+
+      // The warnings are displayed at the initialisation of the form
+      expect(page.mainUriWarningMessage).not.toBeNull();
+      expect(page.urisWarningMessage).not.toBeNull();
+
+      await page.fillInput(page.mainUri, "https://login.example.com");
+
+      // The warnings do not change while the URI is edited
+      expect(page.mainUriWarningMessage).not.toBeNull();
+      expect(page.urisWarningMessage).not.toBeNull();
+
+      page.blur(page.mainUri);
+
+      expect(page.mainUriWarningMessage).toBeNull();
+      expect(page.urisWarningMessage).toBeNull();
+    });
+
+    it("As a signed-in user I should not see the domain warning of a deleted URI", async () => {
+      expect.assertions(3);
+      const props = defaultPasskeyProps();
+      props.resource.metadata.uris = ["https://example.com", "https://www.passbolt.com", "https://login.example.com"];
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      await page.click(page.menuUris);
+      await page.click(page.getDeleteAdditionalUri(1));
+
+      // The URI matching the passkey domain takes the index of the deleted one
+      expect(page.getAdditionalUri(1).value).toStrictEqual("https://login.example.com");
+      expect(page.getAdditionalUriWarningMessage(1)).toBeNull();
+      expect(page.urisWarningMessage).toBeNull();
+    });
+
+    it("As a signed-in user I should be able to save a passkey with URIs not matching its domain", async () => {
+      expect.assertions(3);
+      const props = defaultPasskeyProps();
+      props.resource.metadata.uris = ["https://example.com", "https://www.passbolt.com"];
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      await page.click(page.menuUris);
+      await page.click(page.saveButton);
+
+      // expectations
+      expect(page.urisWarningMessage).not.toBeNull();
+      expect(props.onSubmit).toHaveBeenCalledTimes(1);
+      expect(props.onSubmit.mock.calls[0][0].toResourceDto().metadata.uris).toStrictEqual([
+        "https://example.com",
+        "https://www.passbolt.com",
+      ]);
+    });
   });
 });

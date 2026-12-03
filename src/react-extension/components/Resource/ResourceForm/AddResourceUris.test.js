@@ -16,7 +16,7 @@
  * Unit tests on AddResourceUris in regard of specifications
  */
 
-import { defaultProps } from "./AddResourceUris.test.data";
+import { defaultProps, passkeyWithUriNotOfRpIdProps } from "./AddResourceUris.test.data";
 import AddResourceUrisPage from "./AddResourceUris.test.page";
 
 beforeEach(() => {
@@ -98,6 +98,42 @@ describe("AddResourceUris", () => {
       expect(props.onChange).toHaveBeenCalledTimes(1);
       expect(name).toEqual("metadata.uris.1");
       expect(value).toEqual(null);
+    });
+  });
+
+  describe("As LU I should see the warnings of the uris.", () => {
+    it("As LU I should be warned at the bottom of the uris if the uris of a passkey do not match its domain.", () => {
+      expect.assertions(2);
+
+      const props = passkeyWithUriNotOfRpIdProps();
+      page = new AddResourceUrisPage(props);
+
+      expect(page.urisWarningMessage.textContent).toStrictEqual(
+        "Some URIs do not match the passkey domain example.com, the passkey will probably not be usable on them.",
+      );
+      expect(page.urisWarningMessage.previousElementSibling.classList.contains("content")).toBe(true);
+    });
+
+    it("As LU I should be warned under each uri of a passkey not matching its domain.", () => {
+      expect.assertions(2);
+
+      const props = passkeyWithUriNotOfRpIdProps();
+      page = new AddResourceUrisPage(props);
+
+      expect(page.mainUriWarningMessage).toBeNull();
+      expect(page.getAdditionalUriWarningMessage(1).textContent).toStrictEqual(
+        "Warning: this URI does not match the passkey domain example.com.",
+      );
+    });
+
+    it("As LU I should not be warned if the uris have no warning.", () => {
+      expect.assertions(3);
+
+      page = new AddResourceUrisPage(defaultProps());
+
+      expect(page.urisWarningMessage).toBeNull();
+      expect(page.mainUriWarningMessage).toBeNull();
+      expect(page.getAdditionalUriWarningMessage(1)).toBeNull();
     });
   });
 });
