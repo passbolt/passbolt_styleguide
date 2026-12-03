@@ -192,7 +192,7 @@ class SiteSettingsEntity extends EntityV2 {
    * @returns {boolean}
    */
   get isPasskeyInterceptionEnabled() {
-    return getPropValue(this._props, "passbolt.plugins.passkeys.interceptionEnabled") === true;
+    return getPropValue(this._props, "passbolt.plugins.passkeyResourceTypes.interceptionEnabled") === true;
   }
 
   /**

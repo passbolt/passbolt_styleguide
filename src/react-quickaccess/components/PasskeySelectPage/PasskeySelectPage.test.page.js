@@ -72,6 +72,14 @@ export default class PasskeySelectPagePage {
   }
 
   /**
+   * Returns the resource icon of the passkey at the given index
+   * @param {number} index The index of the passkey.
+   */
+  passkeyIcon(index) {
+    return this.passkeys[index].querySelector(".teaser-image");
+  }
+
+  /**
    * Returns the button of the passkey at the given index
    * @param {number} index The index of the passkey.
    */

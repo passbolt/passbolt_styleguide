@@ -15,6 +15,7 @@ import {
 } from "../../../shared/models/entity/resourceType/resourceTypeSchemasDefinition";
 import { withResourcesLocalStorage } from "../../contexts/ResourceLocalStorageContext";
 import DisplayResourceUrisBadge from "../../../react-extension/components/Resource/DisplayResourceUrisBadge/DisplayResourceUrisBadge";
+import ResourceIcon from "../../../shared/components/Icons/ResourceIcon";
 import CaretLeftSVG from "../../../img/svg/caret_left.svg";
 import CloseSVG from "../../../img/svg/close.svg";
 import { withMetadataKeysSettingsLocalStorage } from "../../../shared/context/MetadataKeysSettingsLocalStorageContext/MetadataKeysSettingsLocalStorageContext";
@@ -213,6 +214,7 @@ class FilterResourcesByRecentlyModifiedPage extends React.Component {
                   browsedResources.map((resource) => (
                     <li className="browse-resource-entry" key={resource.id}>
                       <a href="#" onClick={(ev) => this.handleSelectResourceClick(ev, resource.id)}>
+                        <ResourceIcon resource={resource} resourceTypes={this.props.resourceTypes} />
                         <div className="inline-resource-entry">
                           <div className="inline-resource-name">
                             <span className="title">{resource.metadata.name}</span>
