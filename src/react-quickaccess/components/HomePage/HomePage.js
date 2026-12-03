@@ -400,54 +400,13 @@ class HomePage extends React.Component {
                     </p>
                   </li>
                 )}
-                {isReady && suggestedResources.length === 0 && (
+                {isReady && suggestedResources.length === 0 && sitePasskeys.length === 0 && (
                   <li className="empty-entry">
                     <p>
                       <Trans>No passwords found for the current page. You can use the search.</Trans>
                     </p>
                   </li>
                 )}
-                {isReady &&
-                  suggestedResources.length > 0 &&
-                  suggestedResources.map((resource) => (
-                    <li className="suggested-resource-entry" key={resource.id}>
-                      <button
-                        type="button"
-                        className="resource-details link"
-                        onClick={() => this.handleUseOnThisTabClick(resource)}
-                      >
-                        <div className="inline-resource-name">
-                          <span className="title">{resource.metadata.name}</span>
-                          <span className="username">
-                            {resource.metadata.username ? ` (${resource.metadata.username})` : ""}
-                          </span>
-                        </div>
-                        <div className="uris">
-                          <span className="url">{resource.metadata.uris?.[0]}</span>
-                          {resource.metadata.uris?.length > 1 && (
-                            <DisplayResourceUrisBadge additionalUris={resource.metadata.uris?.slice(1)} />
-                          )}
-                        </div>
-                      </button>
-                      <Link
-                        className="chevron-right-wrapper"
-                        to={`/webAccessibleResources/quickaccess/resources/view/${resource.id}`}
-                      >
-                        <CaretRightSVG />
-                      </Link>
-                    </li>
-                  ))}
-              </ul>
-            </div>
-          )}
-          {showSuggestedSection && sitePasskeys.length > 0 && (
-            <div className="list-section">
-              <div className="list-title">
-                <h2>
-                  <Trans>Passkeys</Trans>
-                </h2>
-              </div>
-              <ul className="list-items">
                 {sitePasskeys.map(({ resource, rpId, pendingRequestId }) => {
                   const viewUrl = `/webAccessibleResources/quickaccess/resources/view/${resource.id}`;
                   const icon = <ResourceIcon resource={resource} resourceTypes={this.props.resourceTypes} />;
@@ -468,22 +427,28 @@ class HomePage extends React.Component {
                           disabled={this.state.signingInWithPasskeyId !== null}
                           onClick={() => this.handleSignInWithPasskeyClick(resource.id, pendingRequestId)}
                         >
-                          {name}
-                          <div className="uris">
-                            <span className="url sign-in">
-                              {this.state.signingInWithPasskeyId === resource.id ? (
-                                <SpinnerSVG />
-                              ) : (
-                                <Trans>Sign in on this page</Trans>
-                              )}
-                            </span>
+                          {icon}
+                          <div className="inline-resource-entry">
+                            {name}
+                            <div className="uris">
+                              <span className="url sign-in">
+                                {this.state.signingInWithPasskeyId === resource.id ? (
+                                  <SpinnerSVG />
+                                ) : (
+                                  <Trans>Sign in on this page</Trans>
+                                )}
+                              </span>
+                            </div>
                           </div>
                         </button>
                       ) : (
                         <Link className="resource-details" to={viewUrl}>
-                          {name}
-                          <div className="uris">
-                            <span className="url">{rpId}</span>
+                          {icon}
+                          <div className="inline-resource-entry">
+                            {name}
+                            <div className="uris">
+                              <span className="url">{rpId}</span>
+                            </div>
                           </div>
                         </Link>
                       )}
@@ -493,6 +458,39 @@ class HomePage extends React.Component {
                     </li>
                   );
                 })}
+                {isReady &&
+                  suggestedResources.length > 0 &&
+                  suggestedResources.map((resource) => (
+                    <li className="suggested-resource-entry" key={resource.id}>
+                      <button
+                        type="button"
+                        className="resource-details link"
+                        onClick={() => this.handleUseOnThisTabClick(resource)}
+                      >
+                        <ResourceIcon resource={resource} resourceTypes={this.props.resourceTypes} />
+                        <div className="inline-resource-entry">
+                          <div className="inline-resource-name">
+                            <span className="title">{resource.metadata.name}</span>
+                            <span className="username">
+                              {resource.metadata.username ? ` (${resource.metadata.username})` : ""}
+                            </span>
+                          </div>
+                          <div className="uris">
+                            <span className="url">{resource.metadata.uris?.[0]}</span>
+                            {resource.metadata.uris?.length > 1 && (
+                              <DisplayResourceUrisBadge additionalUris={resource.metadata.uris?.slice(1)} />
+                            )}
+                          </div>
+                        </div>
+                      </button>
+                      <Link
+                        className="chevron-right-wrapper"
+                        to={`/webAccessibleResources/quickaccess/resources/view/${resource.id}`}
+                      >
+                        <CaretRightSVG />
+                      </Link>
+                    </li>
+                  ))}
               </ul>
             </div>
           )}

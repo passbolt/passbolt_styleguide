@@ -189,7 +189,7 @@ describe("HomePage", () => {
       );
     });
 
-    it("it should not suggest passkey resources for the currently active URL", async () => {
+    it("it should not suggest passkey resources to fill the currently active URL", async () => {
       expect.assertions(2);
       const props = defaultProps({
         resources: [
@@ -290,7 +290,7 @@ describe("HomePage", () => {
     });
 
     it("it should filter resources by the search search", async () => {
-      expect.assertions(2);
+      expect.assertions(3);
       const props = defaultProps({
         resources: [
           defaultResourceDto({ metadata: defaultResourceMetadataDto({ name: "test" }) }),
@@ -311,6 +311,7 @@ describe("HomePage", () => {
       expect(page.browsedResources[0].textContent).toStrictEqual(
         `${expectedResource.metadata.name} (${expectedResource.metadata.username})${expectedResource.metadata.uris[0]}`,
       );
+      expect(page.browsedResources[0].querySelector(".teaser-image")).not.toBeNull();
     });
 
     it("it should show a message if the search does not give any results", () => {
@@ -552,12 +553,33 @@ describe("HomePage", () => {
     };
 
     it("I can see the passkeys of the site and its parent domains, which open their view", async () => {
-      expect.assertions(4);
+      expect.assertions(5);
       const passkey = resourcePasskeyDto();
       const { page } = await renderOnExampleTab([passkey, otherSitePasskey()]);
       expect(page.passkeyEntries.length).toStrictEqual(1);
       expect(page.passkeyEntries[0].textContent).toContain("Example passkey (ada@example.com)example.com");
+      expect(page.passkeyEntries[0].querySelector(".teaser-image")).not.toBeNull();
       expect(page.isPasskeyEntrySigningIn(0)).toBe(false);
+    });
+
+    it("I can see the passkeys of the site in the suggested list, before the suggested passwords", async () => {
+      expect.assertions(5);
+      const examplePassword = defaultResourceDto({
+        metadata: defaultResourceMetadataDto({ name: "example password", uris: ["https://example.com"] }),
+      });
+      const { page } = await renderOnExampleTab([examplePassword, resourcePasskeyDto()]);
+      const entries = page.suggestedResourcesContent.querySelectorAll("li");
+      expect(entries.length).toStrictEqual(2);
+      expect(entries[0].classList.contains("suggested-passkey-entry")).toBe(true);
+      expect(entries[1].textContent).toContain("example password");
+      // No passkeys section comes between the suggested list and the filters.
+      expect(page.browseListTitle).toStrictEqual("Browse");
+    });
+
+    it("I cannot see the no password message when only passkeys match the site", async () => {
+      expect.assertions(2);
+      const { page } = await renderOnExampleTab([resourcePasskeyDto()]);
+      expect(page.suggestedResourcesContent.querySelector(".empty-entry")).toBeNull();
     });
 
     it("I can see first the passkeys a sign-in of the page waits for, and sign in with one", async () => {
@@ -597,7 +619,7 @@ describe("HomePage", () => {
       expect(page.useOnThisTabError).toBeNull();
     });
 
-    it("I cannot see a passkeys section on a site without passkeys", async () => {
+    it("I cannot see passkeys in the suggested list on a site without passkeys", async () => {
       expect.assertions(1);
       const props = defaultProps({ resources: [otherSitePasskey(), defaultResourceDto()] });
       props.context.port.addRequestListener("passbolt.active-tab.get-url", async () => "https://www.example.com/login");
@@ -607,7 +629,7 @@ describe("HomePage", () => {
       expect(page.passkeyEntries.length).toStrictEqual(0);
     });
 
-    it("I cannot see a passkeys section when the organisation disabled the passkey interception", async () => {
+    it("I cannot see passkeys in the suggested list when the organisation disabled the passkey interception", async () => {
       expect.assertions(2);
       const examplePassword = defaultResourceDto({
         metadata: defaultResourceMetadataDto({ name: "example password", uris: ["https://example.com"] }),
