@@ -23,6 +23,8 @@ import FormCancelButton from "../../Common/Inputs/FormSubmitButton/FormCancelBut
 import { withResourceWorkspace } from "../../../contexts/ResourceWorkspaceContext";
 import ImportResourcesResult from "./ImportResourcesResult";
 import NotifyError from "../../Common/Error/NotifyError/NotifyError";
+import NotifyQuotaExceeded from "../../Quotas/NotifyQuotaExceeded/NotifyQuotaExceeded";
+import QuotaCollection, { QUOTA_OPERATIONS } from "../../../../shared/models/entity/quotas/QuotaCollection";
 import { Trans, withTranslation } from "react-i18next";
 import Password from "../../../../shared/components/Password/Password";
 
@@ -228,6 +230,7 @@ class ImportResourcesKeyUnlock extends Component {
     const userAbortsOperation = error.name === "UserAbortsOperationError";
     const isUntrustedMetadataKeyError = error.name === "UntrustedMetadataKeyError";
     const isInvalidPasswordOrKeyFile = error.code === "InvalidKey" || error.code === "InvalidArg";
+    const isQuotaExceededError = QuotaCollection.isQuotaExceededError(error);
 
     this.setState({ processing: false });
 
@@ -236,6 +239,11 @@ class ImportResourcesKeyUnlock extends Component {
     } else if (isInvalidPasswordOrKeyFile) {
       // If the credentials are invalid.
       this.setState({ errors: { invalidPasswordOrKeyfile: true } });
+    } else if (isQuotaExceededError) {
+      // If the resources quota is reached.
+      this.props.dialogContext.open(NotifyQuotaExceeded, { operation: QUOTA_OPERATIONS.IMPORT_RESOURCES });
+      this.props.resourceWorkspaceContext.onResourceFileToImport(null);
+      this.close();
     } else {
       // If an unexpected error occurred.
       const errorDialogProps = {
