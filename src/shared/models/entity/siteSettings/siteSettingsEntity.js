@@ -182,7 +182,7 @@ class SiteSettingsEntity extends EntityV2 {
    * @returns {boolean}
    */
   get canUsersChoosePasskeyVerification() {
-    const policy = getPropValue(this._props, "passbolt.plugins.passkeys.userVerificationPolicy");
+    const policy = getPropValue(this._props, "passbolt.plugins.passkeyResourceTypes.userVerificationPolicy");
     return policy === PASSKEY_USER_VERIFICATION_POLICY_USER_CHOICE;
   }
 
