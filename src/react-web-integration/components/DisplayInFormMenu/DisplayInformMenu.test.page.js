@@ -44,11 +44,20 @@ export default class DisplayInFormMenuTestPage {
   }
 
   /**
-   * Returns the labels of the groups of suggestions
-   * @returns {Array<string>}
+   * Returns true if the menu lists its items only, without any group title
+   * @returns {boolean}
    */
-  get groupLabels() {
-    return [...this._page.container.querySelectorAll(".in-form-menu-group-label")].map((label) => label.textContent);
+  get hasOnlyItems() {
+    return [...this._page.container.querySelector(".in-form-menu").children].every((child) => child.matches("a"));
+  }
+
+  /**
+   * Returns the resource icon of the menu item at the given index
+   * @param {number} index The index of the menu item
+   * @returns {HTMLElement|null}
+   */
+  itemIcon(index) {
+    return this.informMenuItems[index].querySelector(".teaser-image");
   }
 
   /**

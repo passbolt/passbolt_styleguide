@@ -38,14 +38,7 @@ export default class PasskeyVerificationPreferencePagePage {
    * Returns the page title
    */
   get title() {
-    return this._page.container.querySelector(".primary-action-title");
-  }
-
-  /**
-   * Returns the rp id the page names
-   */
-  get rpId() {
-    return this._page.container.querySelector("#rp-id");
+    return this._page.container.querySelector("h1.title");
   }
 
   /**

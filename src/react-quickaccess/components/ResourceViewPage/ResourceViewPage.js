@@ -29,7 +29,7 @@ import { withActiveSessionSessionStorage } from "../../../shared/context/ActiveS
 import UserActiveSessionEntity from "../../../shared/models/entity/session/userActiveSessionEntity";
 import SecretServiceWorkerService from "../../../shared/services/serviceWorker/secret/secretServiceWorkerService";
 import ResourceViewPagePassword from "./ResourceViewPagePassword";
-import ResourceViewPageUsername from "./ResourceViewPageUsername";
+import ResourceViewPagePasskey from "./ResourceViewPagePasskey";
 import ResourceViewPageTotp from "./ResourceViewPageTotp";
 import ResourceViewPagePinCode from "./ResourceViewPagePinCode";
 import ResourceViewPageNote from "./ResourceViewPageNote";
@@ -468,7 +468,7 @@ class ResourceViewPage extends React.Component {
   }
 
   /**
-   * Gate for the passkey section: the username row alone, a passkey secret never leaves the extension.
+   * Gate for the passkey section: the type carries a passkey.
    * @returns {boolean}
    */
   get isPasskeyResources() {
@@ -574,9 +574,10 @@ class ResourceViewPage extends React.Component {
             />
           )}
           {this.isPasskeyResources && (
-            <ResourceViewPageUsername
+            <ResourceViewPagePasskey
               username={this.state.resource.metadata?.username}
-              onCopy={this.handleCopyLoginClick}
+              onCopyUsername={this.handleCopyLoginClick}
+              passkey={this.state.resource.metadata?.passkey}
               copyingSecret={copyingSecret}
               copyStatus={copyStatus}
             />
@@ -633,7 +634,7 @@ class ResourceViewPage extends React.Component {
               canPreview={canPreviewSecret}
             />
           )}
-          {!this.isPinCodeResources && (
+          {!this.isPinCodeResources && !this.isPasskeyResources && (
             <ResourceViewPageUris uris={this.state.resource.metadata?.uris || []} onGoToUrl={this.resetError} />
           )}
         </ul>

@@ -187,55 +187,6 @@ class PassphraseDialog extends React.Component {
   }
 
   /**
-   * Render the explanation of a passkey prompt.
-   * @returns {JSX.Element}
-   */
-  renderPasskeyMessages() {
-    const rpId = this.props.passkeyPrompt.rpId;
-    return (
-      <div className="passkey-messages">
-        <p>
-          <Trans>
-            <bdi id="rp-id">{{ rpId }}</bdi> requires user verification as part of the passkey protocol.
-          </Trans>
-        </p>
-        {this.props.passkeyPrompt.purpose === PASSKEY_PROMPT_PURPOSE_VERIFY_ORGANISATION && (
-          <p>
-            <Trans>Your organisation requires your Passbolt passphrase for this request.</Trans>
-          </p>
-        )}
-        {this.props.passkeyPrompt.purpose === PASSKEY_PROMPT_PURPOSE_VERIFY && (
-          <p>
-            <Trans>Your passkey setting requires your Passbolt passphrase for this request.</Trans>
-          </p>
-        )}
-        {this.isPasskeyUnlock && (
-          <p>
-            {this.isPasskeyCreate ? (
-              <Trans>
-                Your setting allows Passbolt to use an unlocked session. Enter your passphrase to save this passkey and
-                continue.
-              </Trans>
-            ) : (
-              <Trans>
-                Your setting allows Passbolt to use an unlocked session. Enter your passphrase to unlock this passkey
-                and continue.
-              </Trans>
-            )}
-          </p>
-        )}
-        <p className="hint">
-          {this.isPasskeyUnlock ? (
-            <Trans>Your Passbolt “remember me” preference stays the same.</Trans>
-          ) : (
-            <Trans>“Remember me” still applies to your Passbolt session.</Trans>
-          )}
-        </p>
-      </div>
-    );
-  }
-
-  /**
    * Render the submit button label.
    * @returns {JSX.Element}
    */
@@ -267,7 +218,6 @@ class PassphraseDialog extends React.Component {
         {this.state.attempt < 3 && (
           <form onSubmit={this.handleFormSubmit}>
             <div className="form-container">
-              {this.props.passkeyPrompt && this.renderPasskeyMessages()}
               <div className={`input-password-wrapper input required ${this.state.passphraseError ? "error" : ""}`}>
                 <label htmlFor="passphrase">
                   {this.props.passkeyPrompt ? <Trans>Passphrase</Trans> : <Trans>Please enter your passphrase</Trans>}
@@ -337,7 +287,6 @@ PassphraseDialog.propTypes = {
   className: PropTypes.string,
   requestId: PropTypes.string,
   passkeyPrompt: PropTypes.shape({
-    rpId: PropTypes.string,
     purpose: PropTypes.oneOf([
       PASSKEY_PROMPT_PURPOSE_VERIFY,
       PASSKEY_PROMPT_PURPOSE_VERIFY_ORGANISATION,

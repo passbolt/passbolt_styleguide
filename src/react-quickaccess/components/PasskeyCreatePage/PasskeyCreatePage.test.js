@@ -32,20 +32,48 @@ describe("PasskeyCreatePage", () => {
    */
   const renderWithRequest = async (props) => {
     const page = new PasskeyCreatePagePage(props);
-    await waitForTrue(() => page.rpId !== null);
+    await waitForTrue(() => page.name !== null);
     return page;
   };
 
-  it("As a signed-in user asked to save a passkey, I should see the verified site first, then the names the site gave", async () => {
-    expect.assertions(5);
+  it("As a signed-in user asked to save a passkey, I should see the domain and the name the site gave, with more information closed", async () => {
+    expect.assertions(6);
     const props = defaultProps();
     mockCreateRequest(props.context);
     const page = await renderWithRequest(props);
-    expect(page.title.textContent).toStrictEqual("Save a passkey for example.com");
+    expect(page.title.textContent).toStrictEqual("Would you like to save this passkey?");
+    expect(page.titleDomain.textContent).toStrictEqual("For example.com");
+    expect(page.titleDomain.firstElementChild.tagName).toStrictEqual("BDI");
     expect(page.name.value).toStrictEqual("Example");
-    expect(page.userName.textContent).toStrictEqual("ada@example.com");
-    expect(page.userDisplayName.textContent).toStrictEqual("Ada Lovelace");
-    expect(page.hint.textContent).toStrictEqual("Close this window to use a security key or another passkey.");
+    expect(page.moreInformationButton.getAttribute("aria-expanded")).toStrictEqual("false");
+    expect(page.domain).toBeNull();
+  });
+
+  it.each([
+    ["Enabled", true],
+    ["Disabled", false],
+  ])(
+    "As a signed-in user, I should see the username, domain and PRF support %s in more information",
+    async (expectedPrfSupport, prfSupport) => {
+      expect.assertions(3);
+      const props = defaultProps();
+      mockCreateRequest(props.context, defaultPasskeyCreateRequestDto({ prf_support: prfSupport }));
+      const page = await renderWithRequest(props);
+      await page.clickOnMoreInformation();
+      expect(page.userName.textContent).toStrictEqual("ada@example.com");
+      expect(page.domain.textContent).toStrictEqual("example.com");
+      expect(page.prfSupport.textContent).toStrictEqual(expectedPrfSupport);
+    },
+  );
+
+  it("As a signed-in user, I should close more information again", async () => {
+    expect.assertions(1);
+    const props = defaultProps();
+    mockCreateRequest(props.context);
+    const page = await renderWithRequest(props);
+    await page.clickOnMoreInformation();
+    await page.clickOnMoreInformation();
+    expect(page.domain).toBeNull();
   });
 
   it("As a signed-in user asked to save a passkey, I should see the names the site gave as plain text isolated from the page direction", async () => {
@@ -58,6 +86,7 @@ describe("PasskeyCreatePage", () => {
       defaultPasskeyCreateRequestDto({ name: markup, user_name: `${rightToLeftOverride}evil` }),
     );
     const page = await renderWithRequest(props);
+    await page.clickOnMoreInformation();
     expect(page.name.value).toStrictEqual(markup);
     expect(page.name.parentElement.querySelector("img")).toBeNull();
     expect(page.userName.firstElementChild.tagName).toStrictEqual("BDI");
@@ -104,17 +133,13 @@ describe("PasskeyCreatePage", () => {
     expect.assertions(4);
     const props = defaultProps();
     mockCreateRequest(props.context);
-    props.context.port.addRequestListener("passbolt.passkey.create", () => {
-      const error = new Error("A passkey for this account is already saved in passbolt.");
-      error.name = "PasskeyCredentialExcludedError";
-      throw error;
-    });
+    mockCreateError(props.context, "A passkey for this account is already saved.", "PasskeyCredentialExcludedError");
     const page = await renderWithRequest(props);
     await page.clickOnSave();
     expect(page.alreadySavedMessage.textContent).toStrictEqual(
-      "A passkey for this account is already saved in passbolt.",
+      "Warning: A passkey for this account is already saved in Passbolt.",
     );
-    expect(page.hint).toBeNull();
+    expect(page.closeButton.textContent).toStrictEqual("Close");
     expect(page.useAnotherAuthenticatorButton).toBeNull();
     expect(props.context.closeWindow).not.toHaveBeenCalled();
   });
@@ -177,7 +202,7 @@ describe("PasskeyCreatePage", () => {
     const page = await renderWithRequest(props);
     await page.clickOnSave();
     expect(page.notRegisteredMessage.textContent).toStrictEqual(
-      "The passkey may be saved in passbolt, but the website could not register it.",
+      "Warning: The passkey may be saved in Passbolt, but the website could not register it.",
     );
     expect(page.errorMessage).toBeNull();
     expect(page.closeButton.textContent).toStrictEqual("Close");
@@ -233,13 +258,14 @@ describe("PasskeyCreatePage", () => {
     expect(props.context.closeWindow).not.toHaveBeenCalled();
   });
 
-  it("As a signed-in user, I should not see the names the site left empty", async () => {
+  it("As a signed-in user, I should not see the username the site left empty", async () => {
     expect.assertions(2);
     const props = defaultProps();
-    mockCreateRequest(props.context, defaultPasskeyCreateRequestDto({ user_display_name: "" }));
+    mockCreateRequest(props.context, defaultPasskeyCreateRequestDto({ user_name: "" }));
     const page = await renderWithRequest(props);
-    expect(page.userDisplayName).toBeNull();
-    expect(page.userName.textContent).toStrictEqual("ada@example.com");
+    await page.clickOnMoreInformation();
+    expect(page.userName).toBeNull();
+    expect(page.domain.textContent).toStrictEqual("example.com");
   });
 
   it("As a signed-in user, I should be told when the site no longer waits for the passkey", async () => {

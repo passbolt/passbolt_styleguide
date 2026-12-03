@@ -46,6 +46,32 @@
                 line-height: 2rem;
             }
         }
+        .suggested-resource-entry, .browse-resource-entry {
+            .teaser-image {
+                display: flex;
+                flex: 0 0 auto;
+                width: 4.2rem;
+                height: 4.2rem;
+                border-radius: 100%;
+                background: var(--Resource-icon-Resource-icons-backgound);
+                --icon-color: var(--Resource-icon-Resource-icon-color);
+
+                &.clear-stroke svg {
+                    --icon-color: var(--Text-and-icons-clear-color);
+                }
+                &.dark-stroke svg {
+                    --icon-color: var(--Text-and-icons-dark-color);
+                }
+                &.transparent svg {
+                    --icon-color: var(--Text-and-icons-Main-text);
+                }
+
+                svg {
+                    width: 4.2rem;
+                    height: 4.2rem;
+                }
+            }
+        }
         .suggested-resource-entry {
             display: flex;
             flex-direction: row;
@@ -63,9 +89,13 @@
               }
             }
             .resource-details {
-                flex-direction: column;
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                justify-content: flex-start;
+                gap: 1.2rem;
                 color: var(--Text-and-icons-Main-text);
-                padding: 1.6rem;
+                padding: 1.2rem 1.6rem;
                 box-sizing: border-box;
                 border: none;
                 box-shadow: inset 0 -.1rem 0 var(--Workspace-Dividers);
@@ -88,6 +118,10 @@
                     color: var(--Text-and-icons-Main-text);
                     text-decoration: none;
                 }
+                .inline-resource-entry {
+                    flex: 1 1 auto;
+                    min-width: 0;
+                }
                 .inline-resource-name {
                     .ellipsis();
                 }
@@ -99,7 +133,7 @@
                   .url {
                     display:block;
                     font-size:1.3rem;
-                    padding-top:.4rem;
+                    padding-top: .4rem;
                     color: var(--Text-and-icons-Secondary-text);
                     .ellipsis();
                   }
@@ -144,10 +178,14 @@
 
         .browse-resource-entry {
           a {
+            gap: 1.2rem;
+
             .inline-resource-entry {
               flex: 1 1 auto;
               width: 80%;
+              min-width: 0;
               font-size: 1.5rem;
+
               .inline-resource-name {
                 .ellipsis();
               }
@@ -187,7 +225,7 @@
                 align-items: center;
                 border: none;
                 box-shadow: inset 0 -.1rem 0 var(--Workspace-Dividers);
-                padding: 1.6rem;
+                padding: 1.2rem 1.6rem;
                 position:relative;
                 font-size: 1.5rem;
 
@@ -213,6 +251,10 @@
             .filter-title {
                 flex: 1;
             }
+        }
+
+        .filter-entry a{
+            padding: 1.6rem;
         }
     }
 }

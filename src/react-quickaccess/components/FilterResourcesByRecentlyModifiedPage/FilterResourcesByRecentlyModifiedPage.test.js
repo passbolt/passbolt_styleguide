@@ -55,7 +55,7 @@ describe("FilterResourcesByRecentlyModifiedPage", () => {
     });
 
     it("should display all the resources if there is no search", () => {
-      expect.assertions(1);
+      expect.assertions(2);
       const resource1 = defaultResourceDto();
       const resource2 = defaultResourceDto({ permission: updatePermissionDto() });
       const resource3 = defaultResourceDto();
@@ -65,6 +65,7 @@ describe("FilterResourcesByRecentlyModifiedPage", () => {
       const page = new FilterResourcesByRecentlyModifiedPagePage(defaultProps({ resources }));
 
       expect(page.resources?.length).toStrictEqual(4);
+      expect(page.getResource(0).querySelector(".teaser-image")).not.toBeNull();
     });
 
     it("should display a message saying that there is no resources yet", () => {

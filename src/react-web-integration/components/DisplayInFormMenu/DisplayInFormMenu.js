@@ -31,7 +31,6 @@ import DiceSVG from "../../../img/svg/dice.svg";
 import AddSVG from "../../../img/svg/add.svg";
 import SearchSVG from "../../../img/svg/search.svg";
 import ResourceIcon from "../../../shared/components/Icons/ResourceIcon";
-import PasskeyTypeSVG from "../../../img/passbolt-default-resource-type-icons/passkey.svg";
 import { withMetadataKeysSettingsLocalStorage } from "../../../shared/context/MetadataKeysSettingsLocalStorageContext/MetadataKeysSettingsLocalStorageContext";
 import MetadataKeysSettingsEntity from "../../../shared/models/entity/metadata/metadataKeysSettingsEntity";
 import Logger from "../../../shared/utils/logger";
@@ -115,7 +114,7 @@ class DisplayInFormMenu extends React.Component {
         inputValue: null, // Input inputValue attached to the menu
         suggestedResources: null, // Suggested resources to display
         passkeyRequestId: null, // The id of the passkey request of the page the suggested passkeys answer
-        suggestedPasskeys: [], // Suggested passkeys to display
+        suggestedPasskeys: [], // Suggested passkey resources to display
       }, // The display configuration of the menu
       generatedPassword: null, // Generated password
       resourceIdProcessing: null, // The resource id processing
@@ -340,28 +339,11 @@ class DisplayInFormMenu extends React.Component {
   }
 
   /**
-   * Returns the suggestions of the field: the passkeys the page asks for, then the suggested resources, each
-   * group under its label when both are offered.
+   * Returns the suggestions of the field: the passkeys the page asks for, then the suggested resources.
    * @return {JSX.Element[]}
    */
   get suggestionsItems() {
-    const suggestedPasskeys = this.state.configuration.suggestedPasskeys || [];
-    if (suggestedPasskeys.length === 0) {
-      return this.suggestedResourcesItems;
-    }
-    const suggestedResourcesItems = this.suggestedResourcesItems;
-    const passwordsLabel = (
-      <div key="passwords-label" className="in-form-menu-group-label">
-        {this.props.t("Passwords")}
-      </div>
-    );
-    return [
-      <div key="passkeys-label" className="in-form-menu-group-label">
-        {this.props.t("Passkeys")}
-      </div>,
-      ...this.suggestedPasskeysItems,
-      ...(suggestedResourcesItems.length > 0 ? [passwordsLabel, ...suggestedResourcesItems] : []),
-    ];
+    return [...this.suggestedPasskeysItems, ...this.suggestedResourcesItems];
   }
 
   /**
@@ -369,19 +351,16 @@ class DisplayInFormMenu extends React.Component {
    * @return {JSX.Element[]}
    */
   get suggestedPasskeysItems() {
-    return this.state.configuration.suggestedPasskeys.map((passkey) => (
+    const suggestedPasskeys = this.state.configuration.suggestedPasskeys || [];
+    return suggestedPasskeys.map((passkey) => (
       <DisplayInFormMenuItem
         key={passkey.id}
         onClick={() => this.handleUsePasskeyRequestedEvent(passkey.id)}
         processing={this.state.resourceIdProcessing === passkey.id}
         disabled={this.state.resourceIdProcessing === passkey.id}
-        title={passkey.name}
-        description={passkey.username}
-        icon={
-          <div className="teaser-image">
-            <PasskeyTypeSVG />
-          </div>
-        }
+        title={passkey.metadata.name}
+        description={passkey.metadata.username}
+        icon={<ResourceIcon resource={passkey} />}
       />
     ));
   }

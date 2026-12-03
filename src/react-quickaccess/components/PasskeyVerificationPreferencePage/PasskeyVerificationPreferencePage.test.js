@@ -15,12 +15,11 @@ import PasskeyVerificationPreferencePagePage from "./PasskeyVerificationPreferen
 import { defaultProps } from "./PasskeyVerificationPreferencePage.test.data";
 
 describe("PasskeyVerificationPreferencePage", () => {
-  it("shows the site and preselects strict verification", () => {
-    expect.assertions(5);
+  it("shows the heading and preselects strict verification", () => {
+    expect.assertions(4);
     const page = new PasskeyVerificationPreferencePagePage(defaultProps());
 
     expect(page.title.textContent).toStrictEqual("Choose how to verify passkeys");
-    expect(page.rpId.textContent).toStrictEqual("github.com");
     expect(page.strictOption.checked).toBe(true);
     expect(page.nonStrictOption.checked).toBe(false);
     expect(page.submitButton.textContent).toStrictEqual("Save and continue");

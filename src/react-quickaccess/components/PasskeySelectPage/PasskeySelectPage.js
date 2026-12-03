@@ -16,12 +16,15 @@ import PropTypes from "prop-types";
 import { Trans, withTranslation } from "react-i18next";
 import SpinnerSVG from "../../../img/svg/spinner.svg";
 import CaretRightSVG from "../../../img/svg/caret_right.svg";
-import PasskeyTypeSVG from "../../../img/passbolt-default-resource-type-icons/passkey.svg";
 import { withAppContext } from "../../../shared/context/AppContext/AppContext";
+import { withResourcesLocalStorage } from "../../contexts/ResourceLocalStorageContext";
+import { withResourceTypesLocalStorage } from "../../../shared/context/ResourceTypesLocalStorageContext/ResourceTypesLocalStorageContext";
+import ResourceTypesCollection from "../../../shared/models/entity/resourceType/resourceTypesCollection";
+import ResourceIcon from "../../../shared/components/Icons/ResourceIcon";
 
 /**
- * Asks the user which passkey to sign in with on a site. Picking one is the user's consent; cancelling or closing the
- * window hands the request back to the browser.
+ * Asks the user which passkey to sign in with on a site. Picking one is the user's consent; using another
+ * authenticator or closing the window hands the request back to the browser.
  */
 class PasskeySelectPage extends React.Component {
   constructor(props) {
@@ -130,7 +133,8 @@ class PasskeySelectPage extends React.Component {
   }
 
   /**
-   * Render the passkeys the user can pick, names as plain text isolated from the surrounding text direction.
+   * Render the passkeys the user can pick, names as plain text isolated from the surrounding text direction. Each
+   * passkey shows the icon of its resource, once the resources of the local storage are loaded.
    * @returns {JSX.Element}
    */
   renderPasskeys() {
@@ -138,6 +142,7 @@ class PasskeySelectPage extends React.Component {
       <ul className="list-items passkeys">
         {this.state.request.passkeys.map((passkey) => {
           const isProcessing = this.state.processingPasskeyId === passkey.id;
+          const resource = this.props.resources?.find((resource) => resource.id === passkey.id);
           return (
             <li className="passkey" key={passkey.id}>
               <button
@@ -146,9 +151,7 @@ class PasskeySelectPage extends React.Component {
                 onClick={() => this.handleSelect(passkey.id)}
                 disabled={this.isProcessing}
               >
-                <span className="teaser-image" aria-hidden="true">
-                  <PasskeyTypeSVG />
-                </span>
+                {resource && <ResourceIcon resource={resource} resourceTypes={this.props.resourceTypes} />}
                 <span className="passkey-details">
                   <span className="passkey-name">
                     <bdi>{passkey.name}</bdi>
@@ -186,31 +189,25 @@ class PasskeySelectPage extends React.Component {
                 Sign in to <bdi id="rp-id">{{ rpId }}</bdi>
               </Trans>
             </h1>
-            <p className="passkey-message instruction">
-              <Trans>Choose the passkey to sign in with.</Trans>
-            </p>
             <div className="index-list">
               <div className="list-container">{this.renderPasskeys()}</div>
             </div>
           </>
         )}
         {this.state.errorMessage && <p className="passkey-message error-message">{this.state.errorMessage}</p>}
-        {!this.isEnded && (
-          <p className="passkey-message hint">
-            <Trans>Select Cancel to use a security key or a passkey stored elsewhere.</Trans>
-          </p>
-        )}
-        <div className="submit-wrapper input flex-row-end">
-          {this.isEnded ? (
+        {this.isEnded ? (
+          <div className="submit-wrapper input flex-row-end">
             <button type="button" className="button primary big close" onClick={this.handleClose}>
               <Trans>Close</Trans>
             </button>
-          ) : (
-            <button type="button" className="button big cancel" onClick={this.handleClose} disabled={this.isProcessing}>
-              <Trans>Cancel</Trans>
+          </div>
+        ) : (
+          <div className="submit-wrapper input other-authenticator">
+            <button type="button" className="link cancel" onClick={this.handleClose} disabled={this.isProcessing}>
+              <Trans>or use another authenticator</Trans>
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -219,6 +216,10 @@ class PasskeySelectPage extends React.Component {
 PasskeySelectPage.propTypes = {
   context: PropTypes.any, // The application context
   requestId: PropTypes.string, // The id of the get request QuickAccess was opened with
+  resources: PropTypes.array, // The resources from the local storage
+  resourceTypes: PropTypes.instanceOf(ResourceTypesCollection), // The resource types collection
 };
 
-export default withAppContext(withTranslation("common")(PasskeySelectPage));
+export default withAppContext(
+  withResourceTypesLocalStorage(withResourcesLocalStorage(withTranslation("common")(PasskeySelectPage))),
+);

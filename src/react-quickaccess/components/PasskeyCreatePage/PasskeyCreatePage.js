@@ -15,6 +15,8 @@ import React from "react";
 import PropTypes from "prop-types";
 import { Trans, withTranslation } from "react-i18next";
 import SpinnerSVG from "../../../img/svg/spinner.svg";
+import CaretDownSVG from "../../../img/svg/caret_down.svg";
+import CaretRightSVG from "../../../img/svg/caret_right.svg";
 import { withAppContext } from "../../../shared/context/AppContext/AppContext";
 import { RESOURCE_NAME_MAX_LENGTH } from "../../../shared/constants/inputs.const";
 
@@ -46,6 +48,7 @@ class PasskeyCreatePage extends React.Component {
       processing: false,
       isAlreadySaved: false, // The site excludes a passkey the user already holds
       isNotRegistered: false, // The passkey is or may be saved, but the site could not register it
+      isMoreInformationOpen: false,
       errorMessage: null,
     };
   }
@@ -57,6 +60,7 @@ class PasskeyCreatePage extends React.Component {
     this.handleSave = this.handleSave.bind(this);
     this.handleClose = this.handleClose.bind(this);
     this.handleNameChange = this.handleNameChange.bind(this);
+    this.handleMoreInformationClick = this.handleMoreInformationClick.bind(this);
   }
 
   /**
@@ -129,6 +133,13 @@ class PasskeyCreatePage extends React.Component {
   }
 
   /**
+   * Toggle the "More information" section.
+   */
+  handleMoreInformationClick() {
+    this.setState((prevState) => ({ isMoreInformationOpen: !prevState.isMoreInformationOpen }));
+  }
+
+  /**
    * Close the window. When nothing was saved, the browser handles the request.
    * @returns {Promise<void>}
    */
@@ -146,11 +157,11 @@ class PasskeyCreatePage extends React.Component {
   }
 
   /**
-   * Render a property the site wrote, as plain text isolated from the surrounding text direction. Sites may leave a
+   * Render a property of the request, as plain text isolated from the surrounding text direction. Sites may leave a
    * name empty: nothing is rendered then.
    * @param {string} id The element id.
    * @param {JSX.Element} name The property name.
-   * @param {string} value The property value.
+   * @param {string|JSX.Element} value The property value.
    * @returns {JSX.Element|null}
    */
   renderProperty(id, name, value) {
@@ -159,13 +170,45 @@ class PasskeyCreatePage extends React.Component {
     }
     return (
       <li className="property">
-        <div className="information">
-          <span className="property-name">{name}</span>
-          <span className="property-value" id={id}>
-            <bdi>{value}</bdi>
-          </span>
-        </div>
+        <span className="property-name">{name}</span>
+        <span className="property-value" id={id}>
+          <bdi>{value}</bdi>
+        </span>
       </li>
+    );
+  }
+
+  /**
+   * Render the "More information" section, closed by default.
+   * @returns {JSX.Element}
+   */
+  renderMoreInformation() {
+    const request = this.state.request;
+    const isOpen = this.state.isMoreInformationOpen;
+    return (
+      <div className="accordion more-information">
+        <div className="accordion-header" onClick={this.handleMoreInformationClick}>
+          <h4>
+            <button type="button" className="no-border" aria-expanded={isOpen}>
+              <span>
+                <Trans>More information</Trans>
+              </span>
+              {isOpen ? <CaretDownSVG /> : <CaretRightSVG />}
+            </button>
+          </h4>
+        </div>
+        {isOpen && (
+          <ul className="accordion-content properties">
+            {this.renderProperty("user-name", <Trans>Username</Trans>, request.user_name)}
+            {this.renderProperty("rp-id", <Trans>Domain</Trans>, request.rp_id)}
+            {this.renderProperty(
+              "prf-support",
+              <Trans>PRF support</Trans>,
+              request.prf_support ? <Trans>Enabled</Trans> : <Trans>Disabled</Trans>,
+            )}
+          </ul>
+        )}
+      </div>
     );
   }
 
@@ -175,54 +218,52 @@ class PasskeyCreatePage extends React.Component {
    */
   render() {
     const request = this.state.request;
-    const rpId = request?.rp_id;
     return (
       <div className="passkey-create">
         {request && (
           <>
             <h1 className="title">
-              <Trans>
-                Save a passkey for <bdi id="rp-id">{{ rpId }}</bdi>
-              </Trans>
+              <Trans>Would you like to save this passkey?</Trans>
             </h1>
-            <ul className="properties">
-              <li className="property name">
-                <div className="input text">
-                  <label htmlFor="name">
-                    <Trans>Name</Trans>
-                  </label>
-                  <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    className="fluid"
-                    value={this.state.name}
-                    onChange={this.handleNameChange}
-                    disabled={this.state.processing || this.isEnded}
-                    maxLength={RESOURCE_NAME_MAX_LENGTH}
-                    autoComplete="off"
-                  />
-                </div>
-              </li>
-              {this.renderProperty("user-name", <Trans>Username</Trans>, request.user_name)}
-              {this.renderProperty("user-display-name", <Trans>Display name</Trans>, request.user_display_name)}
-            </ul>
+            <p className="title-domain">
+              <Trans>
+                For <bdi>{{ rpId: request.rp_id }}</bdi>
+              </Trans>
+            </p>
+            <div className="form-container">
+              <div className="input text">
+                <label htmlFor="name">
+                  <Trans>Name</Trans>
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  className="fluid"
+                  value={this.state.name}
+                  onChange={this.handleNameChange}
+                  disabled={this.state.processing || this.isEnded}
+                  maxLength={RESOURCE_NAME_MAX_LENGTH}
+                  autoComplete="off"
+                />
+              </div>
+              {this.renderMoreInformation()}
+            </div>
           </>
         )}
+        {this.state.errorMessage && <p className="passkey-message error-message">{this.state.errorMessage}</p>}
         {this.state.isAlreadySaved && (
-          <p className="passkey-message already-saved">
-            <Trans>A passkey for this account is already saved in passbolt.</Trans>
+          <p className="passkey-warning already-saved">
+            <Trans>
+              <strong>Warning</strong>: A passkey for this account is already saved in Passbolt.
+            </Trans>
           </p>
         )}
         {this.state.isNotRegistered && (
-          <p className="passkey-message not-registered">
-            <Trans>The passkey may be saved in passbolt, but the website could not register it.</Trans>
-          </p>
-        )}
-        {this.state.errorMessage && <p className="passkey-message error-message">{this.state.errorMessage}</p>}
-        {!this.isEnded && (
-          <p className="passkey-message hint">
-            <Trans>Close this window to use a security key or another passkey.</Trans>
+          <p className="passkey-warning not-registered">
+            <Trans>
+              <strong>Warning</strong>: The passkey may be saved in Passbolt, but the website could not register it.
+            </Trans>
           </p>
         )}
         <div className="submit-wrapper input flex-row-end">
