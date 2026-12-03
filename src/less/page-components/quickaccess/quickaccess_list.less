@@ -95,7 +95,7 @@
                 justify-content: flex-start;
                 gap: 1.2rem;
                 color: var(--Text-and-icons-Main-text);
-                padding: 1.6rem;
+                padding: 1.2rem 1.6rem;
                 box-sizing: border-box;
                 border: none;
                 box-shadow: inset 0 -.1rem 0 var(--Workspace-Dividers);
@@ -133,7 +133,7 @@
                   .url {
                     display:block;
                     font-size:1.3rem;
-                    padding-top:.4rem;
+                    padding-top: .4rem;
                     color: var(--Text-and-icons-Secondary-text);
                     .ellipsis();
                   }
@@ -178,14 +178,14 @@
 
         .browse-resource-entry {
           a {
-            .teaser-image {
-              margin-right: 1.2rem;
-            }
+            gap: 1.2rem;
+
             .inline-resource-entry {
               flex: 1 1 auto;
               width: 80%;
               min-width: 0;
               font-size: 1.5rem;
+
               .inline-resource-name {
                 .ellipsis();
               }
@@ -225,7 +225,7 @@
                 align-items: center;
                 border: none;
                 box-shadow: inset 0 -.1rem 0 var(--Workspace-Dividers);
-                padding: 1.6rem;
+                padding: 1.2rem 1.6rem;
                 position:relative;
                 font-size: 1.5rem;
 
@@ -251,6 +251,10 @@
             .filter-title {
                 flex: 1;
             }
+        }
+
+        .filter-entry a{
+            padding: 1.6rem;
         }
     }
 }
