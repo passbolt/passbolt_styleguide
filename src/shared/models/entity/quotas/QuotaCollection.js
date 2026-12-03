@@ -30,7 +30,7 @@ export const QUOTA_OPERATIONS = {
   DELETE_GROUP: "delete-group",
 };
 
-const OPERATION_QUOTA_KEYS = {
+export const OPERATION_QUOTA_KEYS = {
   [QUOTA_OPERATIONS.IMPORT_RESOURCES]: "resources-add",
   [QUOTA_OPERATIONS.CREATE_RESOURCE]: "resources-add",
   [QUOTA_OPERATIONS.DELETE_RESOURCE]: "resources-delete",
