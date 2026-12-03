@@ -12,7 +12,7 @@
  * @since         5.19.0
  */
 import EntityV2 from "../abstract/entityV2";
-import { isRpIdOfUrl, PASSKEY_RP_ID_MAX_LENGTH, PASSKEY_RP_ID_REGEXP } from "../../../utils/passkeyRpIdUtils";
+import { isRpIdOfUrl } from "../../../utils/passkeyRpIdUtils";
 import {
   PASSKEY_BASE64URL_REGEXP,
   PASSKEY_CREDENTIAL_ID_MAX_LENGTH,
