@@ -1,7 +1,8 @@
 .quickaccess {
   .passkey-create,
   .passkey-select {
-    .title {
+    // The heading only: the passkey entries of the list have their own title.
+    h1.title {
       margin: 1.6rem;
       overflow-wrap: anywhere;
     }
@@ -23,6 +24,10 @@
 
     .form-container {
       margin: 0 1.6rem 1.6rem;
+
+      input {
+        margin-bottom: 1.6rem;
+      }
     }
 
     .accordion-header {
@@ -49,26 +54,14 @@
     }
 
     .properties {
-      margin-top: 1.6rem;
-
       .property {
-        padding: 1.6rem;
-        border-bottom: .1rem solid var(--Workspace-Dividers);
-
-        & + .property {
-          margin-top: 1.6rem;
-        }
-      }
-
-      .information {
         display: flex;
         flex-direction: column;
+        gap: .4rem;
+        padding: 1.6rem 0;
       }
 
-      // Same metrics as the properties of the resource view; values wrap as sites write them.
       .property-name {
-        font-size: 1.5rem;
-        line-height: 2rem;
         color: var(--Text-and-icons-Secondary-text);
       }
 
@@ -91,23 +84,6 @@
 
       .cancel {
         margin-right: 0;
-      }
-    }
-
-    // The passkey icon is the only addition to the quickaccess list entries.
-    .teaser-image {
-      display: flex;
-      flex: 0 0 auto;
-      width: 4rem;
-      height: 4rem;
-      margin-right: 1.6rem;
-      border-radius: 100%;
-      background: var(--Resource-icon-Resource-icons-backgound);
-      --icon-color: var(--Resource-icon-Resource-icon-color);
-
-      svg {
-        width: 4rem;
-        height: 4rem;
       }
     }
   }

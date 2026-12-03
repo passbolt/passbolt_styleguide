@@ -129,7 +129,7 @@ describe("PasskeyCreatePage", () => {
     const page = await renderWithRequest(props);
     await page.fillName(name);
     await page.clickOnSave();
-    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.context.bootstrapRequestId, name]);
+    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.context.bootstrapRequestId, expectedName]);
   });
 
   it("As a signed-in user, I should not type a name longer than a resource name can be", async () => {
@@ -150,7 +150,7 @@ describe("PasskeyCreatePage", () => {
     expect(page.alreadySavedMessage.textContent).toStrictEqual(
       "Warning: A passkey for this account is already saved in Passbolt.",
     );
-    expect(page.hint).toBeNull();
+    expect(page.closeButton.textContent).toStrictEqual("Close");
     expect(page.useAnotherAuthenticatorLink).toBeNull();
     expect(props.context.closeWindow).not.toHaveBeenCalled();
   });
@@ -200,7 +200,7 @@ describe("PasskeyCreatePage", () => {
     const page = await renderWithRequest(props);
     await page.fillName("");
     await page.clickOnSave();
-    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.requestId, "no name"]);
+    expect(create.mock.calls[0].slice(0, 2)).toStrictEqual([props.context.bootstrapRequestId, "no name"]);
     expect(page.errorMessage.textContent).toStrictEqual("Could not save.");
     expect(page.name.value).toStrictEqual("");
   });

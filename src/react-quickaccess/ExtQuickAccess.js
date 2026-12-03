@@ -183,9 +183,8 @@ class ExtQuickAccess extends React.Component {
   /**
    * Handle background page require passkey verification preference event
    * @param {string} requestId
-   * @param {{rpId: string}} [request] The request.
    */
-  handleBackgroundPageRequiresPasskeyVerificationPreferenceEvent(requestId, { rpId } = {}) {
+  handleBackgroundPageRequiresPasskeyVerificationPreferenceEvent(requestId) {
     this.setState({
       passkeyVerificationPreferenceRequired: true,
       passkeyVerificationPreferenceRequestId: requestId,

@@ -35,31 +35,6 @@ import { defaultIconDto } from "../../../shared/models/entity/resource/metadata/
 import { TEST_RESOURCE_TYPE_V5_PASSKEY } from "../../../shared/models/entity/resourceType/resourceTypeEntity.test.data";
 
 /**
- * The passkey resources the conditional passkey request of the page offers. The second one has a custom icon
- * background color.
- * @returns {Array<object>}
- */
-export const suggestedPasskeysDto = () => [
-  resourcePasskeyDto({
-    id: "8e3874ae-4b40-590b-968a-418f704b9d9a",
-    metadata: defaultResourceMetadataDto({
-      resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
-      name: "GitHub",
-      username: "ada",
-    }),
-  }),
-  resourcePasskeyDto({
-    id: "9a1c2f3e-7b6d-4e5a-8c9b-0d1e2f3a4b5c",
-    metadata: defaultResourceMetadataDto({
-      resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
-      name: "GitHub work",
-      username: "ada-work",
-      icon: defaultIconDto({ value: null }),
-    }),
-  }),
-];
-
-/**
  * Default component props.
  * @param {object} data Override the default props.
  * @returns {object}
@@ -83,12 +58,28 @@ export function defaultProps(data = {}) {
 export const TEST_PASSKEY_REQUEST_ID = "f3a9d1c4-62b8-4e0f-9b7a-2c5d8e1f4a30";
 
 /**
- * The passkeys the conditional passkey request of the page offers, as the background gives them.
+ * The passkey resources the conditional passkey request of the page offers, as the background gives them. The second
+ * one has a custom icon background color.
  * @returns {Array<object>}
  */
 export const defaultSuggestedPasskeysDto = () => [
-  { id: "8e3874ae-4b40-590b-968a-418f704b9d9a", name: "GitHub", username: "ada" },
-  { id: "9a1c2f3e-7b6d-4e5a-8c9b-0d1e2f3a4b5c", name: "GitHub work", username: "ada-work" },
+  resourcePasskeyDto({
+    id: "8e3874ae-4b40-590b-968a-418f704b9d9a",
+    metadata: defaultResourceMetadataDto({
+      resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
+      name: "GitHub",
+      username: "ada",
+    }),
+  }),
+  resourcePasskeyDto({
+    id: "9a1c2f3e-7b6d-4e5a-8c9b-0d1e2f3a4b5c",
+    metadata: defaultResourceMetadataDto({
+      resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
+      name: "GitHub work",
+      username: "ada-work",
+      icon: defaultIconDto({ value: null }),
+    }),
+  }),
 ];
 
 /**
