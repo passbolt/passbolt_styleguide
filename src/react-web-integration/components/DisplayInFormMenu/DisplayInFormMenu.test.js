@@ -17,7 +17,12 @@
  */
 
 import DisplayInFormMenuTestPage from "./DisplayInformMenu.test.page";
-import { defaultProps, defaultPropsWithMissingMetadataKey, offlineSessionProps } from "./DisplayInformMenu.test.data";
+import {
+  defaultProps,
+  defaultPropsWithMissingMetadataKey,
+  offlineSessionProps,
+  suggestedPasskeysDto,
+} from "./DisplayInformMenu.test.data";
 import UserActiveSessionEntity from "../../../shared/models/entity/session/userActiveSessionEntity";
 import { defaultUserActiveSessionDto } from "../../../shared/models/entity/session/userActiveSessionEntity.test.data";
 import {
@@ -352,10 +357,7 @@ describe("See the Inform Menu", () => {
 describe("See the passkeys in the Inform Menu", () => {
   let page;
   const passkeyRequestId = "f3a9d1c4-62b8-4e0f-9b7a-2c5d8e1f4a30";
-  const suggestedPasskeys = [
-    { id: "8e3874ae-4b40-590b-968a-418f704b9d9a", name: "GitHub", username: "ada" },
-    { id: "9a1c2f3e-7b6d-4e5a-8c9b-0d1e2f3a4b5c", name: "GitHub work", username: "ada-work" },
-  ];
+  const suggestedPasskeys = suggestedPasskeysDto();
 
   /**
    * Render the menu of a username field the conditional passkey request of the page offers passkeys on.
@@ -403,27 +405,36 @@ describe("See the passkeys in the Inform Menu", () => {
   const hasRequested = (props, ...args) =>
     props.context.port.request.mock.calls.some((call) => args.every((arg, index) => call[index] === arg));
 
-  it("I should see the passkeys first, then the passwords, each under its label", async () => {
-    expect.assertions(4);
+  it("I should see the passkeys first, then the passwords, in a single list without title", async () => {
+    expect.assertions(5);
     await renderWithPasskeys();
-    expect(page.groupLabels).toStrictEqual(["Passkeys", "Passwords"]);
+    expect(page.hasOnlyItems).toBe(true);
     expect(page.informMenuItems.length).toBe(6);
     expect(page.itemTitle(0)).toBe("GitHub");
     expect(page.itemTitle(1)).toBe("GitHub work");
+    expect(page.itemTitle(2)).toBe("Passbolt");
   });
 
-  it("I should see only the passkeys label when no password is suggested", async () => {
+  it("I should see the icon of each passkey resource with its color", async () => {
+    expect.assertions(3);
+    await renderWithPasskeys();
+    expect(page.itemIcon(0)).not.toBeNull();
+    expect(page.itemIcon(0).style.backgroundColor).toStrictEqual("");
+    expect(page.itemIcon(1).style.backgroundColor).toStrictEqual("rgb(230, 70, 38)");
+  });
+
+  it("I should see only the passkeys when no password is suggested", async () => {
     expect.assertions(2);
     await renderWithPasskeys({ suggestedResources: [] });
-    expect(page.groupLabels).toStrictEqual(["Passkeys"]);
     expect(page.informMenuItems.length).toBe(4);
+    expect(page.itemTitle(0)).toBe("GitHub");
   });
 
-  it("I should see no label when the page offers no passkey", async () => {
+  it("I should see only the passwords when the page offers no passkey", async () => {
     expect.assertions(2);
     await renderWithPasskeys({ passkeyRequestId: null, suggestedPasskeys: [] });
-    expect(page.groupLabels).toStrictEqual([]);
     expect(page.informMenuItems.length).toBe(4);
+    expect(page.itemTitle(0)).toBe("Passbolt");
   });
 
   it("I should sign in with the passkey I click, then the menu closes", async () => {
@@ -470,11 +481,12 @@ describe("See the passkeys in the Inform Menu", () => {
   });
 
   it("I should see the passkeys first, then the passwords, on a password field asking for a passkey", async () => {
-    expect.assertions(3);
+    expect.assertions(4);
     await renderWithPasskeys({ inputType: "password" });
-    expect(page.groupLabels).toStrictEqual(["Passkeys", "Passwords"]);
+    expect(page.hasOnlyItems).toBe(true);
     expect(page.itemTitle(0)).toBe("GitHub");
     expect(page.itemTitle(1)).toBe("GitHub work");
+    expect(page.itemTitle(2)).toBe("Passbolt");
   });
 
   it("I should sign in with the passkey I click on a password field asking for a passkey", async () => {
@@ -489,16 +501,16 @@ describe("See the passkeys in the Inform Menu", () => {
     );
   });
 
-  it("I should see no label on a password field when the page offers no passkey", async () => {
+  it("I should see only the passwords on a password field when the page offers no passkey", async () => {
     expect.assertions(1);
     await renderWithPasskeys({ inputType: "password", passkeyRequestId: null, suggestedPasskeys: [] });
-    expect(page.groupLabels).toStrictEqual([]);
+    expect(page.itemTitle(0)).toBe("Passbolt");
   });
 
   it("I should no longer see the passkeys once the page's passkey request ends", async () => {
-    expect.assertions(2);
+    expect.assertions(3);
     const props = await renderWithPasskeys();
-    expect(page.groupLabels).toStrictEqual(["Passkeys", "Passwords"]);
+    expect(page.itemTitle(0)).toBe("GitHub");
     props.context.port.addRequestListener("passbolt.in-form-menu.init", () => ({
       inputType: "username",
       inputValue: "",
@@ -507,7 +519,8 @@ describe("See the passkeys in the Inform Menu", () => {
       suggestedPasskeys: [],
     }));
     await act(async () => props.context.port.emit("passbolt.passkey.conditional-request-changed"));
-    await waitUntil(() => page.groupLabels.length === 0);
+    await waitUntil(() => page.informMenuItems.length === 4);
     expect(page.informMenuItems.length).toBe(4);
+    expect(page.itemTitle(0)).toBe("Passbolt");
   });
 });
