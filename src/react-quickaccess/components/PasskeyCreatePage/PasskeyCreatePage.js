@@ -99,7 +99,8 @@ class PasskeyCreatePage extends React.Component {
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
     this.props.context.setWindowBlurBehaviour(false);
     try {
-      await this.passkeyServiceWorkerService.create(this.props.context.bootstrapRequestId, this.state.name);
+      const name = this.state.name.length === 0 ? "no name" : this.state.name;
+      await this.passkeyServiceWorkerService.create(this.props.context.bootstrapRequestId, name);
       await this.props.context.closeWindow();
     } catch (error) {
       this.props.context.setWindowBlurBehaviour(currentWindowBlurState);
@@ -282,7 +283,6 @@ class PasskeyCreatePage extends React.Component {
               </Trans>
             </p>
           )}
-          {this.state.errorMessage && <p className="passkey-message error-message">{this.state.errorMessage}</p>}
           <div className="submit-wrapper input flex-row-end">
             {this.isEnded ? (
               <button type="button" className="button primary big close" onClick={this.handleClose}>

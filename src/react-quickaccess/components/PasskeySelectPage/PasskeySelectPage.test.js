@@ -118,8 +118,8 @@ describe("PasskeySelectPage", () => {
     await page.clickOnPasskey(0);
     expect(page.errorMessage.textContent).toStrictEqual("The passkey cannot be used.");
     expect(page.closeButton).toBeNull();
-    expect(page.passkeyButton(0).disabled).toStrictEqual(false);
-    expect(page.passkeyButton(1).disabled).toStrictEqual(false);
+    expect(page.isPasskeyDisabled(0)).toStrictEqual(false);
+    expect(page.isPasskeyDisabled(1)).toStrictEqual(false);
     expect(page.otherAuthenticatorLink.disabled).toStrictEqual(false);
     expect(props.context.closeWindow).not.toHaveBeenCalled();
     expect(props.context.setWindowBlurBehaviour).toHaveBeenLastCalledWith(true);
@@ -155,7 +155,7 @@ describe("PasskeySelectPage", () => {
     await page.clickOnPasskey(0);
     expect(props.context.closeWindow).not.toHaveBeenCalled();
     expect(page.errorMessage).toBeNull();
-    expect(page.passkeyButton(1).disabled).toStrictEqual(false);
+    expect(page.isPasskeyDisabled(1)).toStrictEqual(false);
     expect(page.otherAuthenticatorLink.disabled).toStrictEqual(false);
   });
 
@@ -169,8 +169,8 @@ describe("PasskeySelectPage", () => {
     await page.clickOnPasskey(1);
     await page.clickOnPasskey(1);
     expect(page.isPasskeyProcessing(1)).toStrictEqual(true);
-    expect(page.passkeyButton(0).disabled).toStrictEqual(true);
-    expect(page.passkeyButton(1).disabled).toStrictEqual(true);
+    expect(page.isPasskeyDisabled(0)).toStrictEqual(true);
+    expect(authenticate).toHaveBeenCalledTimes(1);
     expect(page.otherAuthenticatorLink.disabled).toStrictEqual(true);
   });
 

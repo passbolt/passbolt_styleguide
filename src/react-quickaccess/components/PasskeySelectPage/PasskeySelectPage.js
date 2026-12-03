@@ -83,10 +83,10 @@ class PasskeySelectPage extends React.Component {
    */
   async handleSelect(event, passkeyId) {
     event.preventDefault();
-    if (this.isProcessing || this.isEnded) {
+    if (this.isProcessing) {
       return;
     }
-    this.setState({ processingPasskeyId: passkeyId });
+    this.setState({ processingPasskeyId: passkeyId, errorMessage: null });
     // The site is signed in while the window may lose the focus to it, which must not close it meanwhile.
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
     this.props.context.setWindowBlurBehaviour(false);
@@ -147,7 +147,7 @@ class PasskeySelectPage extends React.Component {
         {this.state.request.passkeys.map((passkey) => {
           const isProcessing = this.state.processingPasskeyId === passkey.id;
           const resource = this.props.resources?.find((resource) => resource.id === passkey.id);
-          const isDisabled = !isProcessing && (this.isProcessing || this.isEnded);
+          const isDisabled = !isProcessing && this.isProcessing;
           return (
             <li className="browse-resource-entry" key={passkey.id}>
               <a
