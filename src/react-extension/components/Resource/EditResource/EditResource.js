@@ -153,10 +153,6 @@ class EditResource extends Component {
    * @returns {ResourceFormEntity}
    */
   buildResourceFormEntity(secret) {
-    /*
-     * structuredClone (Node > 17) will create a deep clone to not modify the object in reference
-     * Warning: if the object has function this will throw an error
-     */
     const resourceDto = structuredClone(this.props.resource);
     if (typeof secret !== "undefined") {
       this.mergeCustomFieldsMetadataAndSecret(resourceDto, secret);
