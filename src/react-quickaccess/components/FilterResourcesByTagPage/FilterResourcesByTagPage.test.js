@@ -122,7 +122,7 @@ describe("FilterResourcesByTagPage", () => {
     });
 
     it("should display all the resources associated to the selected tag", () => {
-      expect.assertions(2);
+      expect.assertions(3);
 
       const tag1 = defaultTagDto({ slug: "tag 1" });
       const tag2 = defaultTagDto({ slug: "tag 2" });
@@ -143,6 +143,7 @@ describe("FilterResourcesByTagPage", () => {
       const page = new FilterResourcesByTagPage(props);
 
       expect(page.resources.length).toStrictEqual(1);
+      expect(page.getResource(0).querySelector(".teaser-image")).not.toBeNull();
       expect(page.getResource(0).textContent).toStrictEqual(
         `${resource2.metadata.name} (${resource2.metadata.username})${resource2.metadata.uris[0]}`,
       );

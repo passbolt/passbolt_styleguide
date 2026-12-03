@@ -46,6 +46,32 @@
                 line-height: 2rem;
             }
         }
+        .suggested-resource-entry, .browse-resource-entry {
+            .teaser-image {
+                display: flex;
+                flex: 0 0 auto;
+                width: 4.2rem;
+                height: 4.2rem;
+                border-radius: 100%;
+                background: var(--Resource-icon-Resource-icons-backgound);
+                --icon-color: var(--Resource-icon-Resource-icon-color);
+
+                &.clear-stroke svg {
+                    --icon-color: var(--Text-and-icons-clear-color);
+                }
+                &.dark-stroke svg {
+                    --icon-color: var(--Text-and-icons-dark-color);
+                }
+                &.transparent svg {
+                    --icon-color: var(--Text-and-icons-Main-text);
+                }
+
+                svg {
+                    width: 4.2rem;
+                    height: 4.2rem;
+                }
+            }
+        }
         .suggested-resource-entry {
             display: flex;
             flex-direction: row;
@@ -63,7 +89,11 @@
               }
             }
             .resource-details {
-                flex-direction: column;
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                justify-content: flex-start;
+                gap: 1.2rem;
                 color: var(--Text-and-icons-Main-text);
                 padding: 1.6rem;
                 box-sizing: border-box;
@@ -87,6 +117,10 @@
                     background: var(--Sections-Filter-selected);
                     color: var(--Text-and-icons-Main-text);
                     text-decoration: none;
+                }
+                .inline-resource-entry {
+                    flex: 1 1 auto;
+                    min-width: 0;
                 }
                 .inline-resource-name {
                     .ellipsis();
@@ -120,10 +154,6 @@
                   }
                 }
             }
-            // The base button style spaces the name and the sign-in label of a passkey entry.
-            &.suggested-passkey-entry .resource-details {
-                gap: 0;
-            }
             .chevron-right-wrapper {
                 display: flex;
                 align-items: center;
@@ -148,9 +178,13 @@
 
         .browse-resource-entry {
           a {
+            .teaser-image {
+              margin-right: 1.2rem;
+            }
             .inline-resource-entry {
               flex: 1 1 auto;
               width: 80%;
+              min-width: 0;
               font-size: 1.5rem;
               .inline-resource-name {
                 .ellipsis();

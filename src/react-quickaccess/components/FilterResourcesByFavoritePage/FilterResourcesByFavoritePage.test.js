@@ -54,7 +54,7 @@ describe("FilterResourcesByFavoritePage", () => {
     });
 
     it("should display all the favourite resources if there is no search", () => {
-      expect.assertions(3);
+      expect.assertions(4);
       const resource1 = defaultResourceDto({}, { withFavorite: true });
       const resource2 = defaultResourceDto({}, { withFavorite: false });
       const resource3 = defaultResourceDto({}, { withFavorite: true });
@@ -64,6 +64,7 @@ describe("FilterResourcesByFavoritePage", () => {
       const page = new FilterResourcesByFavoritePagePage(defaultProps({ resources }));
 
       expect(page.resources?.length).toStrictEqual(2);
+      expect(page.getResource(0).querySelector(".teaser-image")).not.toBeNull();
       expect(page.getResource(0).textContent).toStrictEqual(
         `${resource1.metadata.name} (${resource1.metadata.username})${resource1.metadata.uris[0]}`,
       );

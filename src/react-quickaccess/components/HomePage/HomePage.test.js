@@ -133,7 +133,7 @@ describe("HomePage", () => {
 
   describe("As LU I can see filtered resources on the quickaccess homepage", () => {
     it("it should show suggested resources for the currently active URL", async () => {
-      expect.assertions(2);
+      expect.assertions(3);
       const props = defaultProps({
         resources: [
           defaultResourceDto({
@@ -157,6 +157,7 @@ describe("HomePage", () => {
       expect(page.getSuggestedResourceItem(0).textContent).toStrictEqual(
         `${suggestedResource.metadata.name} (${suggestedResource.metadata.username})${suggestedResource.metadata.uris[0]}+1`,
       );
+      expect(page.getSuggestedResourceItem(0).querySelector(".teaser-image")).not.toBeNull();
     });
 
     it("it should show suggested OTP resources for the currently active URL", async () => {

@@ -12,6 +12,28 @@
  * @since         5.18.0
  */
 import { defaultAppContext } from "../../contexts/AppContext.test.data";
+import { resourcePasskeyDto } from "../../../shared/models/entity/resource/resourceEntity.test.data";
+import { defaultResourceMetadataDto } from "../../../shared/models/entity/resource/metadata/resourceMetadataEntity.test.data";
+import { defaultIconDto } from "../../../shared/models/entity/resource/metadata/iconEntity.test.data";
+import { TEST_RESOURCE_TYPE_V5_PASSKEY } from "../../../shared/models/entity/resourceType/resourceTypeEntity.test.data";
+import ResourceTypesCollection from "../../../shared/models/entity/resourceType/resourceTypesCollection";
+import { resourceTypesCollectionDto } from "../../../shared/models/entity/resourceType/resourceTypesCollection.test.data";
+
+/**
+ * The passkey resources of the default get request, as the resources local storage holds them. The second one has a
+ * custom icon background color.
+ * @returns {Array<object>}
+ */
+export const defaultPasskeyResourcesDto = () => [
+  resourcePasskeyDto({ id: "8e3874ae-4b40-590b-968a-418f704b9d9a" }),
+  resourcePasskeyDto({
+    id: "f848277c-5398-58f8-a82a-72397af2d450",
+    metadata: defaultResourceMetadataDto({
+      resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
+      icon: defaultIconDto({ value: null }),
+    }),
+  }),
+];
 
 /**
  * The get request the background gives QuickAccess.
@@ -36,6 +58,8 @@ export function defaultProps(data = {}) {
   return {
     context: defaultAppContext({ setWindowBlurBehaviour: jest.fn(), shouldCloseAtWindowBlur: true }),
     requestId: "d57c10f5-639d-5160-9c81-8a0c6c4ec856",
+    resources: defaultPasskeyResourcesDto(),
+    resourceTypes: new ResourceTypesCollection(resourceTypesCollectionDto()),
     ...data,
   };
 }

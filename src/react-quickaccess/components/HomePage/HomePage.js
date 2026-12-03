@@ -44,6 +44,7 @@ import { sortResourcesByUriMatchingScore } from "../../../shared/utils/sortUtils
 import { withActiveSessionSessionStorage } from "../../../shared/context/ActiveSession/ActiveSessionSessionStorageContext";
 import UserActiveSessionEntity from "../../../shared/models/entity/session/userActiveSessionEntity";
 import { isRpIdOfUrl } from "../../../shared/utils/passkeyRpIdUtils";
+import ResourceIcon from "../../../shared/components/Icons/ResourceIcon";
 
 const SUGGESTED_RESOURCES_LIMIT = 20;
 const BROWSED_RESOURCES_LIMIT = 100;
@@ -449,6 +450,7 @@ class HomePage extends React.Component {
               <ul className="list-items">
                 {sitePasskeys.map(({ resource, rpId, pendingRequestId }) => {
                   const viewUrl = `/webAccessibleResources/quickaccess/resources/view/${resource.id}`;
+                  const icon = <ResourceIcon resource={resource} resourceTypes={this.props.resourceTypes} />;
                   const name = (
                     <div className="inline-resource-name">
                       <span className="title">{resource.metadata.name}</span>
@@ -523,6 +525,7 @@ class HomePage extends React.Component {
                     browsedResources.map((resource) => (
                       <li className="browse-resource-entry" key={resource.id}>
                         <Link to={`/webAccessibleResources/quickaccess/resources/view/${resource.id}`}>
+                          <ResourceIcon resource={resource} resourceTypes={this.props.resourceTypes} />
                           <div className="inline-resource-entry">
                             <div className="inline-resource-name">
                               <span className="title">{resource.metadata.name}</span>

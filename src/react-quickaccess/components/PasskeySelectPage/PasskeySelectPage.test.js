@@ -44,6 +44,25 @@ describe("PasskeySelectPage", () => {
     expect(page.otherAuthenticatorLink.textContent).toStrictEqual("or use another authenticator");
   });
 
+  it("As a signed-in user, I should see the icon of each passkey resource with its color", async () => {
+    expect.assertions(3);
+    const props = defaultProps();
+    mockGetRequest(props.context);
+    const page = await renderWithRequest(props);
+    expect(page.passkeyIcon(0)).not.toBeNull();
+    expect(page.passkeyIcon(0).style.backgroundColor).toStrictEqual("");
+    expect(page.passkeyIcon(1).style.backgroundColor).toStrictEqual("rgb(230, 70, 38)");
+  });
+
+  it("As a signed-in user, I should see my passkeys without icon while the resources are not loaded", async () => {
+    expect.assertions(2);
+    const props = defaultProps({ resources: null });
+    mockGetRequest(props.context);
+    const page = await renderWithRequest(props);
+    expect(page.passkeys).toHaveLength(2);
+    expect(page.passkeyIcon(0)).toBeNull();
+  });
+
   it("As a signed-in user, I should see the passkey names as plain text isolated from the page direction", async () => {
     expect.assertions(3);
     const props = defaultProps();
