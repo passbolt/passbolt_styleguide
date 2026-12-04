@@ -214,7 +214,9 @@ class EditUser extends Component {
         await this.updateUser();
         await this.handleSaveSuccess();
       } catch (error) {
-        this.handleSaveError(error);
+        if (error.name !== "UserAbortsOperationError") {
+          this.handleSaveError(error);
+        }
       }
     }
   }

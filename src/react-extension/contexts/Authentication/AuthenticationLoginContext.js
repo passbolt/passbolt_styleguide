@@ -86,6 +86,7 @@ export class AuthenticationLoginContextProvider extends React.Component {
       // Workflow data.
       state: AuthenticationLoginWorkflowStates.LOADING, // The current login workflow state.
       serverKey: null, // The server key, state used when the server key changed.
+      isNewServerKeyAccepted: false, // Has the user accepted a new server key, saved by the sign-in.
       error: null, // The current error if any.
       newSsoProvider: null, //The new SSO provider the user should use to sign in in case of a provider change
 
@@ -212,7 +213,12 @@ export class AuthenticationLoginContextProvider extends React.Component {
   async signIn(passphrase, rememberMe = false) {
     this.setState({ state: AuthenticationLoginWorkflowStates.SIGNING_IN });
     try {
-      await this.props.context.port.request("passbolt.auth.login", passphrase, rememberMe);
+      await this.props.context.port.request(
+        "passbolt.auth.login",
+        passphrase,
+        rememberMe,
+        this.state.isNewServerKeyAccepted,
+      );
       this.props.context.port.request("passbolt.auth.post-login-redirect");
     } catch (error) {
       this.setState({ state: AuthenticationLoginWorkflowStates.SIGN_IN_ERROR, error });
@@ -225,7 +231,7 @@ export class AuthenticationLoginContextProvider extends React.Component {
    */
   async handleSsoSignIn() {
     try {
-      await this.props.ssoContext.runSignInProcess();
+      await this.props.ssoContext.runSignInProcess(this.state.isNewServerKeyAccepted);
       this.setState({ state: AuthenticationLoginWorkflowStates.SIGNING_IN });
     } catch (e) {
       if (e.name !== "UserAbortsOperationError") {
@@ -310,12 +316,11 @@ export class AuthenticationLoginContextProvider extends React.Component {
    * @returns {Promise<void>}
    */
   async acceptNewServerKey() {
-    try {
-      await this.props.context.port.request("passbolt.auth.replace-server-key");
-      this.setState({ state: AuthenticationLoginWorkflowStates.SIGN_IN });
-    } catch (error) {
-      this.setState({ state: AuthenticationLoginWorkflowStates.UNEXPECTED_ERROR, error: error });
-    }
+    /*
+     * The key is not saved here: the passphrase is not known yet, so the account cannot be signed.
+     * The sign-in saves it (either through passphrase or SSO) once the passphrase is known.
+     */
+    this.setState({ state: AuthenticationLoginWorkflowStates.SIGN_IN, isNewServerKeyAccepted: true });
   }
 
   /**

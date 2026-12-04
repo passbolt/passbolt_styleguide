@@ -178,7 +178,7 @@ export function withActiveSessionSessionStorage(WrappedComponent) {
         <ActiveSessionSessionStorageContext.Consumer>
           {(ActiveSessionSessionStorageContext) => (
             <WrappedComponent
-              ActiveSessionSessionStorageContext={ActiveSessionSessionStorageContext}
+              activeSessionSessionStorageContext={ActiveSessionSessionStorageContext}
               activeSession={ActiveSessionSessionStorageContext.get()}
               {...this.props}
             />
