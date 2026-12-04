@@ -1,3 +1,6 @@
-# v5.19.0-alpha.9
+# v5.19.0
 
-Provides the latest passkey version of the styleguide part
+Autosave improve
+Passkeys resource type
+User account signed
+Offline data signed
