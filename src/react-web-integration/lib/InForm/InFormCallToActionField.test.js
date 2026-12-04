@@ -38,9 +38,12 @@ describe("InFormCallToActionField", () => {
   });
 
   // Build a call to action field
-  const buildCallToActionField = () => {
+  const buildCallToActionField = (autocomplete = null) => {
     const field = document.createElement("input");
     field.type = "text";
+    if (autocomplete !== null) {
+      field.setAttribute("autocomplete", autocomplete);
+    }
 
     document.body.appendChild(field);
 
@@ -51,6 +54,56 @@ describe("InFormCallToActionField", () => {
 
     return new InFormCallToActionField(field, "username", shadowRoot);
   };
+
+  describe("InFormCallToActionField::isPasskeyField", () => {
+    it.each(["webauthn", "username webauthn", "current-password webauthn", "email webauthn"])(
+      "should be true when the autocomplete attribute is %j",
+      (autocomplete) => {
+        expect.assertions(1);
+
+        expect(buildCallToActionField(autocomplete).isPasskeyField).toBe(true);
+      },
+    );
+
+    it.each([null, "", "username", "current-password"])(
+      "should be false when the autocomplete attribute is %j",
+      (autocomplete) => {
+        expect.assertions(1);
+
+        expect(buildCallToActionField(autocomplete).isPasskeyField).toBe(false);
+      },
+    );
+
+    it("should read the autocomplete attribute the page sets after the field was found", () => {
+      expect.assertions(2);
+
+      const callToActionField = buildCallToActionField("username");
+      expect(callToActionField.isPasskeyField).toBe(false);
+
+      callToActionField.field.setAttribute("autocomplete", "username webauthn");
+
+      expect(callToActionField.isPasskeyField).toBe(true);
+    });
+  });
+
+  describe("InFormCallToActionField::createCallToActionIframe", () => {
+    it("should tell the call-to-action whether the field asks for a passkey", async () => {
+      expect.assertions(2);
+
+      const callToActionField = buildCallToActionField("current-password webauthn");
+      callToActionField.fieldType = "password";
+      jest.spyOn(callToActionField, "calculateFieldPosition").mockReturnValue({ top: 0, left: 0 });
+      const iframe = document.createElement("iframe");
+      const browsingContext = {};
+      Object.defineProperty(iframe, "contentWindow", { value: browsingContext });
+      jest.spyOn(document, "createElement").mockReturnValue(iframe);
+
+      await callToActionField.createCallToActionIframe();
+
+      expect(browsingContext.location).toContain("&fieldType=password&isPasskeyField=true");
+      expect(callToActionField.callToActionWindow).toBe(browsingContext);
+    });
+  });
 
   describe("InFormCallToActionField::calculateFieldPosition", () => {
     it("should delegate the position calculation to the geometry service", () => {
@@ -93,19 +146,6 @@ describe("InFormCallToActionField", () => {
       callToActionField.cacheViewableRect();
 
       expect(callToActionField.viewableRect).toBe(rect);
-    });
-  });
-
-  describe("InFormCallToActionField::onClick", () => {
-    it("should store the callback to call on click", () => {
-      expect.assertions(1);
-
-      const callToActionField = buildCallToActionField();
-      const callback = jest.fn();
-
-      callToActionField.onClick(callback);
-
-      expect(callToActionField.callToActionClickCallback).toBe(callback);
     });
   });
 
@@ -165,7 +205,7 @@ describe("InFormCallToActionField", () => {
       callToActionField.callToActionWindow = {};
       callToActionField.removeIframe = jest.fn();
       callToActionField.createCallToActionIframe = jest.fn().mockResolvedValue({ addEventListener: jest.fn() });
-      callToActionField.handleCallToActionClicked = jest.fn();
+      callToActionField.handleCallToActionHover = jest.fn();
 
       await callToActionField.insertInformCallToActionIframe();
 
@@ -189,30 +229,68 @@ describe("InFormCallToActionField", () => {
       expect(callToActionField.isCallToActionIframeAlive(iframe)).toStrictEqual(false);
     });
 
-    it("should create the iframe and handle its click event", async () => {
+    it("should call the before insertion callback before creating the iframe", async () => {
       expect.assertions(2);
 
-      const callToActionField = buildCallToActionField();
-      const iframe = { addEventListener: jest.fn() };
-      callToActionField.createCallToActionIframe = jest.fn().mockResolvedValue(iframe);
+      const onBeforeIframeInsertion = jest.fn();
+      const field = document.createElement("input");
+      document.body.appendChild(field);
+      const shadowRoot = document.createElement("div").attachShadow({ mode: "open" });
+      const callToActionField = new InFormCallToActionField(field, "username", shadowRoot, onBeforeIframeInsertion);
+      callToActionField.createCallToActionIframe = jest.fn(async () => {
+        expect(onBeforeIframeInsertion).toHaveBeenCalledTimes(1);
+        return { addEventListener: jest.fn() };
+      });
       callToActionField.handleCallToActionClicked = jest.fn();
 
       await callToActionField.insertInformCallToActionIframe();
 
       expect(callToActionField.createCallToActionIframe).toHaveBeenCalledTimes(1);
-      expect(callToActionField.handleCallToActionClicked).toHaveBeenCalledWith(iframe);
+    });
+
+    it("should not call the before insertion callback when a live iframe is already inserted", async () => {
+      expect.assertions(1);
+
+      const onBeforeIframeInsertion = jest.fn();
+      const field = document.createElement("input");
+      document.body.appendChild(field);
+      const shadowRoot = document.createElement("div").attachShadow({ mode: "open" });
+      const callToActionField = new InFormCallToActionField(field, "username", shadowRoot, onBeforeIframeInsertion);
+      const iframe = document.createElement("iframe");
+      iframe.id = callToActionField.iframeId;
+      shadowRoot.appendChild(iframe);
+      const browsingContext = {};
+      Object.defineProperty(iframe, "contentWindow", { value: browsingContext });
+      callToActionField.callToActionWindow = browsingContext;
+
+      await callToActionField.insertInformCallToActionIframe();
+
+      expect(onBeforeIframeInsertion).not.toHaveBeenCalled();
+    });
+
+    it("should create the iframe and track the pointer over it", async () => {
+      expect.assertions(2);
+
+      const callToActionField = buildCallToActionField();
+      const iframe = { addEventListener: jest.fn() };
+      callToActionField.createCallToActionIframe = jest.fn().mockResolvedValue(iframe);
+      callToActionField.handleCallToActionHover = jest.fn();
+
+      await callToActionField.insertInformCallToActionIframe();
+
+      expect(callToActionField.createCallToActionIframe).toHaveBeenCalledTimes(1);
+      expect(callToActionField.handleCallToActionHover).toHaveBeenCalledWith(iframe);
     });
   });
 
-  describe("InFormCallToActionField::handleCallToActionClicked", () => {
+  describe("InFormCallToActionField::handleCallToActionHover", () => {
     it("should track the mouse over the CTA iframe", () => {
       expect.assertions(3);
 
       const callToActionField = buildCallToActionField();
       const iframe = { addEventListener: jest.fn() };
 
-      callToActionField.handleCallToActionClicked(iframe);
-      clearInterval(callToActionField.callToActionClickWatcher);
+      callToActionField.handleCallToActionHover(iframe);
 
       expect(iframe.addEventListener).toHaveBeenCalledTimes(2);
 
@@ -225,22 +303,6 @@ describe("InFormCallToActionField", () => {
       mouseOutHandler();
 
       expect(callToActionField.isCallToActionMousingOver).toBe(false);
-    });
-
-    it("should stop the previous click watcher before starting a new one", () => {
-      expect.assertions(2);
-
-      const callToActionField = buildCallToActionField();
-      const iframe = { addEventListener: jest.fn() };
-      const clearIntervalSpy = jest.spyOn(global, "clearInterval");
-
-      callToActionField.handleCallToActionClicked(iframe);
-      const firstWatcher = callToActionField.callToActionClickWatcher;
-      callToActionField.handleCallToActionClicked(iframe);
-
-      expect(clearIntervalSpy).toHaveBeenCalledWith(firstWatcher);
-      expect(callToActionField.callToActionClickWatcher).not.toBe(firstWatcher);
-      clearInterval(callToActionField.callToActionClickWatcher);
     });
   });
 
@@ -269,6 +331,33 @@ describe("InFormCallToActionField", () => {
       expect(callToActionField.removeIframe).not.toHaveBeenCalled();
     });
 
+    it("should not remove the iframe while it holds the focus", () => {
+      expect.assertions(1);
+
+      const callToActionField = buildCallToActionField();
+      const iframe = document.createElement("iframe");
+      iframe.id = callToActionField.iframeId;
+      callToActionField.shadowRoot.appendChild(iframe);
+      iframe.focus();
+      callToActionField.removeIframe = jest.fn();
+
+      callToActionField.removeInFormCallToAction();
+
+      expect(callToActionField.removeIframe).not.toHaveBeenCalled();
+    });
+
+    it("should not remove the iframe while the menu it opened is displayed", () => {
+      expect.assertions(1);
+
+      const callToActionField = buildCallToActionField();
+      callToActionField.isMenuOpen = true;
+      callToActionField.removeIframe = jest.fn();
+
+      callToActionField.removeInFormCallToAction();
+
+      expect(callToActionField.removeIframe).not.toHaveBeenCalled();
+    });
+
     it("should remove the iframe", () => {
       expect.assertions(1);
 
@@ -278,6 +367,33 @@ describe("InFormCallToActionField", () => {
       callToActionField.removeInFormCallToAction();
 
       expect(callToActionField.removeIframe).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("InFormCallToActionField::keepWhileMenuOpen", () => {
+    it("should keep the iframe while the menu is open and schedule its removal once the menu goes", () => {
+      expect.assertions(3);
+      jest.useFakeTimers();
+
+      const callToActionField = buildCallToActionField();
+      callToActionField.removeIframe = jest.fn();
+      const menuField = { onRemove: jest.fn() };
+
+      callToActionField.keepWhileMenuOpen(menuField);
+      callToActionField.removeInFormCallToAction();
+
+      expect(callToActionField.removeIframe).not.toHaveBeenCalled();
+
+      const [onMenuRemoved] = menuField.onRemove.mock.calls[0];
+      onMenuRemoved();
+
+      // A field clicked into gets the focus right after the press that closed the menu.
+      expect(callToActionField.removeIframe).not.toHaveBeenCalled();
+
+      jest.advanceTimersByTime(CALL_TO_ACTION_REMOVAL_GRACE_DELAY);
+
+      expect(callToActionField.removeIframe).toHaveBeenCalledTimes(1);
+      jest.useRealTimers();
     });
   });
 
@@ -341,7 +457,7 @@ describe("InFormCallToActionField", () => {
       const callToActionField = buildCallToActionField();
       callToActionField.removeIframe = jest.fn();
       callToActionField.createCallToActionIframe = jest.fn().mockResolvedValue(document.createElement("iframe"));
-      callToActionField.handleCallToActionClicked = jest.fn();
+      callToActionField.handleCallToActionHover = jest.fn();
 
       callToActionField.removeInFormCallToActionWhenMouseOut({ relatedTarget: null });
       await callToActionField.insertInformCallToActionIframe();
@@ -382,19 +498,6 @@ describe("InFormCallToActionField", () => {
 
       expect(callToActionField.shadowRoot.querySelector("iframe")).toBe(iframe);
       expect(window.port.emit).not.toHaveBeenCalled();
-    });
-
-    it("should stop the click watcher", () => {
-      expect.assertions(1);
-
-      const callToActionField = buildCallToActionField();
-      callToActionField.handleCallToActionClicked({ addEventListener: jest.fn() });
-      const watcher = callToActionField.callToActionClickWatcher;
-      const clearIntervalSpy = jest.spyOn(global, "clearInterval");
-
-      callToActionField.removeIframe();
-
-      expect(clearIntervalSpy).toHaveBeenCalledWith(watcher);
     });
   });
 

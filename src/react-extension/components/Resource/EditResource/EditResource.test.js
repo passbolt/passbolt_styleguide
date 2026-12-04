@@ -17,7 +17,12 @@
  */
 import { waitFor } from "@testing-library/react";
 import EditResourcePage from "./EditResource.test.page";
-import { defaultCustomFieldsProps, defaultProps, defaultTotpProps } from "./EditResource.test.data";
+import {
+  defaultCustomFieldsProps,
+  defaultPasskeyProps,
+  defaultProps,
+  defaultTotpProps,
+} from "./EditResource.test.data";
 import { SecretGenerator } from "../../../../shared/lib/SecretGenerator/SecretGenerator";
 import {
   TEST_RESOURCE_TYPE_PASSWORD_AND_DESCRIPTION,
@@ -27,6 +32,7 @@ import {
   TEST_RESOURCE_TYPE_V5_CUSTOM_FIELDS,
   TEST_RESOURCE_TYPE_V5_DEFAULT,
   TEST_RESOURCE_TYPE_V5_DEFAULT_TOTP,
+  TEST_RESOURCE_TYPE_V5_PASSKEY,
   TEST_RESOURCE_TYPE_V5_TOTP,
 } from "../../../../shared/models/entity/resourceType/resourceTypeEntity.test.data";
 import "../../../../../test/mocks/mockClipboard";
@@ -2357,6 +2363,190 @@ describe("See the Create Resource", () => {
 
       // Throw general error message
       expect(props.dialogContext.open).toHaveBeenCalledWith(NotifyError, { error: error });
+    });
+  });
+
+  describe("As LU I can edit a passkey", () => {
+    it("As a signed-in user I should see the passkey form even if its secret cannot be decrypted", async () => {
+      expect.assertions(9);
+      const props = defaultPasskeyProps();
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      expect(props.dialogContext.open).not.toHaveBeenCalledWith(NotifyError, expect.anything());
+      expect(props.onClose).not.toHaveBeenCalled();
+      // The passkey form is displayed
+      expect(page.sectionItemSelected.textContent).toStrictEqual("Passkey");
+      expect(page.name.value).toStrictEqual(props.resource.metadata.name);
+      expect(page.username.value).toStrictEqual(props.resource.metadata.username);
+      expect(page.passkeyDomain.value).toStrictEqual(props.resource.metadata.passkey.rp_id);
+      expect(page.passkeyPrfSupport.value).toStrictEqual("Enabled");
+      expect(page.password).toBeNull();
+      // No secret can be added to a passkey
+      expect(page.addSecret.hasAttribute("disabled")).toBeTruthy();
+    });
+
+    it("As a signed-in user I should be able to rename a passkey without sending any secret", async () => {
+      expect.assertions(4);
+      const props = defaultPasskeyProps();
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      await page.fillInput(page.name, "Renamed passkey");
+      await page.click(page.saveButton);
+
+      const resourceDtoExpected = {
+        id: props.resource.id,
+        expired: null,
+        folder_parent_id: null,
+        resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
+        metadata: {
+          object_type: ResourceMetadataEntity.METADATA_OBJECT_TYPE,
+          name: "Renamed passkey",
+          username: props.resource.metadata.username,
+          resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
+          uris: props.resource.metadata.uris,
+          description: props.resource.metadata.description,
+          passkey: {
+            rp_id: props.resource.metadata.passkey.rp_id,
+            credential_id: props.resource.metadata.passkey.credential_id,
+            prf_support: props.resource.metadata.passkey.prf_support,
+            user_handle: props.resource.metadata.passkey.user_handle,
+          },
+        },
+      };
+
+      // expectations
+      expect(props.onSubmit).toHaveBeenCalledTimes(1);
+      expect(props.onSubmit.mock.calls[0][0].toResourceDto()).toStrictEqual(resourceDtoExpected);
+      expect(props.onSubmit.mock.calls[0][0].toSecretDto()).toBeNull();
+      expect(props.onSubmit.mock.calls[0][1]).toBeNull();
+    });
+
+    it("As a signed-in user I should never request the passkey secret while editing it", async () => {
+      expect.assertions(3);
+      const props = defaultPasskeyProps();
+      // Spy before mounting: the secret would be requested from the constructor.
+      jest.spyOn(props.context.port, "request");
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      await page.fillInput(page.name, "Renamed passkey");
+      await page.click(page.saveButton);
+
+      // expectations
+      expect(props.onSubmit).toHaveBeenCalledTimes(1);
+      expect(props.onSubmit.mock.calls[0][1]).toBeNull();
+      expect(props.context.port.request).not.toHaveBeenCalledWith(
+        "passbolt.secret.find-by-resource-id",
+        expect.anything(),
+      );
+    });
+
+    it("As a signed-in user I should be warned if the URIs of a passkey do not match its domain", async () => {
+      expect.assertions(6);
+      const props = defaultPasskeyProps();
+      props.resource.metadata.uris = ["https://example.com", "https://www.passbolt.com"];
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      await page.click(page.menuUris);
+
+      expect(page.urisWarningMessage.textContent).toStrictEqual(
+        "Some URIs do not match the passkey domain example.com, the passkey will probably not be usable on them.",
+      );
+      expect(page.mainUriWarningMessage).toBeNull();
+      expect(page.getAdditionalUriWarningMessage(1).textContent).toStrictEqual(
+        "Warning: this URI does not match the passkey domain example.com.",
+      );
+
+      await page.fillInput(page.getAdditionalUri(1), "https://login.example.com");
+      page.blur(page.getAdditionalUri(1));
+
+      expect(page.getAdditionalUri(1).value).toStrictEqual("https://login.example.com");
+      expect(page.urisWarningMessage).toBeNull();
+      expect(page.getAdditionalUriWarningMessage(1)).toBeNull();
+    });
+
+    it("As a signed-in user I should be warned about a URI not matching the passkey domain once I leave the URI", async () => {
+      expect.assertions(4);
+      const props = defaultPasskeyProps();
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      await page.click(page.menuUris);
+      await page.fillInput(page.mainUri, "https://www.passbolt.com");
+
+      // No warning appears while the URI is edited
+      expect(page.mainUriWarningMessage).toBeNull();
+      expect(page.urisWarningMessage).toBeNull();
+
+      page.blur(page.mainUri);
+
+      expect(page.mainUriWarningMessage.textContent).toStrictEqual(
+        "Warning: this URI does not match the passkey domain example.com.",
+      );
+      expect(page.urisWarningMessage).not.toBeNull();
+    });
+
+    it("As a signed-in user I should see the domain warning of a URI unchanged until I leave the URI", async () => {
+      expect.assertions(6);
+      const props = defaultPasskeyProps();
+      props.resource.metadata.uris = ["https://www.passbolt.com"];
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      await page.click(page.menuUris);
+
+      // The warnings are displayed at the initialisation of the form
+      expect(page.mainUriWarningMessage).not.toBeNull();
+      expect(page.urisWarningMessage).not.toBeNull();
+
+      await page.fillInput(page.mainUri, "https://login.example.com");
+
+      // The warnings do not change while the URI is edited
+      expect(page.mainUriWarningMessage).not.toBeNull();
+      expect(page.urisWarningMessage).not.toBeNull();
+
+      page.blur(page.mainUri);
+
+      expect(page.mainUriWarningMessage).toBeNull();
+      expect(page.urisWarningMessage).toBeNull();
+    });
+
+    it("As a signed-in user I should not see the domain warning of a deleted URI", async () => {
+      expect.assertions(3);
+      const props = defaultPasskeyProps();
+      props.resource.metadata.uris = ["https://example.com", "https://www.passbolt.com", "https://login.example.com"];
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      await page.click(page.menuUris);
+      await page.click(page.getDeleteAdditionalUri(1));
+
+      // The URI matching the passkey domain takes the index of the deleted one
+      expect(page.getAdditionalUri(1).value).toStrictEqual("https://login.example.com");
+      expect(page.getAdditionalUriWarningMessage(1)).toBeNull();
+      expect(page.urisWarningMessage).toBeNull();
+    });
+
+    it("As a signed-in user I should be able to save a passkey with URIs not matching its domain", async () => {
+      expect.assertions(3);
+      const props = defaultPasskeyProps();
+      props.resource.metadata.uris = ["https://example.com", "https://www.passbolt.com"];
+      let page;
+      await act(async () => (page = new EditResourcePage(props)));
+
+      await page.click(page.menuUris);
+      await page.click(page.saveButton);
+
+      // expectations
+      expect(page.urisWarningMessage).not.toBeNull();
+      expect(props.onSubmit).toHaveBeenCalledTimes(1);
+      expect(props.onSubmit.mock.calls[0][0].toResourceDto().metadata.uris).toStrictEqual([
+        "https://example.com",
+        "https://www.passbolt.com",
+      ]);
     });
   });
 });

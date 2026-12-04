@@ -1,4 +1,5 @@
 import { ICON_TYPE_KEEPASS_ICON_SET, ICON_TYPE_PASSBOLT_ICON_SET } from "../resource/metadata/IconEntity";
+import { PASSKEY_BASE64URL_PATTERN, PASSKEY_RP_ID_HOST_PATTERN } from "../../../constants/passkey.const";
 
 /**
  * Passbolt ~ Open source password manager for teams
@@ -24,6 +25,7 @@ export const RESOURCE_TYPE_V5_TOTP_SLUG = "v5-totp-standalone";
 export const RESOURCE_TYPE_V5_CUSTOM_FIELDS_SLUG = "v5-custom-fields";
 export const RESOURCE_TYPE_V5_STANDALONE_NOTE_SLUG = "v5-note";
 export const RESOURCE_TYPE_V5_STANDALONE_PIN_CODE_SLUG = "v5-pin-code";
+export const RESOURCE_TYPE_V5_PASSKEY_SLUG = "v5-passkey";
 
 // Plaintext secret schema for slug: "password-string"
 export const RESOURCE_TYPE_PASSWORD_STRING_LEGACY_DEFINITION_SCHEMA = {
@@ -706,6 +708,157 @@ const RESOURCE_TYPE_V5_STANDALONE_PIN_CODE_DEFINITION_SCHEMA = {
   },
 };
 
+// Plaintext secret schema for slug: "v5-passkey"
+const RESOURCE_TYPE_V5_PASSKEY_DEFINITION_SCHEMA = {
+  resource: {
+    type: "object",
+    required: ["name", "username", "passkey"],
+    properties: {
+      name: {
+        type: "string",
+        maxLength: 255,
+      },
+      username: {
+        type: "string",
+        maxLength: 255,
+      },
+      passkey: {
+        type: "object",
+        required: ["rp_id", "credential_id", "user_handle", "prf_support"],
+        properties: {
+          rp_id: {
+            type: "string",
+            minLength: 1,
+            maxLength: 253,
+            pattern: `^${PASSKEY_RP_ID_HOST_PATTERN}$`,
+          },
+          credential_id: {
+            type: "string",
+            minLength: 22,
+            maxLength: 1364,
+            pattern: PASSKEY_BASE64URL_PATTERN,
+          },
+          user_handle: {
+            type: "string",
+            minLength: 2,
+            maxLength: 86,
+            pattern: PASSKEY_BASE64URL_PATTERN,
+          },
+          prf_support: {
+            type: "boolean",
+          },
+        },
+      },
+      uris: {
+        type: "array",
+        items: {
+          type: "string",
+          maxLength: 1024,
+          nullable: true,
+        },
+        maxItems: 32,
+      },
+      description: {
+        type: "string",
+        maxLength: 10000,
+        nullable: true,
+      },
+      icon: {
+        type: "object",
+        required: [],
+        properties: {
+          type: {
+            type: "string",
+            enum: [ICON_TYPE_KEEPASS_ICON_SET, ICON_TYPE_PASSBOLT_ICON_SET],
+          },
+          value: {
+            type: "number",
+            minimum: 0,
+            nullable: true,
+          },
+          background_color: {
+            type: "string",
+            nullable: true,
+          },
+        },
+      },
+    },
+  },
+  secret: {
+    type: "object",
+    required: ["object_type", "resource_type_slug", "username", "passkey"],
+    properties: {
+      object_type: {
+        type: "string",
+        enum: ["PASSBOLT_SECRET_DATA"],
+      },
+      resource_type_slug: {
+        type: "string",
+        enum: [RESOURCE_TYPE_V5_PASSKEY_SLUG],
+      },
+      username: {
+        type: "string",
+        maxLength: 255,
+      },
+      passkey: {
+        type: "object",
+        required: ["rp_id", "credential_id", "algorithm", "private_key"],
+        properties: {
+          rp_id: {
+            type: "string",
+            minLength: 1,
+            maxLength: 253,
+            pattern: `^${PASSKEY_RP_ID_HOST_PATTERN}$`,
+          },
+          credential_id: {
+            type: "string",
+            minLength: 22,
+            maxLength: 1364,
+            pattern: PASSKEY_BASE64URL_PATTERN,
+          },
+          algorithm: {
+            type: "integer",
+            enum: [-7],
+          },
+          private_key: {
+            type: "string",
+            minLength: 90,
+            maxLength: 256,
+            pattern: PASSKEY_BASE64URL_PATTERN,
+          },
+          user_display_name: {
+            type: "string",
+            maxLength: 255,
+            nullable: true,
+          },
+          hmac_credentials: {
+            type: "object",
+            required: ["algorithm", "cred_with_uv", "cred_without_uv"],
+            properties: {
+              algorithm: {
+                type: "string",
+                enum: ["hmac-sha256"],
+              },
+              cred_with_uv: {
+                type: "string",
+                minLength: 43,
+                maxLength: 43,
+                pattern: PASSKEY_BASE64URL_PATTERN,
+              },
+              cred_without_uv: {
+                type: "string",
+                minLength: 43,
+                maxLength: 43,
+                pattern: PASSKEY_BASE64URL_PATTERN,
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+};
+
 export const V4_TO_V5_RESOURCE_TYPE_MAPPING = {
   [RESOURCE_TYPE_PASSWORD_STRING_SLUG]: RESOURCE_TYPE_V5_PASSWORD_STRING_SLUG,
   [RESOURCE_TYPE_PASSWORD_AND_DESCRIPTION_SLUG]: RESOURCE_TYPE_V5_DEFAULT_SLUG,
@@ -727,6 +880,7 @@ class ResourceTypeSchemasDefinition {
       [RESOURCE_TYPE_V5_CUSTOM_FIELDS_SLUG]: RESOURCE_TYPE_V5_CUSTOM_FIELDS_DEFINITION_SCHEMA,
       [RESOURCE_TYPE_V5_STANDALONE_NOTE_SLUG]: RESOURCE_TYPE_V5_STANDALONE_NOTE_DEFINITION_SCHEMA,
       [RESOURCE_TYPE_V5_STANDALONE_PIN_CODE_SLUG]: RESOURCE_TYPE_V5_STANDALONE_PIN_CODE_DEFINITION_SCHEMA,
+      [RESOURCE_TYPE_V5_PASSKEY_SLUG]: RESOURCE_TYPE_V5_PASSKEY_DEFINITION_SCHEMA,
     };
   }
 }

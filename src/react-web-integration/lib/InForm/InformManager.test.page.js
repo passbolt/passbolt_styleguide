@@ -17,6 +17,7 @@
  */
 
 import InFormManager from "./InFormManager";
+import { CALL_TO_ACTION_REMOVAL_GRACE_DELAY } from "./InFormCallToActionField";
 import { fireEvent, waitFor } from "@testing-library/react";
 
 export default class InformManagerPage {
@@ -46,10 +47,10 @@ export default class InformManagerPage {
    * Returns the username in iframe element
    */
   get usernameIframe() {
-    // The detected username field that lives inside the same-origin iframe. Same source as `username`
-    // (the classification result), scoped to the iframe document so it is unambiguous when the page also
-    // holds fields outside the iframe.
-    const iframeDocument = document.querySelector("iframe").contentDocument;
+    // The detected username field that lives inside the same-origin iframe (or frame). Same source as
+    // `username` (the classification result), scoped to the iframe document so it is unambiguous when
+    // the page also holds fields outside the iframe.
+    const iframeDocument = document.querySelector("iframe,frame").contentDocument;
     const username = InFormManager.callToActionFields.find(
       (field) => field.fieldType === "username" && iframeDocument.contains(field.field),
     );
@@ -77,8 +78,8 @@ export default class InformManagerPage {
    * Returns the password in iframe element
    */
   get passwordIframe() {
-    // The detected password field that lives inside the same-origin iframe (see usernameIframe).
-    const iframeDocument = document.querySelector("iframe").contentDocument;
+    // The detected password field that lives inside the same-origin iframe or frame (see usernameIframe).
+    const iframeDocument = document.querySelector("iframe,frame").contentDocument;
     const password = InFormManager.callToActionFields.find(
       (field) => field.fieldType === "password" && iframeDocument.contains(field.field),
     );
@@ -129,7 +130,7 @@ export default class InformManagerPage {
    * Returns the iframe length
    */
   get iframesLength() {
-    return InFormManager.shadowRoot.querySelectorAll("iframe").length;
+    return InFormManager.shadowRoot?.querySelectorAll("iframe").length ?? 0;
   }
 
   /**
@@ -147,6 +148,13 @@ export default class InformManagerPage {
   }
 
   /**
+   * Returns the iframe of the last clicked call-to-action
+   */
+  get lastClickedCallToActionIframe() {
+    return InFormManager.shadowRoot.getElementById(InFormManager.lastCallToActionFieldClicked.iframeId);
+  }
+
+  /**
    * Returns the in-form menu iframe (inserted after the CTA iframe)
    */
   get menuIframe() {
@@ -160,6 +168,23 @@ export default class InformManagerPage {
     // The background relays the id of the call-to-action that was clicked; the manager resolves from it.
     await port.emit("passbolt.in-form-menu.open", applicationId);
     await waitFor(() => {});
+  }
+
+  /**
+   * Moves the pointer out of the last clicked call-to-action and waits for its removal grace period
+   */
+  async mouseOutOfCallToAction() {
+    fireEvent.mouseOut(this.lastClickedCallToActionIframe);
+    await new Promise((resolve) => setTimeout(resolve, CALL_TO_ACTION_REMOVAL_GRACE_DELAY));
+  }
+
+  /**
+   * Closes the in-form menu as its own application does after a pick, and waits for the call-to-action removal
+   * grace period
+   */
+  async closeInFormMenu() {
+    await port.emit("passbolt.in-form-menu.close");
+    await new Promise((resolve) => setTimeout(resolve, CALL_TO_ACTION_REMOVAL_GRACE_DELAY));
   }
 
   /** Blur on the username element */

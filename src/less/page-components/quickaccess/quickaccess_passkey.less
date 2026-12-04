@@ -1,0 +1,103 @@
+.quickaccess {
+  .passkey-create,
+  .passkey-select {
+    // The heading only: the passkey entries of the list have their own title.
+    h1.title {
+      margin: 1.6rem;
+      overflow-wrap: anywhere;
+    }
+
+    .passkey-message {
+      margin: 1.6rem;
+    }
+  }
+
+  .passkey-create {
+    .title {
+      margin-bottom: .4rem;
+    }
+
+    .title-domain {
+      margin: 0 1.6rem 1.6rem;
+      overflow-wrap: anywhere;
+    }
+
+    .form-container {
+      margin: 0 1.6rem 1.6rem;
+
+      input {
+        margin-bottom: 1.6rem;
+      }
+    }
+
+    .accordion-header {
+      h4 {
+        margin: 0;
+        font-size: inherit;
+        font-weight: normal;
+      }
+
+      button {
+        justify-content: space-between;
+        width: 100%;
+        color: var(--Text-and-icons-Main-text);
+
+        &:focus-visible {
+          outline: .1rem solid var(--States-Focus);
+        }
+
+        svg {
+          width: 1.6rem;
+          height: 1.6rem;
+        }
+      }
+    }
+
+    .properties {
+      .property {
+        display: flex;
+        flex-direction: column;
+        gap: .4rem;
+        padding: 1.6rem 0;
+      }
+
+      .property-name {
+        color: var(--Text-and-icons-Secondary-text);
+      }
+
+      .property-value {
+        overflow-wrap: anywhere;
+      }
+    }
+
+    .passkey-warning {
+      margin: 0;
+      padding: 1.6rem;
+      background: var(--Palette-Warning);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .passkey-select {
+    .submit-wrapper.other-authenticator {
+      align-items: center;
+
+      .cancel {
+        margin-right: 0;
+      }
+    }
+  }
+
+  .passkey-verification-preference .form-container {
+    margin: 1.6rem;
+
+    p {
+      margin: 0 0 1.6rem;
+      overflow-wrap: anywhere;
+    }
+
+    .hint {
+      margin: 1.2rem 0 0;
+    }
+  }
+}

@@ -16,6 +16,7 @@ import { v4 as uuidv4 } from "uuid";
 import browser from "webextension-polyfill";
 import ShadowDomQueryService from "../../services/ShadowDom/ShadowDomQueryService";
 import InFormFieldGeometryService from "./InFormFieldGeometryService";
+import FieldFeatureService from "../../services/classification/FieldFeatureService";
 
 /**
  * Grace period between the pointer leaving the field and the call-to-action being removed, letting
@@ -34,8 +35,9 @@ class InFormCallToActionField {
    * @param field The DOM element
    * @param fieldType The type of field
    * @param shadowRoot The shadow root
+   * @param {function} [onBeforeIframeInsertion] Called right before the call-to-action iframe is inserted
    */
-  constructor(field, fieldType, shadowRoot) {
+  constructor(field, fieldType, shadowRoot, onBeforeIframeInsertion = () => {}) {
     /** The field to which the in-form is attached */
     this.field = field;
     /** Type of the field ("username" or "password") */
@@ -52,12 +54,12 @@ class InFormCallToActionField {
     this.scrollableFieldParent = null;
     /** Flag telling if the user is mousing over the call-to-action (iframe) */
     this.isCallToActionMousingOver = false;
-    /** In-form call-to-action click watcher */
-    this.callToActionClickWatcher = null;
-    /** In-form call-to-action click listener callback */
-    this.callToActionClickCallback = null;
+    /** Flag telling if the in-form menu opened from this call-to-action is displayed */
+    this.isMenuOpen = false;
     /** The shadow root **/
     this.shadowRoot = shadowRoot;
+    /** Callback called right before the call-to-action iframe is inserted */
+    this.onBeforeIframeInsertion = onBeforeIframeInsertion;
     /** Rectangle coordinates of the field */
     this.viewableRect = null;
     /** Pending removal scheduled while the pointer travels from the field to the call-to-action */
@@ -87,6 +89,16 @@ class InFormCallToActionField {
   }
 
   /**
+   * Returns true when the field's autocomplete attribute asks for a passkey (`webauthn` token).
+   * Read live when the in-form menu asks for it, as the page may set the attribute after the field was found.
+   * The call-to-action iframe only gets a snapshot of it in its URL, taken when the iframe is created.
+   * @returns {boolean}
+   */
+  get isPasskeyField() {
+    return FieldFeatureService.autoCompleteHasWebauthn({ autoComplete: this.field.getAttribute("autocomplete") });
+  }
+
+  /**
    * Binds methods callbacks
    */
   bindCallbacks() {
@@ -102,14 +114,6 @@ class InFormCallToActionField {
    */
   cacheViewableRect() {
     this.viewableRect = this.field.getBoundingClientRect();
-  }
-
-  /**
-   * Handle a callback after on click on the in-form-call-to-action
-   * @param callback
-   */
-  onClick(callback) {
-    this.callToActionClickCallback = callback;
   }
 
   /** CALL-TO-ACTION INSERTION */
@@ -145,8 +149,9 @@ class InFormCallToActionField {
       if (existingIframe) {
         this.removeIframe();
       }
+      this.onBeforeIframeInsertion();
       const iframe = await this.createCallToActionIframe();
-      this.handleCallToActionClicked(iframe);
+      this.handleCallToActionHover(iframe);
     }
   }
 
@@ -170,7 +175,7 @@ class InFormCallToActionField {
     iframe.style.width = "18px";
     iframe.style.height = "18px";
     iframe.style.colorScheme = "auto"; // To have the transparency on dark theme
-    iframe.contentWindow.location = `${browserExtensionUrl}webAccessibleResources/passbolt-iframe-in-form-call-to-action.html?passbolt=${portId}&applicationId=${this.id}&fieldType=${this.fieldType}`;
+    iframe.contentWindow.location = `${browserExtensionUrl}webAccessibleResources/passbolt-iframe-in-form-call-to-action.html?passbolt=${portId}&applicationId=${this.id}&fieldType=${this.fieldType}&isPasskeyField=${this.isPasskeyField}`;
     this.callToActionWindow = iframe.contentWindow;
     return iframe;
   }
@@ -198,30 +203,11 @@ class InFormCallToActionField {
   }
 
   /**
-   * Whenever the user clicked on the call-to-action iframe
+   * Tracks the pointer over the call-to-action iframe
    * @param iframe The call-to-action iframe
    */
-  handleCallToActionClicked(iframe) {
-    // Stop the watcher left by a previous insertion before starting a new one.
-    clearInterval(this.callToActionClickWatcher);
-    /*
-     * In case of click on iframe, the field lose the focus. Since it loses the focus, the iframe is removed.
-     * And so the call-to-action. So, we need to restore the focus on the input. In case, it did not have
-     * previously the focus, no matter since a click on the call-to-action should be a way to focus on the input
-     */
-    this.callToActionClickWatcher = setInterval(() => {
-      // Check if a click has been applied on some iframe
-      const elem = this.shadowRoot.activeElement;
-      if (elem && elem.tagName === "IFRAME" && elem.id === this.iframeId) {
-        this.field.focus();
-        this.callToActionClickCallback();
-        clearInterval(this.callToActionClickWatcher);
-      }
-    }, 100);
-    /*
-     * We need to know which iframe the user click on. We cannot add a listener on iframe
-     * since there are from different domains (target page vs extension pagemods)
-     */
+  handleCallToActionHover(iframe) {
+    // The iframe content is cross-origin, so the pointer is tracked on the iframe element.
     iframe.addEventListener("mouseover", () => {
       this.isCallToActionMousingOver = true;
       // The pointer made it across: keep the call-to-action.
@@ -250,9 +236,24 @@ class InFormCallToActionField {
   removeInFormCallToAction() {
     const isIframeMouseOver = this.isCallToActionMousingOver;
     const isActiveElementAnAuthenticationField = ShadowDomQueryService.deepActiveElement() === this.field;
-    if (!isIframeMouseOver && !isActiveElementAnAuthenticationField) {
+    // A click on the call-to-action moves the focus into its iframe, which keeps it until the menu opens.
+    const isCallToActionFocused = this.shadowRoot.activeElement?.id === this.iframeId;
+    if (!isIframeMouseOver && !isActiveElementAnAuthenticationField && !isCallToActionFocused && !this.isMenuOpen) {
       this.removeIframe();
     }
+  }
+
+  /**
+   * Keeps the call-to-action while the given menu is open: the field has no focus then.
+   * Once the menu goes, the removal is scheduled, leaving a field clicked into the time to take the focus.
+   * @param {InFormMenuField} menuField The menu opened from this call-to-action
+   */
+  keepWhileMenuOpen(menuField) {
+    this.isMenuOpen = true;
+    menuField.onRemove(() => {
+      this.isMenuOpen = false;
+      this.scheduleRemoval();
+    });
   }
 
   /**
@@ -292,8 +293,7 @@ class InFormCallToActionField {
    * Remove the call-to-action (iframe)
    */
   removeIframe() {
-    // The iframe goes away, so stop watching for a click on it and drop any pending removal.
-    clearInterval(this.callToActionClickWatcher);
+    // The iframe goes away, so drop any pending removal.
     this.cancelScheduledRemoval();
     const iframes = this.shadowRoot.querySelectorAll("iframe");
     iframes.forEach((iframe) => {

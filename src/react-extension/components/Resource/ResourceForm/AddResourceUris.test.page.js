@@ -44,6 +44,27 @@ export default class AddResourceUrisPage {
   }
 
   /**
+   * Returns the warning message of the uris as a whole
+   */
+  get urisWarningMessage() {
+    return this._page.container.querySelector(".uris.warning.message");
+  }
+
+  /**
+   * Returns the main uri warning message element
+   */
+  get mainUriWarningMessage() {
+    return this._page.container.querySelector(".main-uri.warning-message");
+  }
+
+  /**
+   * Returns the additional uri warning message element
+   */
+  getAdditionalUriWarningMessage(index) {
+    return this._page.container.querySelector(`.additional-uri-${index}.warning-message`);
+  }
+
+  /**
    * Returns the add uri button element
    */
   get addUri() {

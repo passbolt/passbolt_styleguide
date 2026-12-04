@@ -27,6 +27,7 @@ import {
   customFieldWithAllInSecret,
 } from "../models/entity/customField/customFieldEntity.test.data";
 import CustomFieldEntity from "../models/entity/customField/customFieldEntity";
+import { defaultPasskeyMetadataDto } from "../models/entity/passkey/passkeyMetadataEntity.test.data";
 import ResourceTypesCollection from "../models/entity/resourceType/resourceTypesCollection";
 import { resourceTypesCollectionDto } from "../models/entity/resourceType/resourceTypesCollection.test.data";
 
@@ -112,6 +113,39 @@ describe("filterUtils", () => {
       const resources = filterResourcesBySearch(allResources, "license");
       expect(resources.length).toStrictEqual(1);
       expect(resources[0]).toStrictEqual(resource1);
+    });
+
+    it("should filter the resources with the given keyword on the passkey domain", () => {
+      expect.assertions(2);
+      const resource1 = defaultResourceDto({
+        metadata: defaultResourceMetadataDto({ passkey: defaultPasskeyMetadataDto({ rp_id: "abc.com" }) }),
+      });
+      const resource2 = defaultResourceDto({
+        metadata: defaultResourceMetadataDto({ passkey: defaultPasskeyMetadataDto({ rp_id: "def.com" }) }),
+      });
+      // "def" is part of "undefined", a resource without passkey should not match it.
+      const resource3 = defaultResourceDto({ metadata: defaultResourceMetadataDto({ name: "ghi" }) });
+
+      const allResources = [resource1, resource2, resource3];
+
+      const resources = filterResourcesBySearch(allResources, "def");
+      expect(resources.length).toStrictEqual(1);
+      expect(resources[0]).toStrictEqual(resource2);
+    });
+
+    it("should filter the resources with the given keyword on the resource id", () => {
+      expect.assertions(3);
+      const resource1 = defaultResourceDto({ metadata: defaultResourceMetadataDto({ name: "abc" }) });
+      const resource2 = defaultResourceDto({ metadata: defaultResourceMetadataDto({ name: "def" }) });
+      const resource3 = defaultResourceDto({ metadata: defaultResourceMetadataDto({ name: "ghi" }) });
+      const resource4 = defaultResourceDto({ metadata: defaultResourceMetadataDto({ name: "jkl" }) });
+
+      const allResources = [resource1, resource2, resource3, resource4];
+
+      const resources = filterResourcesBySearch(allResources, resource2.id.toUpperCase());
+      expect(resources.length).toStrictEqual(1);
+      expect(resources[0]).toStrictEqual(resource2);
+      expect(filterResourcesBySearch(allResources, resource2.id.slice(0, 8)).length).toStrictEqual(0);
     });
 
     it("should never match the custom field values", () => {

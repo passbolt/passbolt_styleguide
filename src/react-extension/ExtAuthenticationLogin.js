@@ -69,6 +69,7 @@ class ExtAuthenticationLogin extends Component {
       siteSettings: null, // The site settings
       extensionVersion: null, // The extension version
       locale: null, // The locale
+      account: null, // The account
 
       // Locale
       onUpdateLocaleRequested: this.onUpdateLocaleRequested.bind(this),
@@ -84,8 +85,8 @@ class ExtAuthenticationLogin extends Component {
    * @returns {Promise<void>}
    */
   async initializeUserSettings() {
-    const storageData = await this.props.storage.local.get(["_passbolt_data"]);
-    const userSettings = new UserSettings(storageData._passbolt_data.config);
+    const userSettingsDto = await this.props.port.request("passbolt.user-settings.get-legacy-user-settings");
+    const userSettings = new UserSettings(userSettingsDto);
     this.setState({ userSettings });
   }
 

@@ -22,7 +22,10 @@ import { ResourceWorkspaceFilterTypes } from "./ResourceWorkspaceContext";
 import { waitFor } from "@testing-library/react";
 import { waitForTrue } from "../../../test/utils/waitFor";
 import { act } from "react";
-import { defaultResourceDto } from "../../shared/models/entity/resource/resourceEntity.test.data";
+import { defaultResourceDto, resourcePasskeyDto } from "../../shared/models/entity/resource/resourceEntity.test.data";
+import { defaultResourceMetadataDto } from "../../shared/models/entity/resource/metadata/resourceMetadataEntity.test.data";
+import { defaultPasskeyMetadataDto } from "../../shared/models/entity/passkey/passkeyMetadataEntity.test.data";
+import { TEST_RESOURCE_TYPE_V5_PASSKEY } from "../../shared/models/entity/resourceType/resourceTypeEntity.test.data";
 import { defaultOfflineSettingsStorageContext } from "../../shared/context/offline/OfflineSettingsLocalStorageContext.test.data";
 
 describe("Resource Workspace Context", () => {
@@ -164,6 +167,33 @@ describe("Resource Workspace Context", () => {
       await waitForTrue(() => page.filteredResources.length !== totalResourcesCount);
       expect(page.filteredResources).toHaveLength(expectedResourcesCount);
       expect(page.filteredResources[0].metadata.name).toBe("Resource in folder");
+    });
+
+    it("AS LU I should have resources matching a text when the filter is TEXT in resource id", async () => {
+      const expectedResourcesCount = 1;
+      await page.goToText(context.resources[0].id);
+      await waitForTrue(() => page.filteredResources.length !== totalResourcesCount);
+      expect(page.filteredResources).toHaveLength(expectedResourcesCount);
+      expect(page.filteredResources[0].metadata.name).toBe("Resource owned");
+    });
+
+    it("AS LU I should have resources matching a text when the filter is TEXT in passkey domain", async () => {
+      expect.assertions(2);
+      // "def" is part of "undefined", the resource without passkey should not match it.
+      const resource = defaultResourceDto();
+      const passkeyResource = resourcePasskeyDto({
+        metadata: defaultResourceMetadataDto({
+          resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
+          uris: ["https://www.acme.com"],
+          passkey: defaultPasskeyMetadataDto({ rp_id: "def.acme.org" }),
+        }),
+      });
+      const customContext = defaultAppContext({ resources: [resource, passkeyResource] });
+      const customPage = new ResourceWorkspaceContextPage(customContext, defaultProps());
+      await customPage.goToText("def");
+      await waitForTrue(() => customPage.filter.type === ResourceWorkspaceFilterTypes.TEXT);
+      expect(customPage.filteredResources).toHaveLength(1);
+      expect(customPage.filteredResources[0].id).toBe(passkeyResource.id);
     });
 
     it("AS LU I should have resources belonged to a group when the filter is GROUP", async () => {
