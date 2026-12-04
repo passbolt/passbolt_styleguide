@@ -208,9 +208,6 @@ const siteSettings = (isProEdition = true) => ({
         version: "1.0.0",
         enabled: true,
       },
-      passkeyResourceTypes: {
-        enabled: true,
-      },
       disableUser: {
         enabled: true,
       },
