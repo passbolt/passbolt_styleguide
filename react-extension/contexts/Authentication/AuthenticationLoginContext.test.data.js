@@ -42,10 +42,6 @@ export function defaultAuthenticationLoginAppContext(appContext = {}) {
     jest.fn(() => Promise.resolve()),
   );
   port.addRequestListener(
-    "passbolt.auth.replace-server-key",
-    jest.fn(() => Promise.resolve()),
-  );
-  port.addRequestListener(
     "passbolt.auth.request-help-credentials-lost",
     jest.fn(() => Promise.resolve()),
   );

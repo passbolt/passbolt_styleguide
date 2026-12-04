@@ -75,8 +75,31 @@ describe("SsoContextProvider", () => {
       await contextProvider.loadSsoConfiguration();
       await contextProvider.runSignInProcess();
 
-      expect(props.context.port.requestListeners["passbolt.sso.sign-in"]).toHaveBeenCalledTimes(1);
+      expect(props.context.port.requestListeners["passbolt.sso.sign-in"]).toHaveBeenCalledWith(
+        "azure",
+        false,
+        false,
+        undefined,
+      );
       expect(props.context.port.requestListeners["passbolt.auth.post-login-redirect"]).toHaveBeenCalledTimes(1);
+    });
+
+    it("Should ask the background page to save the accepted new server key during the sign-in", async () => {
+      const props = defaultProps(null, "azure");
+      const contextProvider = new SsoContextProvider(props);
+      mockComponentSetState(contextProvider);
+
+      expect.assertions(1);
+
+      await contextProvider.loadSsoConfiguration();
+      await contextProvider.runSignInProcess(true);
+
+      expect(props.context.port.requestListeners["passbolt.sso.sign-in"]).toHaveBeenCalledWith(
+        "azure",
+        false,
+        true,
+        undefined,
+      );
     });
 
     it("Should throw an error when something wrong happens during sign-in", async () => {

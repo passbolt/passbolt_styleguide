@@ -54,10 +54,8 @@ class InFormCallToActionField {
     this.scrollableFieldParent = null;
     /** Flag telling if the user is mousing over the call-to-action (iframe) */
     this.isCallToActionMousingOver = false;
-    /** In-form call-to-action click watcher */
-    this.callToActionClickWatcher = null;
-    /** In-form call-to-action click listener callback */
-    this.callToActionClickCallback = null;
+    /** Flag telling if the in-form menu opened from this call-to-action is displayed */
+    this.isMenuOpen = false;
     /** The shadow root **/
     this.shadowRoot = shadowRoot;
     /** Callback called right before the call-to-action iframe is inserted */
@@ -118,14 +116,6 @@ class InFormCallToActionField {
     this.viewableRect = this.field.getBoundingClientRect();
   }
 
-  /**
-   * Handle a callback after on click on the in-form-call-to-action
-   * @param callback
-   */
-  onClick(callback) {
-    this.callToActionClickCallback = callback;
-  }
-
   /** CALL-TO-ACTION INSERTION */
 
   /**
@@ -161,7 +151,7 @@ class InFormCallToActionField {
       }
       this.onBeforeIframeInsertion();
       const iframe = await this.createCallToActionIframe();
-      this.handleCallToActionClicked(iframe);
+      this.handleCallToActionHover(iframe);
     }
   }
 
@@ -213,30 +203,11 @@ class InFormCallToActionField {
   }
 
   /**
-   * Whenever the user clicked on the call-to-action iframe
+   * Tracks the pointer over the call-to-action iframe
    * @param iframe The call-to-action iframe
    */
-  handleCallToActionClicked(iframe) {
-    // Stop the watcher left by a previous insertion before starting a new one.
-    clearInterval(this.callToActionClickWatcher);
-    /*
-     * In case of click on iframe, the field lose the focus. Since it loses the focus, the iframe is removed.
-     * And so the call-to-action. So, we need to restore the focus on the input. In case, it did not have
-     * previously the focus, no matter since a click on the call-to-action should be a way to focus on the input
-     */
-    this.callToActionClickWatcher = setInterval(() => {
-      // Check if a click has been applied on some iframe
-      const elem = this.shadowRoot.activeElement;
-      if (elem && elem.tagName === "IFRAME" && elem.id === this.iframeId) {
-        this.field.focus();
-        this.callToActionClickCallback();
-        clearInterval(this.callToActionClickWatcher);
-      }
-    }, 100);
-    /*
-     * We need to know which iframe the user click on. We cannot add a listener on iframe
-     * since there are from different domains (target page vs extension pagemods)
-     */
+  handleCallToActionHover(iframe) {
+    // The iframe content is cross-origin, so the pointer is tracked on the iframe element.
     iframe.addEventListener("mouseover", () => {
       this.isCallToActionMousingOver = true;
       // The pointer made it across: keep the call-to-action.
@@ -265,9 +236,24 @@ class InFormCallToActionField {
   removeInFormCallToAction() {
     const isIframeMouseOver = this.isCallToActionMousingOver;
     const isActiveElementAnAuthenticationField = ShadowDomQueryService.deepActiveElement() === this.field;
-    if (!isIframeMouseOver && !isActiveElementAnAuthenticationField) {
+    // A click on the call-to-action moves the focus into its iframe, which keeps it until the menu opens.
+    const isCallToActionFocused = this.shadowRoot.activeElement?.id === this.iframeId;
+    if (!isIframeMouseOver && !isActiveElementAnAuthenticationField && !isCallToActionFocused && !this.isMenuOpen) {
       this.removeIframe();
     }
+  }
+
+  /**
+   * Keeps the call-to-action while the given menu is open: the field has no focus then.
+   * Once the menu goes, the removal is scheduled, leaving a field clicked into the time to take the focus.
+   * @param {InFormMenuField} menuField The menu opened from this call-to-action
+   */
+  keepWhileMenuOpen(menuField) {
+    this.isMenuOpen = true;
+    menuField.onRemove(() => {
+      this.isMenuOpen = false;
+      this.scheduleRemoval();
+    });
   }
 
   /**
@@ -307,8 +293,7 @@ class InFormCallToActionField {
    * Remove the call-to-action (iframe)
    */
   removeIframe() {
-    // The iframe goes away, so stop watching for a click on it and drop any pending removal.
-    clearInterval(this.callToActionClickWatcher);
+    // The iframe goes away, so drop any pending removal.
     this.cancelScheduledRemoval();
     const iframes = this.shadowRoot.querySelectorAll("iframe");
     iframes.forEach((iframe) => {

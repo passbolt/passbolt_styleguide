@@ -80,12 +80,13 @@ export class SsoContextProvider extends React.Component {
 
   /**
    * Launches the SSO process with the configured provider
+   * @param {boolean} [isNewServerKeyAccepted] Has the user accepted a new server key on the login page, default false
    * @returns {Promise<void>}
    */
-  async runSignInProcess() {
+  async runSignInProcess(isNewServerKeyAccepted = false) {
     try {
       const provider = this.getProvider();
-      await this.props.context.port.request("passbolt.sso.sign-in", provider);
+      await this.props.context.port.request("passbolt.sso.sign-in", provider, false, isNewServerKeyAccepted);
       await this.props.context.port.request("passbolt.auth.post-login-redirect");
     } catch (e) {
       console.error(e);

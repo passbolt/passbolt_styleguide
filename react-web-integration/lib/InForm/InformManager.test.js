@@ -2823,6 +2823,25 @@ describe("InformManager", () => {
 
       expect(informManager.menuIframe).toBeUndefined();
     });
+
+    it("should keep the call-to-action while the menu it opened is displayed, and remove it with the menu", async () => {
+      expect.assertions(2);
+
+      document.body.innerHTML = domElementOnlyUsername;
+      let informManager;
+      await act(async () => (informManager = new InformManagerPage()));
+
+      await informManager.mouseOverOnUsername();
+      await informManager.clickOnInformCallToAction();
+      await informManager.openInFormMenu();
+      await informManager.mouseOutOfCallToAction();
+
+      expect(informManager.lastClickedCallToActionIframe).not.toBeNull();
+
+      await informManager.closeInFormMenu();
+
+      expect(informManager.lastClickedCallToActionIframe).toBeNull();
+    });
   });
 
   describe("IFrame positioning", () => {

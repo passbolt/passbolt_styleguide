@@ -27,10 +27,14 @@ describe("InFormMenuField", () => {
     document.body.innerHTML = "";
   });
 
-  const buildMenuField = () => {
-    const field = document.createElement("input");
+  const createTextField = (ownerDocument) => {
+    const field = ownerDocument.createElement("input");
     field.type = "text";
-    document.body.appendChild(field);
+    ownerDocument.body.appendChild(field);
+    return field;
+  };
+
+  const buildMenuField = (field = createTextField(document)) => {
     const host = document.createElement("div");
     const shadowRoot = host.attachShadow({ mode: "open" });
     document.body.appendChild(host);
@@ -193,6 +197,77 @@ describe("InFormMenuField", () => {
     });
   });
 
+  describe("InFormMenuField::handleRemoveEvent", () => {
+    it("should remove the iframe when the user presses the mouse button in the field", () => {
+      expect.assertions(1);
+
+      const menuField = buildMenuField();
+      const iframe = document.createElement("iframe");
+      iframe.id = menuField.iframeId;
+      menuField.shadowRoot.appendChild(iframe);
+
+      menuField.field.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+
+      expect(menuField.shadowRoot.querySelector("iframe")).toBeNull();
+    });
+
+    it("should remove the iframe when the user presses the mouse button elsewhere in the page", () => {
+      expect.assertions(1);
+
+      const menuField = buildMenuField();
+      const iframe = document.createElement("iframe");
+      iframe.id = menuField.iframeId;
+      menuField.shadowRoot.appendChild(iframe);
+
+      document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+
+      expect(menuField.shadowRoot.querySelector("iframe")).toBeNull();
+    });
+
+    it("should remove the iframe when the user presses the mouse button in the top page while the field is in a same-origin iframe", () => {
+      expect.assertions(1);
+
+      const fieldFrame = document.createElement("iframe");
+      document.body.appendChild(fieldFrame);
+      const menuField = buildMenuField(createTextField(fieldFrame.contentDocument));
+      const iframe = document.createElement("iframe");
+      iframe.id = menuField.iframeId;
+      menuField.shadowRoot.appendChild(iframe);
+
+      document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+
+      expect(menuField.shadowRoot.querySelector("iframe")).toBeNull();
+    });
+
+    it("should remove the iframe when the user presses the mouse button in the same-origin iframe of the field", () => {
+      expect.assertions(1);
+
+      const fieldFrame = document.createElement("iframe");
+      document.body.appendChild(fieldFrame);
+      const menuField = buildMenuField(createTextField(fieldFrame.contentDocument));
+      const iframe = document.createElement("iframe");
+      iframe.id = menuField.iframeId;
+      menuField.shadowRoot.appendChild(iframe);
+
+      fieldFrame.contentDocument.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+
+      expect(menuField.shadowRoot.querySelector("iframe")).toBeNull();
+    });
+
+    it("should remove the iframe when an element of the page gets the focus", () => {
+      expect.assertions(1);
+
+      const menuField = buildMenuField();
+      const iframe = document.createElement("iframe");
+      iframe.id = menuField.iframeId;
+      menuField.shadowRoot.appendChild(iframe);
+
+      menuField.field.focus();
+
+      expect(menuField.shadowRoot.querySelector("iframe")).toBeNull();
+    });
+  });
+
   describe("InFormMenuField::removeIframe", () => {
     it("should remove the matching iframe and disconnect its port", () => {
       expect.assertions(2);
@@ -207,6 +282,33 @@ describe("InFormMenuField", () => {
 
       expect(menuField.shadowRoot.querySelector("iframe")).toBeNull();
       expect(window.port.emit).toHaveBeenCalledWith("passbolt.port.disconnect", "InFormMenu");
+    });
+
+    it("should call the remove callback once the iframe is removed", () => {
+      expect.assertions(1);
+
+      const menuField = buildMenuField();
+      const iframe = document.createElement("iframe");
+      iframe.id = menuField.iframeId;
+      menuField.shadowRoot.appendChild(iframe);
+      const callback = jest.fn();
+      menuField.onRemove(callback);
+
+      menuField.removeIframe();
+
+      expect(callback).toHaveBeenCalledTimes(1);
+    });
+
+    it("should not call the remove callback when no iframe is removed", () => {
+      expect.assertions(1);
+
+      const menuField = buildMenuField();
+      const callback = jest.fn();
+      menuField.onRemove(callback);
+
+      menuField.removeIframe();
+
+      expect(callback).not.toHaveBeenCalled();
     });
 
     it("should not remove the other iframes", () => {
@@ -241,17 +343,20 @@ describe("InFormMenuField", () => {
 
   describe("InFormMenuField::destroy", () => {
     it("should remove everything", () => {
-      expect.assertions(3);
+      expect.assertions(5);
 
       const scrollableParent = { addEventListener: jest.fn(), removeEventListener: jest.fn() };
       jest.spyOn(InFormFieldGeometryService, "getScrollParent").mockReturnValue(scrollableParent);
       const menuField = buildMenuField();
       const removeFieldListenerSpy = jest.spyOn(menuField.field, "removeEventListener");
+      const removeDocumentListenerSpy = jest.spyOn(document, "removeEventListener");
       menuField.removeIframe = jest.fn();
 
       menuField.destroy();
 
       expect(removeFieldListenerSpy).toHaveBeenCalledWith("blur", menuField.removeInFormMenu);
+      expect(removeDocumentListenerSpy).toHaveBeenCalledWith("mousedown", menuField.removeIframe, true);
+      expect(removeDocumentListenerSpy).toHaveBeenCalledWith("focusin", menuField.removeIframe, true);
       expect(scrollableParent.removeEventListener).toHaveBeenCalledWith("scroll", menuField.removeIframe);
       expect(menuField.removeIframe).toHaveBeenCalledTimes(1);
     });

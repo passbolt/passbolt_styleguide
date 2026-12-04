@@ -227,7 +227,9 @@ class ChangeUserSecurityToken extends Component {
         this.props.t("The security token has been updated successfully"),
       );
     } catch (error) {
-      await this.onSaveFailure(error);
+      if (error.name !== "UserAbortsOperationError") {
+        await this.onSaveFailure(error);
+      }
     } finally {
       this.setState({ processing: false });
     }
