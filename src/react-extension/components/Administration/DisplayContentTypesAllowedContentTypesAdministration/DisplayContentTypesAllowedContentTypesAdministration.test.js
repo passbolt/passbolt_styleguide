@@ -19,6 +19,7 @@ import {
   withOnlyTotpV4Enabled,
   withOnlyTotpV5Enabled,
   withoutMetadataKeys,
+  withPasskeyResourceTypesDisabled,
 } from "./DisplayContentTypesAllowedContentTypesAdministration.test.data";
 import { act } from "react";
 
@@ -36,6 +37,28 @@ describe("DisplayContentTypesAllowedContentTypesAdministration", () => {
       await waitForTrue(() => page.exists());
 
       expect(page.title.textContent).toBe("Allow Content Types");
+    });
+
+    it("As a signed-in administrator I can see the passkey content type", async () => {
+      expect.assertions(1);
+
+      let page;
+      await act(async () => (page = new DisplayContentTypesAllowedContentTypesAdministration(defaultProps())));
+
+      expect(page.passkeyV5Checkbox).not.toBeNull();
+    });
+
+    it("As a signed-in administrator I cannot see the passkey content type when the passkey resource types are disabled", async () => {
+      expect.assertions(2);
+
+      let page;
+      await act(
+        async () =>
+          (page = new DisplayContentTypesAllowedContentTypesAdministration(withPasskeyResourceTypesDisabled())),
+      );
+
+      expect(page.pinCodeV5Checkbox).not.toBeNull();
+      expect(page.passkeyV5Checkbox).toBeNull();
     });
   });
 

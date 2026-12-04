@@ -82,7 +82,8 @@ class DisplayUserSettingsWorkspace extends React.Component {
    * @returns {boolean}
    */
   get canChoosePasskeyVerification() {
-    return Boolean(this.props.context.siteSettings?.canUsersChoosePasskeyVerification);
+    const siteSettings = this.props.context.siteSettings;
+    return Boolean(siteSettings?.canIUse("passkeyResourceTypes") && siteSettings.canUsersChoosePasskeyVerification);
   }
 
   /**

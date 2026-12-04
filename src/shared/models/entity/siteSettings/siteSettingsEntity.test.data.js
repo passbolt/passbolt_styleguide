@@ -304,6 +304,29 @@ export const passkeyInterceptionDisabledSiteSettings = (siteSettings) => {
   return { ...defaultData, ...siteSettings };
 };
 
+export const passkeyResourceTypesDisabledSiteSettings = (siteSettings) => {
+  const defaultData = defaultProSiteSettings();
+  defaultData.passbolt.plugins.passkeyResourceTypes = {
+    enabled: false,
+  };
+  defaultData.passbolt.plugins.passkeys = {
+    userVerificationPolicy: "user_choice",
+    interceptionEnabled: true,
+  };
+
+  return { ...defaultData, ...siteSettings };
+};
+
+export const passkeyResourceTypesAbsentSiteSettings = (siteSettings) => {
+  const defaultData = defaultProSiteSettings();
+  defaultData.passbolt.plugins.passkeys = {
+    userVerificationPolicy: "user_choice",
+    interceptionEnabled: true,
+  };
+
+  return { ...defaultData, ...siteSettings };
+};
+
 export const customEmailValidationProSiteSettings = (siteSettings) => {
   const defaultData = defaultProSiteSettings();
   defaultData.passbolt.email = {

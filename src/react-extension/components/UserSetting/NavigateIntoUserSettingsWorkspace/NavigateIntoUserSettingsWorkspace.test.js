@@ -22,6 +22,8 @@ import { uiActions } from "../../../../shared/services/rbacs/uiActionEnumeration
 import SiteSettingsEntity from "../../../../shared/models/entity/siteSettings/siteSettingsEntity";
 import {
   defaultProSiteSettings,
+  passkeyResourceTypesAbsentSiteSettings,
+  passkeyResourceTypesDisabledSiteSettings,
   passkeyUserChoiceSiteSettings,
 } from "../../../../shared/models/entity/siteSettings/siteSettingsEntity.test.data";
 
@@ -75,6 +77,8 @@ describe("NavigateIntoUserSettingsWorkspace", () => {
   it.each([
     ["shows", passkeyUserChoiceSiteSettings(), false],
     ["hides", defaultProSiteSettings(), true],
+    ["hides, the passkey resource types being disabled,", passkeyResourceTypesDisabledSiteSettings(), true],
+    ["hides, the passkey resource types flag being absent,", passkeyResourceTypesAbsentSiteSettings(), true],
   ])(
     "%s the passkeys entry depending on whether the organisation lets users choose",
     async (_, siteSettingsDto, isHidden) => {

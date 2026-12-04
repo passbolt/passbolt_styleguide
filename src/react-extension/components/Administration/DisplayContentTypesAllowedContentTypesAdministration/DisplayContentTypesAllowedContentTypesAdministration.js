@@ -33,6 +33,7 @@ import TablePropertiesSVG from "../../../../img/svg/table_properties.svg";
 import NoteSVG from "../../../../img/svg/notes.svg";
 import PinCodeSVG from "../../../../img/svg/pin.svg";
 import PasskeySVG from "../../../../img/svg/passkey.svg";
+import { RESOURCE_TYPE_V5_PASSKEY_SLUG } from "../../../../shared/models/entity/resourceType/resourceTypeSchemasDefinition";
 
 class DisplayContentTypesAllowedContentTypesAdministration extends Component {
   /** @type {ResourceTypesFormEntity}*/
@@ -116,6 +117,10 @@ class DisplayContentTypesAllowedContentTypesAdministration extends Component {
   async componentDidMount() {
     const resourceTypes = await this.resourceTypesServiceWorkerService.findAllByDeletedAndNonDeleted();
 
+    if (!this.canUsePasskeyResourceTypes) {
+      resourceTypes.filterByCallback((rt) => rt.slug !== RESOURCE_TYPE_V5_PASSKEY_SLUG);
+    }
+
     this.metadataTypesSettings = await this.metadataSettingsServiceWorkerService.findTypesSettings();
     this.metadataKeys = await this.metadataKeysServiceWorkerService.findAll();
 
@@ -196,6 +201,14 @@ class DisplayContentTypesAllowedContentTypesAdministration extends Component {
    */
   hasAllInputDisabled() {
     return this.state.isProcessing;
+  }
+
+  /**
+   * Can the organisation use the passkey resource types.
+   * @returns {boolean}
+   */
+  get canUsePasskeyResourceTypes() {
+    return this.props.context.siteSettings.canIUse("passkeyResourceTypes");
   }
 
   /**
@@ -608,55 +621,57 @@ class DisplayContentTypesAllowedContentTypesAdministration extends Component {
                         )}
                       </label>
                     </span>
-                    <span
-                      className={`input checkbox form-element ${errors?.hasError("passkey_v5") && "error"} ${!errors?.hasError("passkey_v5") && warnings?.hasError("passkey_v5") && "warning"}`}
-                    >
-                      <input
-                        type="checkbox"
-                        id="passkeyV5Input"
-                        className="checkbox"
-                        name="passkey_v5"
-                        onChange={this.handleInputChange}
-                        checked={this.state.settings.passkey_v5}
-                        disabled={this.isInputDisabled(
-                          this.state.settings.passkey_v5_count,
-                          this.state.settings.passkey_v5,
-                        )}
-                      />
-                      <label htmlFor="passkeyV5Input">
-                        {this.addTooltipOnDisabledElement(
-                          <div className="allow-content-type-item">
-                            <PasskeySVG />
-                            <span className="name">
-                              <Trans>Passkey</Trans>
-                            </span>
-                            <span className="info">
-                              {this.props.t(`({{count}} resources)`, { count: this.state.settings.passkey_v5_count })}
-                            </span>
-                          </div>,
-                          this.isInputDisabled(this.state.settings.passkey_v5_count, this.state.settings.passkey_v5),
-                        )}
-                        {errors?.hasError("passkey_v5", "has_content") && (
-                          <div className="error-message">
-                            <Trans>Passkey content type is disabled but there are existing passkey resources.</Trans>
-                          </div>
-                        )}
-                        {!errors?.hasError("passkey_v5") && (
-                          <>
-                            {warnings?.hasError("passkey_v5", "active_metadata_key") && (
-                              <div className="warning-message">
-                                <Trans>No active metadata key defined.</Trans>
-                              </div>
-                            )}
-                            {warnings?.hasError("passkey_v5", "is_creation_not_alowed") && (
-                              <div className="warning-message">
-                                <Trans>Creation of content type v5 is not allowed.</Trans>
-                              </div>
-                            )}
-                          </>
-                        )}
-                      </label>
-                    </span>
+                    {this.canUsePasskeyResourceTypes && (
+                      <span
+                        className={`input checkbox form-element ${errors?.hasError("passkey_v5") && "error"} ${!errors?.hasError("passkey_v5") && warnings?.hasError("passkey_v5") && "warning"}`}
+                      >
+                        <input
+                          type="checkbox"
+                          id="passkeyV5Input"
+                          className="checkbox"
+                          name="passkey_v5"
+                          onChange={this.handleInputChange}
+                          checked={this.state.settings.passkey_v5}
+                          disabled={this.isInputDisabled(
+                            this.state.settings.passkey_v5_count,
+                            this.state.settings.passkey_v5,
+                          )}
+                        />
+                        <label htmlFor="passkeyV5Input">
+                          {this.addTooltipOnDisabledElement(
+                            <div className="allow-content-type-item">
+                              <PasskeySVG />
+                              <span className="name">
+                                <Trans>Passkey</Trans>
+                              </span>
+                              <span className="info">
+                                {this.props.t(`({{count}} resources)`, { count: this.state.settings.passkey_v5_count })}
+                              </span>
+                            </div>,
+                            this.isInputDisabled(this.state.settings.passkey_v5_count, this.state.settings.passkey_v5),
+                          )}
+                          {errors?.hasError("passkey_v5", "has_content") && (
+                            <div className="error-message">
+                              <Trans>Passkey content type is disabled but there are existing passkey resources.</Trans>
+                            </div>
+                          )}
+                          {!errors?.hasError("passkey_v5") && (
+                            <>
+                              {warnings?.hasError("passkey_v5", "active_metadata_key") && (
+                                <div className="warning-message">
+                                  <Trans>No active metadata key defined.</Trans>
+                                </div>
+                              )}
+                              {warnings?.hasError("passkey_v5", "is_creation_not_alowed") && (
+                                <div className="warning-message">
+                                  <Trans>Creation of content type v5 is not allowed.</Trans>
+                                </div>
+                              )}
+                            </>
+                          )}
+                        </label>
+                      </span>
+                    )}
                   </div>
                 </>
               )}
