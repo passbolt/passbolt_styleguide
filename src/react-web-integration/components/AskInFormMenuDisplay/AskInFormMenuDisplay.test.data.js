@@ -23,6 +23,7 @@ export const getContextWithUnauthenticatedUser = (data) => {
   const context = {
     port: new MockPort(),
     fieldType: "username",
+    isPasskeyField: false,
     applicationId: 1,
     ...data,
   };

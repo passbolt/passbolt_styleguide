@@ -34,6 +34,7 @@ class ExtInFormCallToAction extends React.Component {
       port: this.props.port,
       applicationId: this.props.applicationId,
       fieldType: this.props.fieldType,
+      isPasskeyField: this.props.isPasskeyField,
     };
   }
 
@@ -55,6 +56,7 @@ ExtInFormCallToAction.propTypes = {
   port: PropTypes.object,
   applicationId: PropTypes.string,
   fieldType: PropTypes.string,
+  isPasskeyField: PropTypes.bool,
 };
 
 export default ExtInFormCallToAction;

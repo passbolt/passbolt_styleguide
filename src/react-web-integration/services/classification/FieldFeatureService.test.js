@@ -126,6 +126,47 @@ describe("FieldFeatureService", () => {
     });
   });
 
+  describe("FieldFeatureService::autoCompleteHasWebauthn", () => {
+    it("should return true when the webauthn token is present alone", () => {
+      expect.assertions(1);
+
+      expect(FieldFeatureService.autoCompleteHasWebauthn({ autoComplete: "webauthn" })).toBe(true);
+    });
+
+    it("should return true when webauthn is one token among several", () => {
+      expect.assertions(1);
+
+      expect(FieldFeatureService.autoCompleteHasWebauthn({ autoComplete: "current-password webauthn" })).toBe(true);
+    });
+
+    it("should be case-insensitive", () => {
+      expect.assertions(1);
+
+      expect(FieldFeatureService.autoCompleteHasWebauthn({ autoComplete: "Username WebAuthn" })).toBe(true);
+    });
+
+    it("should return false when the token is absent", () => {
+      expect.assertions(1);
+
+      expect(FieldFeatureService.autoCompleteHasWebauthn({ autoComplete: "username current-password" })).toBe(false);
+    });
+
+    it("should require a whole token, not a substring", () => {
+      expect.assertions(1);
+
+      expect(FieldFeatureService.autoCompleteHasWebauthn({ autoComplete: "webauthn-x" })).toBe(false);
+    });
+
+    it("should return false on empty/null/undefined/missing autoComplete without throwing", () => {
+      expect.assertions(4);
+
+      expect(FieldFeatureService.autoCompleteHasWebauthn({ autoComplete: "" })).toBe(false);
+      expect(FieldFeatureService.autoCompleteHasWebauthn({ autoComplete: null })).toBe(false);
+      expect(FieldFeatureService.autoCompleteHasWebauthn({ autoComplete: undefined })).toBe(false);
+      expect(FieldFeatureService.autoCompleteHasWebauthn({})).toBe(false);
+    });
+  });
+
   describe("FieldFeatureService::looksNumeric", () => {
     it("should return true for a numeric inputMode (numeric, tel, decimal)", () => {
       expect.assertions(3);

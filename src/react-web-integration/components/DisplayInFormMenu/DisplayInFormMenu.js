@@ -69,10 +69,15 @@ class DisplayInFormMenu extends React.Component {
    */
   componentDidMount() {
     this.handleDisplayConfigurationReceivedEvent();
+    this.props.context.port.on("passbolt.passkey.conditional-request-changed", this.handlePasskeyRequestChangedEvent);
     document.addEventListener("click", this.handleInFormMenuClickEvent, { capture: true });
   }
 
   componentWillUnmount() {
+    this.props.context.port.removeListener(
+      "passbolt.passkey.conditional-request-changed",
+      this.handlePasskeyRequestChangedEvent,
+    );
     document.removeEventListener("click", this.handleInFormMenuClickEvent, { capture: true });
   }
 
@@ -98,6 +103,8 @@ class DisplayInFormMenu extends React.Component {
     this.handleSaveCredentialsRequestedEvent = this.handleSaveCredentialsRequestedEvent.bind(this);
     this.handleBrowseCredentialsRequestedEvent = this.handleBrowseCredentialsRequestedEvent.bind(this);
     this.handleUseSuggestedResourceRequestedEvent = this.handleUseSuggestedResourceRequestedEvent.bind(this);
+    this.handleUsePasskeyRequestedEvent = this.handleUsePasskeyRequestedEvent.bind(this);
+    this.handlePasskeyRequestChangedEvent = this.handlePasskeyRequestChangedEvent.bind(this);
     this.handleGeneratePasswordRequestedEvent = this.handleGeneratePasswordRequestedEvent.bind(this);
   }
 
@@ -110,6 +117,8 @@ class DisplayInFormMenu extends React.Component {
         inputType: null, // Input inputType attached to the menu
         inputValue: null, // Input inputValue attached to the menu
         suggestedResources: null, // Suggested resources to display
+        passkeyRequestId: null, // The id of the passkey request of the page the suggested passkeys answer
+        suggestedPasskeys: [], // Suggested passkey resources to display
       }, // The display configuration of the menu
       generatedPassword: null, // Generated password
       resourceIdProcessing: null, // The resource id processing
@@ -207,7 +216,7 @@ class DisplayInFormMenu extends React.Component {
    * @return {JSX.Element[]}
    */
   get filledUsernameMenuItems() {
-    const usernameMenuItems = this.suggestedResourcesItems;
+    const usernameMenuItems = this.suggestionsItems;
     if (this.canCreateCredentials) {
       usernameMenuItems.push(this.saveAsNewCredentialItem);
     }
@@ -220,7 +229,7 @@ class DisplayInFormMenu extends React.Component {
    * @return {JSX.Element[]}
    */
   get emptyUsernameMenuItems() {
-    const usernameMenuItems = this.suggestedResourcesItems;
+    const usernameMenuItems = this.suggestionsItems;
     if (this.canCreateCredentials) {
       usernameMenuItems.push(this.createNewCredentialItem);
     }
@@ -233,7 +242,7 @@ class DisplayInFormMenu extends React.Component {
    * @return {JSX.Element[]}
    */
   get filledPasswordMenuItems() {
-    const passwordMenuItems = this.suggestedResourcesItems;
+    const passwordMenuItems = this.suggestionsItems;
     if (this.canCreateCredentials) {
       passwordMenuItems.push(this.saveAsNewCredentialItem);
     }
@@ -246,7 +255,7 @@ class DisplayInFormMenu extends React.Component {
    * @return {JSX.Element[]}
    */
   get emptyPasswordMenuItems() {
-    const passwordMenuItems = this.suggestedResourcesItems;
+    const passwordMenuItems = this.suggestionsItems;
     if (this.canCreateCredentials) {
       passwordMenuItems.push(this.generateNewPasswordItem);
       passwordMenuItems.push(this.createNewCredentialItem);
@@ -260,7 +269,7 @@ class DisplayInFormMenu extends React.Component {
    * @return {JSX.Element[]}
    */
   get OTPMenuItems() {
-    return [...this.suggestedResourcesItems, this.browseCredentialsItem];
+    return [...this.suggestionsItems, this.browseCredentialsItem];
   }
 
   /**
@@ -334,6 +343,33 @@ class DisplayInFormMenu extends React.Component {
   }
 
   /**
+   * Returns the suggestions of the field: the passkeys the page asks for, then the suggested resources.
+   * @return {JSX.Element[]}
+   */
+  get suggestionsItems() {
+    return [...this.suggestedPasskeysItems, ...this.suggestedResourcesItems];
+  }
+
+  /**
+   * Returns the list of suggested passkeys menu items
+   * @return {JSX.Element[]}
+   */
+  get suggestedPasskeysItems() {
+    const suggestedPasskeys = this.state.configuration.suggestedPasskeys || [];
+    return suggestedPasskeys.map((passkey) => (
+      <DisplayInFormMenuItem
+        key={passkey.id}
+        onClick={() => this.handleUsePasskeyRequestedEvent(passkey.id)}
+        processing={this.state.resourceIdProcessing === passkey.id}
+        disabled={this.state.resourceIdProcessing === passkey.id}
+        title={passkey.metadata.name}
+        description={passkey.metadata.username}
+        icon={<ResourceIcon resource={passkey} />}
+      />
+    ));
+  }
+
+  /**
    * Returns the list of suggested resources menu items
    */
   get suggestedResourcesItems() {
@@ -360,12 +396,27 @@ class DisplayInFormMenu extends React.Component {
    * Whenever the display configuration of the menu is received
    */
   async handleDisplayConfigurationReceivedEvent() {
-    const configuration = await this.props.context.port.request("passbolt.in-form-menu.init");
-    this.setState({ configuration });
+    await this.loadConfiguration();
     if (!this.isPasswordFilled) {
       // Pre-generate the password
       this.generateSecret();
     }
+  }
+
+  /**
+   * Whenever the passkey request of the page comes or goes: show its passkeys, or drop them.
+   */
+  async handlePasskeyRequestChangedEvent() {
+    await this.loadConfiguration();
+  }
+
+  /**
+   * Load the display configuration of the menu: the field, its suggested resources and passkeys.
+   * @returns {Promise<void>}
+   */
+  async loadConfiguration() {
+    const configuration = await this.props.context.port.request("passbolt.in-form-menu.init");
+    this.setState({ configuration });
   }
 
   /**
@@ -430,6 +481,34 @@ class DisplayInFormMenu extends React.Component {
       await this.props.context.port.request("passbolt.in-form-menu.use-suggested-resource", resourceId);
     } catch (error) {
       console.error(error);
+    }
+    this.setState({ resourceIdProcessing: null });
+  }
+
+  /**
+   * Whenever the user requests to sign in to the current page with a suggested passkey. A cancelled passphrase prompt
+   * keeps the menu open, so the user can pick again.
+   * @param {string} passkeyId The id of the passkey resource.
+   */
+  async handleUsePasskeyRequestedEvent(passkeyId) {
+    const isApplicationOverlaid = await this.handleApplicationOverlaidRequestedEvent();
+    if (isApplicationOverlaid) {
+      Logger.error("Overlap detected, action interrupted for safety reasons");
+      return;
+    }
+
+    this.setState({ resourceIdProcessing: passkeyId });
+    try {
+      await this.props.context.port.request(
+        "passbolt.in-form-menu.use-passkey",
+        this.state.configuration.passkeyRequestId,
+        passkeyId,
+      );
+      this.props.context.port.request("passbolt.in-form-menu.close");
+    } catch (error) {
+      if (error?.name !== "UserAbortsOperationError") {
+        console.error(error);
+      }
     }
     this.setState({ resourceIdProcessing: null });
   }

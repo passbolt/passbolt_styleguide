@@ -16,6 +16,8 @@ import { defaultAppContext } from "../../../contexts/ExtAppContext.test.data";
 import { defaultResourceFormDto } from "../../../../shared/models/entity/resource/resourceFormEntity.test.data";
 import { TEST_RESOURCE_TYPE_V5_DEFAULT } from "../../../../shared/models/entity/resourceType/resourceTypeEntity.test.data";
 import { defaultResourceMetadataDto } from "../../../../shared/models/entity/resource/metadata/resourceMetadataEntity.test.data";
+import { resourcePasskeyDto } from "../../../../shared/models/entity/resource/resourceEntity.test.data";
+import EntityValidationError from "../../../../shared/models/entity/abstract/entityValidationError";
 
 /**
  * Default props
@@ -33,4 +35,18 @@ export function defaultProps(data = {}) {
     }),
   };
   return Object.assign(defaultData, data);
+}
+
+/**
+ * Passkey props with an uri not matching the passkey relying party id
+ * @returns {*}
+ */
+export function passkeyWithUriNotOfRpIdProps(data = {}) {
+  const resource = resourcePasskeyDto();
+  resource.metadata.uris = ["https://example.com", "https://www.passbolt.com"];
+  const warnings = new EntityValidationError();
+  warnings.addError("metadata.uris", "rpId", "metadata.uris contains uris not matching the passkey relying party id");
+  warnings.addError("metadata.uris.1", "rpId", "metadata.uris at index 1 does not match the passkey relying party id");
+
+  return defaultProps({ resource, warnings, ...data });
 }

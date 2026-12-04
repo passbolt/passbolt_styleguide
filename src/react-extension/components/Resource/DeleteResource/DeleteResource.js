@@ -22,6 +22,8 @@ import FormSubmitButton from "../../Common/Inputs/FormSubmitButton/FormSubmitBut
 import FormCancelButton from "../../Common/Inputs/FormSubmitButton/FormCancelButton";
 import { withResourceWorkspace } from "../../../contexts/ResourceWorkspaceContext";
 import { Trans, withTranslation } from "react-i18next";
+import { withResourceTypesLocalStorage } from "../../../../shared/context/ResourceTypesLocalStorageContext/ResourceTypesLocalStorageContext";
+import ResourceTypesCollection from "../../../../shared/models/entity/resourceType/resourceTypesCollection";
 
 /**
  * This component allows user to delete a tag of the resources
@@ -140,6 +142,16 @@ class DeleteResource extends Component {
   }
 
   /**
+   * Is at least one of the resources to delete a passkey
+   * @returns {boolean}
+   */
+  get hasPasskey() {
+    return this.resources.some((resource) =>
+      this.props.resourceTypes?.getFirstById(resource.resource_type_id)?.hasPasskey(),
+    );
+  }
+
+  /**
    * Get the translate function
    * @returns {function(...[*]=)}
    */
@@ -181,6 +193,14 @@ class DeleteResource extends Component {
               </p>
             )}
           </div>
+          {this.hasPasskey && (
+            <div className="message warning">
+              <b>
+                <Trans>Warning:</Trans>
+              </b>{" "}
+              <Trans>Passkeys will remain active on their respective websites until you delete them there.</Trans>
+            </div>
+          )}
           <div className="submit-wrapper clearfix">
             <FormCancelButton disabled={this.hasAllInputDisabled()} onClick={this.handleCloseClick} />
             <FormSubmitButton
@@ -203,9 +223,12 @@ DeleteResource.propTypes = {
   dialogContext: PropTypes.any, // The dialog context
   resourceWorkspaceContext: PropTypes.any, // The resource workspace context
   resources: PropTypes.array, // The resources to delete
+  resourceTypes: PropTypes.instanceOf(ResourceTypesCollection), // The resource types collection
   t: PropTypes.func, // The translation function
 };
 
 export default withAppContext(
-  withResourceWorkspace(withActionFeedback(withDialog(withTranslation("common")(DeleteResource)))),
+  withResourceWorkspace(
+    withActionFeedback(withDialog(withResourceTypesLocalStorage(withTranslation("common")(DeleteResource)))),
+  ),
 );

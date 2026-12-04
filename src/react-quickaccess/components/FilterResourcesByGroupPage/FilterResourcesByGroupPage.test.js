@@ -121,7 +121,7 @@ describe("FilterResourcesByGroupPage", () => {
     });
 
     it("should display all resources from a groups if there is no search", async () => {
-      expect.assertions(3);
+      expect.assertions(4);
 
       const props = withFilteredResourcesProps();
 
@@ -132,6 +132,7 @@ describe("FilterResourcesByGroupPage", () => {
       const expectedResource2 = props.resources[1];
 
       expect(page.resources.length).toEqual(2);
+      expect(page.getResource(0).querySelector(".teaser-image")).not.toBeNull();
       expect(page.getResource(0).textContent).toStrictEqual(
         `${expectedResource.metadata.name} (${expectedResource.metadata.username})${expectedResource.metadata.uris[0]}+1`,
       );

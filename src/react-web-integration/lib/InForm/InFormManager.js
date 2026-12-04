@@ -715,6 +715,7 @@ class InFormManager {
         port.emit(requestId, "SUCCESS", {
           type: this.lastCallToActionFieldClicked.fieldType,
           value: this.lastCallToActionFieldClicked.field.value,
+          isPasskeyField: this.lastCallToActionFieldClicked.isPasskeyField,
         });
       } else {
         port.emit(requestId, "ERROR", { name: "Error", message: "No CTA has been clicked yet." });

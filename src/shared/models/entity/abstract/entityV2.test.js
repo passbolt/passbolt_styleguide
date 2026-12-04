@@ -301,6 +301,29 @@ describe("EntityV2", () => {
       expect(() => entity.validateAssociations()).toThrow(validationErrors.message);
     });
   });
+  describe("::assertAssociationIsNotNull", () => {
+    it("does not throw if the association is set or absent.", () => {
+      expect.assertions(2);
+
+      const entity = new TestWithAssociationEntityV2(defaultTestEntityV2Dto());
+      const entityWithoutAssociation = new TestWithAssociationEntityV2({ name: "name" }, { validate: false });
+
+      expect(() => entity.assertAssociationIsNotNull("associated_entity")).not.toThrow();
+      expect(() => entityWithoutAssociation.assertAssociationIsNotNull("associated_entity")).not.toThrow();
+    });
+
+    it("throws a validation error if the association is null.", () => {
+      expect.assertions(1);
+
+      const entity = new TestWithAssociationEntityV2({ name: "name", associated_entity: null }, { validate: false });
+
+      expect(() => entity.assertAssociationIsNotNull("associated_entity")).toThrowEntityValidationError(
+        "associated_entity",
+        "type",
+      );
+    });
+  });
+
   describe("::associations", () => {
     it("retrieves empty associations.", () => {
       expect.assertions(1);
