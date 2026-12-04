@@ -94,7 +94,7 @@ const notRegisteredAppContext = defaultAppContext();
 mockCreateRequest(notRegisteredAppContext);
 mockCreateError(
   notRegisteredAppContext,
-  "The passkey may be saved in passbolt, but the website could not register it.",
+  "The passkey may be saved in Passbolt, but the website could not register it.",
   "PasskeyNotRegisteredError",
 );
 

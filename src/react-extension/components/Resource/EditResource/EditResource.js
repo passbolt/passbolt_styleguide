@@ -99,21 +99,12 @@ class EditResource extends Component {
   }
 
   /**
-   * Initialize resource form ass a passkey form
+   * Initialize resource form as a passkey form
    * @returns {object}
    */
   initializeResourcePasskeyForm() {
-    /*
-     * structuredClone (Node > 17) will create a deep clone to not modify the object in reference
-     * Warning: if the object has function this will throw an error
-     */
-    const resourceDto = structuredClone(this.props.resource);
     const resourceType = this.props.resourceTypes.getFirstById(this.props.resource.resource_type_id);
-
-    this.resourceFormEntity = new ResourceFormEntity(resourceDto, {
-      validate: false,
-      resourceTypes: this.props.resourceTypes,
-    });
+    this.resourceFormEntity = this.buildResourceFormEntity();
 
     // The state to applied is returned as this method should be called from the constructor.
     // As it's not using any promise a setState would apply before the first rendering which crashes React
@@ -131,21 +122,9 @@ class EditResource extends Component {
    */
   async initializeResourceForm() {
     try {
-      /*
-       * structuredClone (Node > 17) will create a deep clone to not modify the object in reference
-       * Warning: if the object has function this will throw an error
-       */
-      const resourceDto = structuredClone(this.props.resource);
       const resourceType = this.props.resourceTypes.getFirstById(this.props.resource.resource_type_id);
-
       const secret = await this.getDecryptedSecret();
-
-      this.mergeCustomFieldsMetadataAndSecret(resourceDto, secret);
-      resourceDto.secret = secret;
-      this.resourceFormEntity = new ResourceFormEntity(resourceDto, {
-        validate: false,
-        resourceTypes: this.props.resourceTypes,
-      });
+      this.resourceFormEntity = this.buildResourceFormEntity(secret);
       const passwordEntropy = secret?.password?.length ? SecretGenerator.entropy(secret.password) : null;
 
       this.setState({
@@ -166,6 +145,23 @@ class EditResource extends Component {
       this.props.dialogContext.open(NotifyError, { error });
       this.handleClose();
     }
+  }
+
+  /**
+   * Build the form entity of the edited resource.
+   * @param {object|null} [secret] The decrypted secret. A passkey form has none: its secret is never decrypted.
+   * @returns {ResourceFormEntity}
+   */
+  buildResourceFormEntity(secret) {
+    const resourceDto = structuredClone(this.props.resource);
+    if (typeof secret !== "undefined") {
+      this.mergeCustomFieldsMetadataAndSecret(resourceDto, secret);
+      resourceDto.secret = secret;
+    }
+    return new ResourceFormEntity(resourceDto, {
+      validate: false,
+      resourceTypes: this.props.resourceTypes,
+    });
   }
 
   /**
@@ -267,8 +263,6 @@ class EditResource extends Component {
       return ResourceEditCreateFormEnumerationTypes.PIN_CODE;
     } else if (this.resourceFormEntity?.secret?.description != null) {
       return ResourceEditCreateFormEnumerationTypes.NOTE;
-    } else if (this.isAPasskeyForm) {
-      return ResourceEditCreateFormEnumerationTypes.PASSKEY;
     }
     return null;
   }

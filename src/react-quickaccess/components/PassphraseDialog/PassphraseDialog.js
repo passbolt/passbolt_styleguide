@@ -7,6 +7,7 @@ import { withAppContext } from "../../../shared/context/AppContext/AppContext";
 import CloseSVG from "../../../img/svg/close.svg";
 import {
   PASSKEY_CEREMONY_CREATE,
+  PASSKEY_CEREMONY_GET,
   PASSKEY_PROMPT_PURPOSE_UNLOCK,
   PASSKEY_PROMPT_PURPOSE_VERIFY,
   PASSKEY_PROMPT_PURPOSE_VERIFY_ORGANISATION,
@@ -292,7 +293,7 @@ PassphraseDialog.propTypes = {
       PASSKEY_PROMPT_PURPOSE_VERIFY_ORGANISATION,
       PASSKEY_PROMPT_PURPOSE_UNLOCK,
     ]),
-    ceremony: PropTypes.string,
+    ceremony: PropTypes.oneOf([PASSKEY_CEREMONY_CREATE, PASSKEY_CEREMONY_GET]),
   }), // The passkey variant of the prompt, for a request requiring user verification
   onComplete: PropTypes.func,
   t: PropTypes.func, // The translation function

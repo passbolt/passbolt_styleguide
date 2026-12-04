@@ -159,6 +159,21 @@ class EntityV2 extends Entity {
   }
 
   /**
+   * Assert an optional association is not null: the schema object type lets null through.
+   * To call from validateBuildRules.
+   * @param {string} propName The association property name.
+   * @throws {EntityValidationError} If the association is null.
+   * @protected
+   */
+  assertAssociationIsNotNull(propName) {
+    if (this._props[propName] === null) {
+      const error = new EntityValidationError();
+      error.addError(propName, "type", `The ${propName} is not a valid object.`);
+      throw error;
+    }
+  }
+
+  /**
    * create the association entity: its schema and its build rules.
    * @param {object} [options] Options
    */

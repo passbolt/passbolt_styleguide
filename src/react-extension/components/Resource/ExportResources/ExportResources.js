@@ -26,6 +26,7 @@ import { withExportPoliciesSettings } from "../../../contexts/ExportPoliciesSett
 import ExportResourcesCredentials from "./ExportResourcesCredentials";
 import { Trans, withTranslation } from "react-i18next";
 import Select from "../../Common/Select/Select";
+import { displayExportResultFeedback } from "./exportResultFeedback";
 
 /**
  * This component allows to export resources to a specified format
@@ -302,19 +303,7 @@ class ExportResources extends React.Component {
    */
   async onExportSuccess(result) {
     this.setState({ actions: { processing: false } });
-    const skippedPasskeysCount = result?.skippedPasskeysCount;
-    if (skippedPasskeysCount > 0) {
-      await this.props.actionFeedbackContext.displayWarning(
-        this.translate(
-          "The passwords have been exported, {{count}} passkey was not exported: the export formats do not support passkeys.",
-          { count: skippedPasskeysCount },
-        ),
-      );
-    } else {
-      await this.props.actionFeedbackContext.displaySuccess(
-        this.translate("The passwords have been exported successfully"),
-      );
-    }
+    await displayExportResultFeedback(this.props.actionFeedbackContext, this.translate, result);
     await this.props.resourceWorkspaceContext.onResourcesToExport({ resourcesIds: null, foldersIds: null });
     this.close();
   }

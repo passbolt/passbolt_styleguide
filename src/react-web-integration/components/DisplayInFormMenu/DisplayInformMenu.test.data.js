@@ -35,11 +35,34 @@ import { defaultIconDto } from "../../../shared/models/entity/resource/metadata/
 import { TEST_RESOURCE_TYPE_V5_PASSKEY } from "../../../shared/models/entity/resourceType/resourceTypeEntity.test.data";
 
 /**
- * The passkey resources the conditional passkey request of the page offers. The second one has a custom icon
- * background color.
+ * Default component props.
+ * @param {object} data Override the default props.
+ * @returns {object}
+ */
+export function defaultProps(data = {}) {
+  return {
+    context: defaultAppContext(),
+    resourceTypes: new ResourceTypesCollection(resourceTypesCollectionDto()),
+    metadataTypeSettings: new MetadataTypesSettingsEntity(defaultMetadataTypesSettingsV4Dto()),
+    metadataKeysSettings: new MetadataKeysSettingsEntity(defaultMetadataKeysSettingsDto()),
+    passwordPoliciesContext: defaultPasswordPoliciesContext(),
+    activeSession: new UserActiveSessionEntity(defaultUserActiveSessionDto()),
+    ...data,
+  };
+}
+
+/**
+ * The id of the conditional passkey request of the page.
+ * @type {string}
+ */
+export const TEST_PASSKEY_REQUEST_ID = "f3a9d1c4-62b8-4e0f-9b7a-2c5d8e1f4a30";
+
+/**
+ * The passkey resources the conditional passkey request of the page offers, as the background gives them. The second
+ * one has a custom icon background color.
  * @returns {Array<object>}
  */
-export const suggestedPasskeysDto = () => [
+export const defaultSuggestedPasskeysDto = () => [
   resourcePasskeyDto({
     id: "8e3874ae-4b40-590b-968a-418f704b9d9a",
     metadata: defaultResourceMetadataDto({
@@ -58,23 +81,6 @@ export const suggestedPasskeysDto = () => [
     }),
   }),
 ];
-
-/**
- * Default component props.
- * @param {object} data Override the default props.
- * @returns {object}
- */
-export function defaultProps(data = {}) {
-  return {
-    context: defaultAppContext(),
-    resourceTypes: new ResourceTypesCollection(resourceTypesCollectionDto()),
-    metadataTypeSettings: new MetadataTypesSettingsEntity(defaultMetadataTypesSettingsV4Dto()),
-    metadataKeysSettings: new MetadataKeysSettingsEntity(defaultMetadataKeysSettingsDto()),
-    passwordPoliciesContext: defaultPasswordPoliciesContext(),
-    activeSession: new UserActiveSessionEntity(defaultUserActiveSessionDto()),
-    ...data,
-  };
-}
 
 /**
  * Component props of a user signed-in with an offline session.

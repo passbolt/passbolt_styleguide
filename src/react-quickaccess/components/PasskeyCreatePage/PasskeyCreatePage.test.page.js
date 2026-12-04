@@ -9,7 +9,7 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 import React from "react";
 import { render } from "@testing-library/react";
@@ -120,10 +120,17 @@ export default class PasskeyCreatePagePage {
   }
 
   /**
-   * Returns the use another authenticator button
+   * Returns the use another authenticator link
    */
-  get useAnotherAuthenticatorButton() {
+  get useAnotherAuthenticatorLink() {
     return this._page.container.querySelector(".submit-wrapper .cancel");
+  }
+
+  /**
+   * Returns true if the use another authenticator link is disabled
+   */
+  get isUseAnotherAuthenticatorDisabled() {
+    return this.useAnotherAuthenticatorLink.classList.contains("disabled");
   }
 
   /**
@@ -153,6 +160,13 @@ export default class PasskeyCreatePagePage {
   }
 
   /**
+   * Press Enter in the name input
+   */
+  async pressEnterInName() {
+    await this.user.type(this.name, "{Enter}");
+  }
+
+  /**
    * Unmount the page, as when the user navigates away from it
    */
   unmount() {
@@ -160,9 +174,9 @@ export default class PasskeyCreatePagePage {
   }
 
   /**
-   * Click on the use another authenticator button
+   * Click on the use another authenticator link
    */
   async clickOnUseAnotherAuthenticator() {
-    await this.user.click(this.useAnotherAuthenticatorButton);
+    await this.user.click(this.useAnotherAuthenticatorLink);
   }
 }

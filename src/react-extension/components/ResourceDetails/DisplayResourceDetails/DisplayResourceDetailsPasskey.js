@@ -9,13 +9,13 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 
 import React from "react";
 import PropTypes from "prop-types";
 import { Trans, withTranslation } from "react-i18next";
-import { withResourceWorkspace } from "../../../contexts/ResourceWorkspaceContext";
+import { resourceLinkAuthorizedProtocols, withResourceWorkspace } from "../../../contexts/ResourceWorkspaceContext";
 import { withClipboard } from "../../../contexts/Clipboard/ManagedClipboardServiceProvider";
 import CaretDownSVG from "../../../../img/svg/caret_down.svg";
 import CaretRightSVG from "../../../../img/svg/caret_right.svg";
@@ -37,6 +37,9 @@ class DisplayResourceDetailsPasskey extends React.Component {
     this.bindCallbacks();
   }
 
+  /**
+   * Bind callbacks methods
+   */
   bindCallbacks() {
     this.handleTitleClick = this.handleTitleClick.bind(this);
     this.handleUsernameClick = this.handleUsernameClick.bind(this);
@@ -53,10 +56,10 @@ class DisplayResourceDetailsPasskey extends React.Component {
   }
 
   /**
-   * The relying party id the passkey is bound to, null if the metadata uris do not name one.
-   * This is not the same a URI, the rpId is required to define by which domain the key could be used.
+   * The relying party id the passkey is bound to, read from the passkey metadata.
+   * This is not the same as a URI, the rpId is required to define by which domain the key could be used.
    * The passkey could be used on a domain `login.example.com` with a rpId `example.com`
-   * @returns {string|null}
+   * @returns {string|undefined}
    */
   get rpId() {
     return this.resource.metadata.passkey?.rp_id;
@@ -66,7 +69,7 @@ class DisplayResourceDetailsPasskey extends React.Component {
    * Get the main uri. The URI is not the same as the rp_id even though they can look alike.
    * This is used to define a URI on where to open a tab in order to use the resource.
    * The URL the user is redirected could be `example.com` while the rpId is for `login.example.com`
-   * @return {string}
+   * @return {string|null}
    */
   get mainUri() {
     return this.resource.metadata.uris?.[0] ?? null;
@@ -74,12 +77,12 @@ class DisplayResourceDetailsPasskey extends React.Component {
 
   /**
    * the resource safe uri
-   * @return {boolean}
+   * @return {string}
    */
   get safeUri() {
     return sanitizeUrl(this.mainUri, {
-      whiteListedProtocols: [urlProtocols.HTTPS],
-      defaultProtocol: "",
+      whiteListedProtocols: resourceLinkAuthorizedProtocols,
+      defaultProtocol: urlProtocols.HTTPS,
     });
   }
 

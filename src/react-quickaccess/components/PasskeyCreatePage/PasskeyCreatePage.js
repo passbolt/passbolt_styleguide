@@ -9,7 +9,7 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 import React from "react";
 import PropTypes from "prop-types";
@@ -19,6 +19,7 @@ import CaretDownSVG from "../../../img/svg/caret_down.svg";
 import CaretRightSVG from "../../../img/svg/caret_right.svg";
 import { withAppContext } from "../../../shared/context/AppContext/AppContext";
 import { RESOURCE_NAME_MAX_LENGTH } from "../../../shared/constants/inputs.const";
+import PasskeyServiceWorkerService from "../../../shared/services/serviceWorker/passkey/passkeyServiceWorkerService";
 
 /** The error the background gives when the site excludes a passkey the user already holds. */
 const PASSKEY_CREDENTIAL_EXCLUDED_ERROR = "PasskeyCredentialExcludedError";
@@ -34,6 +35,7 @@ class PasskeyCreatePage extends React.Component {
   constructor(props) {
     super(props);
     this.state = this.defaultState;
+    this.passkeyServiceWorkerService = new PasskeyServiceWorkerService(props.context.port);
     this.bindCallbacks();
   }
 
@@ -57,8 +59,9 @@ class PasskeyCreatePage extends React.Component {
    * Bind callbacks methods
    */
   bindCallbacks() {
-    this.handleSave = this.handleSave.bind(this);
+    this.handleFormSubmit = this.handleFormSubmit.bind(this);
     this.handleClose = this.handleClose.bind(this);
+    this.handleUseAnotherAuthenticatorClick = this.handleUseAnotherAuthenticatorClick.bind(this);
     this.handleNameChange = this.handleNameChange.bind(this);
     this.handleMoreInformationClick = this.handleMoreInformationClick.bind(this);
   }
@@ -70,10 +73,7 @@ class PasskeyCreatePage extends React.Component {
     // The page ended the request: the Save of this window could no longer answer it.
     this.props.context.port.on("passbolt.passkey.request-ended", this.handleClose);
     try {
-      const request = await this.props.context.port.request(
-        "passbolt.passkey.get-pending-request",
-        this.props.requestId,
-      );
+      const request = await this.passkeyServiceWorkerService.getPendingRequest(this.props.context.bootstrapRequestId);
       this.setState({ request, name: request.name });
     } catch (error) {
       this.setState({ errorMessage: error.message });
@@ -88,17 +88,19 @@ class PasskeyCreatePage extends React.Component {
   }
 
   /**
-   * Save the passkey in passbolt.
+   * Save the passkey in passbolt when the form is submitted.
+   * @param {React.Event} event The submit event.
    * @returns {Promise<void>}
    */
-  async handleSave() {
+  async handleFormSubmit(event) {
+    event.preventDefault();
     this.setState({ processing: true, errorMessage: null });
     // The passkey is saved while the window may lose the focus to the site, which must not close it meanwhile.
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
     this.props.context.setWindowBlurBehaviour(false);
     try {
       const name = this.state.name.length === 0 ? "no name" : this.state.name;
-      await this.props.context.port.request("passbolt.passkey.create", this.props.requestId, name);
+      await this.passkeyServiceWorkerService.create(this.props.context.bootstrapRequestId, name);
       await this.props.context.closeWindow();
     } catch (error) {
       this.props.context.setWindowBlurBehaviour(currentWindowBlurState);
@@ -145,6 +147,20 @@ class PasskeyCreatePage extends React.Component {
    */
   async handleClose() {
     await this.props.context.closeWindow();
+  }
+
+  /**
+   * Handle the click on "Use another authenticator": close the window, the browser handles the request. Nothing
+   * happens while the passkey is being saved.
+   * @param {React.MouseEvent} event The click event.
+   * @returns {Promise<void>}
+   */
+  async handleUseAnotherAuthenticatorClick(event) {
+    event.preventDefault();
+    if (this.state.processing) {
+      return;
+    }
+    await this.handleClose();
   }
 
   /**
@@ -220,74 +236,79 @@ class PasskeyCreatePage extends React.Component {
     const request = this.state.request;
     return (
       <div className="passkey-create">
-        {request && (
-          <>
-            <h1 className="title">
-              <Trans>Would you like to save this passkey?</Trans>
-            </h1>
-            <p className="title-domain">
-              <Trans>
-                For <bdi>{{ rpId: request.rp_id }}</bdi>
-              </Trans>
-            </p>
-            <div className="form-container">
-              <div className="input text">
-                <label htmlFor="name">
-                  <Trans>Name</Trans>
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  className="fluid"
-                  value={this.state.name}
-                  onChange={this.handleNameChange}
-                  disabled={this.state.processing || this.isEnded}
-                  maxLength={RESOURCE_NAME_MAX_LENGTH}
-                  autoComplete="off"
-                />
-              </div>
-              {this.renderMoreInformation()}
-            </div>
-          </>
-        )}
-        {this.state.errorMessage && <p className="passkey-message error-message">{this.state.errorMessage}</p>}
-        {this.state.isAlreadySaved && (
-          <p className="passkey-warning already-saved">
-            <Trans>
-              <strong>Warning</strong>: A passkey for this account is already saved in Passbolt.
-            </Trans>
-          </p>
-        )}
-        {this.state.isNotRegistered && (
-          <p className="passkey-warning not-registered">
-            <Trans>
-              <strong>Warning</strong>: The passkey may be saved in Passbolt, but the website could not register it.
-            </Trans>
-          </p>
-        )}
-        <div className="submit-wrapper input flex-row-end">
-          {this.isEnded ? (
-            <button type="button" className="button primary big close" onClick={this.handleClose}>
-              <Trans>Close</Trans>
-            </button>
-          ) : (
+        <form onSubmit={this.handleFormSubmit}>
+          {request && (
             <>
-              <button type="button" className="link cancel" onClick={this.handleClose} disabled={this.state.processing}>
-                <Trans>Use another authenticator</Trans>
-              </button>
-              <button
-                type="button"
-                className={`button primary big save ${this.state.processing ? "processing" : ""}`}
-                onClick={this.handleSave}
-                disabled={!request || this.state.processing}
-              >
-                <Trans>Save</Trans>
-                {this.state.processing && <SpinnerSVG />}
-              </button>
+              <h1 className="title">
+                <Trans>Would you like to save this passkey?</Trans>
+              </h1>
+              <p className="title-domain">
+                <Trans>
+                  For <bdi>{{ rpId: request.rp_id }}</bdi>
+                </Trans>
+              </p>
+              <div className="form-container">
+                <div className="input text">
+                  <label htmlFor="name">
+                    <Trans>Name</Trans>
+                  </label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    className="fluid"
+                    value={this.state.name}
+                    onChange={this.handleNameChange}
+                    disabled={this.state.processing || this.isEnded}
+                    maxLength={RESOURCE_NAME_MAX_LENGTH}
+                    autoComplete="off"
+                  />
+                </div>
+                {this.renderMoreInformation()}
+              </div>
             </>
           )}
-        </div>
+          {this.state.errorMessage && <p className="passkey-message error-message">{this.state.errorMessage}</p>}
+          {this.state.isAlreadySaved && (
+            <p className="passkey-warning already-saved">
+              <Trans>
+                <strong>Warning</strong>: A passkey for this account is already saved in Passbolt.
+              </Trans>
+            </p>
+          )}
+          {this.state.isNotRegistered && (
+            <p className="passkey-warning not-registered">
+              <Trans>
+                <strong>Warning</strong>: The passkey may be saved in Passbolt, but the website could not register it.
+              </Trans>
+            </p>
+          )}
+          <div className="submit-wrapper input flex-row-end">
+            {this.isEnded ? (
+              <button type="button" className="button primary big close" onClick={this.handleClose}>
+                <Trans>Close</Trans>
+              </button>
+            ) : (
+              <>
+                <a
+                  className={`cancel ${this.state.processing ? "disabled" : ""}`}
+                  role="button"
+                  onClick={this.handleUseAnotherAuthenticatorClick}
+                >
+                  <Trans>Use another authenticator</Trans>
+                </a>
+                <button
+                  type="submit"
+                  className={`button primary big save ${this.state.processing ? "processing" : ""}`}
+                  disabled={!request || this.state.processing}
+                >
+                  <Trans>Save</Trans>
+                  {this.state.processing && <SpinnerSVG />}
+                </button>
+              </>
+            )}
+          </div>
+        </form>
       </div>
     );
   }
@@ -295,7 +316,6 @@ class PasskeyCreatePage extends React.Component {
 
 PasskeyCreatePage.propTypes = {
   context: PropTypes.any, // The application context
-  requestId: PropTypes.string, // The id of the create request QuickAccess was opened with
 };
 
 export default withAppContext(withTranslation("common")(PasskeyCreatePage));

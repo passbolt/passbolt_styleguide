@@ -9,7 +9,7 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 import { waitForTrue } from "../../../../test/utils/waitFor";
 import PasskeySelectPagePage from "./PasskeySelectPage.test.page";
@@ -101,7 +101,7 @@ describe("PasskeySelectPage", () => {
     props.context.port.addRequestListener("passbolt.passkey.authenticate", authenticate);
     const page = await renderWithRequest(props);
     await page.clickOnPasskey(1);
-    expect(authenticate.mock.calls[0][0]).toStrictEqual(props.requestId);
+    expect(authenticate.mock.calls[0][0]).toStrictEqual(props.context.bootstrapRequestId);
     expect(authenticate.mock.calls[0][1]).toStrictEqual("f848277c-5398-58f8-a82a-72397af2d450");
     expect(props.context.setWindowBlurBehaviour).toHaveBeenCalledWith(false);
     expect(props.context.closeWindow).toHaveBeenCalledTimes(1);
@@ -118,8 +118,8 @@ describe("PasskeySelectPage", () => {
     await page.clickOnPasskey(0);
     expect(page.errorMessage.textContent).toStrictEqual("The passkey cannot be used.");
     expect(page.closeButton).toBeNull();
-    expect(page.passkeyButton(0).disabled).toStrictEqual(false);
-    expect(page.passkeyButton(1).disabled).toStrictEqual(false);
+    expect(page.isPasskeyDisabled(0)).toStrictEqual(false);
+    expect(page.isPasskeyDisabled(1)).toStrictEqual(false);
     expect(page.otherAuthenticatorLink.disabled).toStrictEqual(false);
     expect(props.context.closeWindow).not.toHaveBeenCalled();
     expect(props.context.setWindowBlurBehaviour).toHaveBeenLastCalledWith(true);
@@ -155,7 +155,7 @@ describe("PasskeySelectPage", () => {
     await page.clickOnPasskey(0);
     expect(props.context.closeWindow).not.toHaveBeenCalled();
     expect(page.errorMessage).toBeNull();
-    expect(page.passkeyButton(1).disabled).toStrictEqual(false);
+    expect(page.isPasskeyDisabled(1)).toStrictEqual(false);
     expect(page.otherAuthenticatorLink.disabled).toStrictEqual(false);
   });
 
@@ -163,12 +163,14 @@ describe("PasskeySelectPage", () => {
     expect.assertions(4);
     const props = defaultProps();
     mockGetRequest(props.context);
-    props.context.port.addRequestListener("passbolt.passkey.authenticate", () => new Promise(() => {}));
+    const authenticate = jest.fn(() => new Promise(() => {}));
+    props.context.port.addRequestListener("passbolt.passkey.authenticate", authenticate);
     const page = await renderWithRequest(props);
     await page.clickOnPasskey(1);
+    await page.clickOnPasskey(1);
     expect(page.isPasskeyProcessing(1)).toStrictEqual(true);
-    expect(page.passkeyButton(0).disabled).toStrictEqual(true);
-    expect(page.passkeyButton(1).disabled).toStrictEqual(true);
+    expect(page.isPasskeyDisabled(0)).toStrictEqual(true);
+    expect(authenticate).toHaveBeenCalledTimes(1);
     expect(page.otherAuthenticatorLink.disabled).toStrictEqual(true);
   });
 

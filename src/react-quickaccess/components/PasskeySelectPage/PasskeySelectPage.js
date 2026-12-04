@@ -9,7 +9,7 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 import React from "react";
 import PropTypes from "prop-types";
@@ -21,6 +21,7 @@ import { withResourcesLocalStorage } from "../../contexts/ResourceLocalStorageCo
 import { withResourceTypesLocalStorage } from "../../../shared/context/ResourceTypesLocalStorageContext/ResourceTypesLocalStorageContext";
 import ResourceTypesCollection from "../../../shared/models/entity/resourceType/resourceTypesCollection";
 import ResourceIcon from "../../../shared/components/Icons/ResourceIcon";
+import PasskeyServiceWorkerService from "../../../shared/services/serviceWorker/passkey/passkeyServiceWorkerService";
 
 /**
  * Asks the user which passkey to sign in with on a site. Picking one is the user's consent; using another
@@ -30,6 +31,7 @@ class PasskeySelectPage extends React.Component {
   constructor(props) {
     super(props);
     this.state = this.defaultState;
+    this.passkeyServiceWorkerService = new PasskeyServiceWorkerService(props.context.port);
     this.bindCallbacks();
   }
 
@@ -59,10 +61,7 @@ class PasskeySelectPage extends React.Component {
     // The page ended the request: a pick in this window could no longer answer it.
     this.props.context.port.on("passbolt.passkey.request-ended", this.handleClose);
     try {
-      const request = await this.props.context.port.request(
-        "passbolt.passkey.get-pending-request",
-        this.props.requestId,
-      );
+      const request = await this.passkeyServiceWorkerService.getPendingRequest(this.props.context.bootstrapRequestId);
       this.setState({ request });
     } catch (error) {
       this.setState({ errorMessage: error.message });
@@ -78,16 +77,21 @@ class PasskeySelectPage extends React.Component {
 
   /**
    * Sign in with the passkey the user picked.
+   * @param {React.MouseEvent} event The click event.
    * @param {string} passkeyId The id of the passkey resource.
    * @returns {Promise<void>}
    */
-  async handleSelect(passkeyId) {
+  async handleSelect(event, passkeyId) {
+    event.preventDefault();
+    if (this.isProcessing) {
+      return;
+    }
     this.setState({ processingPasskeyId: passkeyId, errorMessage: null });
     // The site is signed in while the window may lose the focus to it, which must not close it meanwhile.
     const currentWindowBlurState = this.props.context.shouldCloseAtWindowBlur;
     this.props.context.setWindowBlurBehaviour(false);
     try {
-      await this.props.context.port.request("passbolt.passkey.authenticate", this.props.requestId, passkeyId);
+      await this.passkeyServiceWorkerService.authenticate(this.props.context.bootstrapRequestId, passkeyId);
       await this.props.context.closeWindow();
     } catch (error) {
       this.props.context.setWindowBlurBehaviour(currentWindowBlurState);
@@ -139,33 +143,35 @@ class PasskeySelectPage extends React.Component {
    */
   renderPasskeys() {
     return (
-      <ul className="list-items passkeys">
+      <ul className="list-items">
         {this.state.request.passkeys.map((passkey) => {
           const isProcessing = this.state.processingPasskeyId === passkey.id;
           const resource = this.props.resources?.find((resource) => resource.id === passkey.id);
+          const isDisabled = !isProcessing && this.isProcessing;
           return (
-            <li className="passkey" key={passkey.id}>
-              <button
-                type="button"
-                className={`passkey-entry ${isProcessing ? "processing" : ""}`}
-                onClick={() => this.handleSelect(passkey.id)}
-                disabled={this.isProcessing}
+            <li className="browse-resource-entry" key={passkey.id}>
+              <a
+                href="#"
+                className={`${isProcessing ? "processing" : ""} ${isDisabled ? "disabled" : ""}`}
+                onClick={(event) => this.handleSelect(event, passkey.id)}
               >
                 {resource && <ResourceIcon resource={resource} resourceTypes={this.props.resourceTypes} />}
-                <span className="passkey-details">
-                  <span className="passkey-name">
-                    <bdi>{passkey.name}</bdi>
-                  </span>
-                  {passkey.username && (
-                    <span className="passkey-username">
-                      <bdi>{passkey.username}</bdi>
+                <div className="inline-resource-entry">
+                  <div className="inline-resource-name">
+                    <span className="title">
+                      <bdi>{passkey.name}</bdi>
                     </span>
+                  </div>
+                  {passkey.username && (
+                    <div className="uris">
+                      <span className="url">
+                        <bdi>{passkey.username}</bdi>
+                      </span>
+                    </div>
                   )}
-                </span>
-                <span className="passkey-action" aria-hidden="true">
-                  {isProcessing ? <SpinnerSVG /> : <CaretRightSVG />}
-                </span>
-              </button>
+                </div>
+                {isProcessing ? <SpinnerSVG /> : <CaretRightSVG />}
+              </a>
             </li>
           );
         })}
@@ -215,7 +221,6 @@ class PasskeySelectPage extends React.Component {
 
 PasskeySelectPage.propTypes = {
   context: PropTypes.any, // The application context
-  requestId: PropTypes.string, // The id of the get request QuickAccess was opened with
   resources: PropTypes.array, // The resources from the local storage
   resourceTypes: PropTypes.instanceOf(ResourceTypesCollection), // The resource types collection
 };

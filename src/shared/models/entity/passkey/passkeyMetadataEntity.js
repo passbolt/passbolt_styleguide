@@ -9,14 +9,18 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 import EntityV2 from "../abstract/entityV2";
-import { isRpIdOfUrl, PASSKEY_RP_ID_MAX_LENGTH, PASSKEY_RP_ID_REGEXP } from "../../../utils/passkeyRpIdUtils";
+import { isRpIdOfUrl } from "../../../utils/passkeyRpIdUtils";
 import {
   PASSKEY_BASE64URL_REGEXP,
   PASSKEY_CREDENTIAL_ID_MAX_LENGTH,
   PASSKEY_CREDENTIAL_ID_MIN_LENGTH,
+  PASSKEY_RP_ID_MAX_LENGTH,
+  PASSKEY_RP_ID_REGEXP,
+  PASSKEY_USER_HANDLE_MAX_LENGTH,
+  PASSKEY_USER_HANDLE_MIN_LENGTH,
 } from "../../../constants/passkey.const";
 
 /**
@@ -46,8 +50,8 @@ class PasskeyMetadataEntity extends EntityV2 {
         // WebAuthn user.id: 1 to 64 bytes.
         user_handle: {
           type: "string",
-          minLength: 2,
-          maxLength: 86,
+          minLength: PASSKEY_USER_HANDLE_MIN_LENGTH,
+          maxLength: PASSKEY_USER_HANDLE_MAX_LENGTH,
           pattern: PASSKEY_BASE64URL_REGEXP,
         },
         // Display only: true when the secret holds PRF secrets, which alone decide whether PRF is evaluated.

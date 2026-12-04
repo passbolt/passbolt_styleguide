@@ -36,7 +36,7 @@ class AddResourcePasskey extends Component {
         </div>
         <div className="content">
           <div className="passkey-fields">
-            <div className="input text">
+            <div className="input text disabled">
               <label htmlFor="resource-username">
                 <Trans>Username</Trans>
               </label>
@@ -50,7 +50,7 @@ class AddResourcePasskey extends Component {
               />
             </div>
 
-            <div className="input text">
+            <div className="input text disabled">
               <label htmlFor="resource-domain">
                 <Trans>Domain</Trans>
               </label>
@@ -64,7 +64,7 @@ class AddResourcePasskey extends Component {
               />
             </div>
 
-            <div className="input text">
+            <div className="input text disabled">
               <label htmlFor="resource-prf-support">
                 <Trans>PRF support</Trans>
               </label>

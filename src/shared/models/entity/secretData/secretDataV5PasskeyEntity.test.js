@@ -9,7 +9,7 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 import EntitySchema from "../abstract/entitySchema";
 import EntityValidationError from "../abstract/entityValidationError";
@@ -196,6 +196,26 @@ describe("SecretDataV5PasskeyEntity", () => {
       });
       expect(entity.areSecretsDifferent(otherDto)).toStrictEqual(true);
       expect(entity.areSecretsDifferent(withoutHmacDto)).toStrictEqual(true);
+    });
+
+    it("should return true when the entity has no passkey", () => {
+      expect.assertions(1);
+      const entity = SecretDataV5PasskeyEntity.createFromDefault({ username: "ada@example.com" }, { validate: false });
+      expect(entity.areSecretsDifferent(defaultSecretDataV5PasskeyDto())).toStrictEqual(true);
+    });
+  });
+
+  describe("::getters", () => {
+    it("should return null for the passkey properties when the entity has no passkey", () => {
+      expect.assertions(7);
+      const entity = SecretDataV5PasskeyEntity.createFromDefault({}, { validate: false });
+      expect(entity.passkey).toBeNull();
+      expect(entity.rpId).toBeNull();
+      expect(entity.credentialId).toBeNull();
+      expect(entity.userDisplayName).toBeNull();
+      expect(entity.algorithm).toBeNull();
+      expect(entity.privateKey).toBeNull();
+      expect(entity.hmacCredentials).toBeNull();
     });
   });
 });

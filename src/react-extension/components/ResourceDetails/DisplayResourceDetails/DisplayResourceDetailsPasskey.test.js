@@ -9,7 +9,7 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 
 /**
@@ -49,7 +49,7 @@ describe("DisplayResourceDetailsPasskey", () => {
       expect(page.prfSupport.textContent).toEqual("Enabled");
     });
 
-    it("I should PRF support disabled on passkey that does not support it", async () => {
+    it("I should see the PRF support disabled on a passkey that does not support it", async () => {
       expect.assertions(1);
       props.resourceWorkspaceContext.details.resource.metadata.passkey.prf_support = false;
 
@@ -72,7 +72,7 @@ describe("DisplayResourceDetailsPasskey", () => {
       expect(page.domainValue.textContent).toEqual("example.com");
     });
 
-    it("I should see the website of the passkey without a link if its first uri is on another site", async () => {
+    it("I should see the domain of the passkey even if its first uri is on another site", async () => {
       expect.assertions(1);
 
       const resource = resourcePasskeyDto({
@@ -87,6 +87,23 @@ describe("DisplayResourceDetailsPasskey", () => {
       const page = new DisplayResourceDetailsPasskeyPage(props);
 
       expect(page.domainValue.textContent).toEqual("example.com");
+    });
+
+    it("I should see the uri of the passkey as a link even if it has no protocol", async () => {
+      expect.assertions(1);
+
+      const resource = resourcePasskeyDto({
+        metadata: defaultResourceMetadataDto({
+          uris: ["example.com/login"],
+          passkey: defaultPasskeyMetadataDto(),
+        }),
+      });
+      props = defaultProps({
+        resourceWorkspaceContext: defaultResourceWorkspaceContext({ details: { resource } }),
+      });
+      const page = new DisplayResourceDetailsPasskeyPage(props);
+
+      expect(page.uri.textContent).toEqual("example.com/login");
     });
 
     it("I should be able to close the passkey section", async () => {

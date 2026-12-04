@@ -2,19 +2,19 @@ import React from "react";
 import PropTypes from "prop-types";
 import AppContext from "../../../shared/context/AppContext/AppContext";
 import { defaultAppContext } from "../../contexts/AppContext.test.data";
-import UsePasskeyOnThisPage from "./UsePasskeyOnThisPage";
-import { defaultProps, defaultTabPendingPasskeyRequestDto, mockTab } from "./UsePasskeyOnThisPage.test.data";
+import ResourceViewPageUseOnThisPage from "./ResourceViewPageUseOnThisPage";
+import { defaultProps, defaultTabPendingPasskeyRequestDto, mockTab } from "./ResourceViewPageUseOnThisPage.test.data";
 
 export default {
-  title: "Components/QuickAccess/UsePasskeyOnThisPage",
-  component: UsePasskeyOnThisPage,
+  title: "Components/QuickAccess/ResourceViewPageUseOnThisPage",
+  component: ResourceViewPageUseOnThisPage,
 };
 
 const Template = ({ context, ...args }) => (
   <AppContext.Provider value={context}>
     <div className="container quickaccess">
       <div className="submit-wrapper input">
-        <UsePasskeyOnThisPage {...args} context={context} />
+        <ResourceViewPageUseOnThisPage {...args} context={context} />
       </div>
     </div>
   </AppContext.Provider>

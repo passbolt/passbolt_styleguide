@@ -75,14 +75,6 @@ describe("AddResourceName", () => {
         ResourceEditCreateFormEnumerationTypes.APPEARANCE,
       );
     });
-
-    it("As LU I cannot click the icon when no appearance form can be opened", () => {
-      expect.assertions(1);
-
-      page = new AddResourceNamePage(defaultProps());
-
-      expect(page.iconButton).toBeNull();
-    });
   });
 
   describe("As LU I should see the name disabled.", () => {

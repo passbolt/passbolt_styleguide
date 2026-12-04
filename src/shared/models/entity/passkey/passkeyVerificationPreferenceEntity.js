@@ -9,7 +9,7 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 import EntityV2 from "../abstract/entityV2";
 import { PASSKEY_VERIFICATION_NON_STRICT, PASSKEY_VERIFICATION_STRICT } from "../../../constants/passkey.const";

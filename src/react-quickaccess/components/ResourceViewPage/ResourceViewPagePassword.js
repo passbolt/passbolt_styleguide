@@ -96,12 +96,11 @@ class ResourceViewPagePassword extends React.Component {
   }
 
   /**
-   * Get the copy status of a row: the page status while the row is the one being copied, the default one otherwise.
-   * @param {string} key The row key
+   * Get the copy status of the password: the page status while the password is being copied, the default one otherwise.
    * @returns {string}
    */
-  getCopyStatus(key) {
-    return this.props.copyingSecret === key ? this.props.copyStatus : COPY_STATUSES.DEFAULT;
+  get copyStatus() {
+    return this.props.copyingSecret === SECRET_KEYS.PASSWORD ? this.props.copyStatus : COPY_STATUSES.DEFAULT;
   }
 
   /**
@@ -132,7 +131,7 @@ class ResourceViewPagePassword extends React.Component {
     const { password, canCopy, canPreview } = this.props;
     const isRevealed = this.isRevealed;
     const isDecrypting = this.isDecrypting;
-    const copyStatus = this.getCopyStatus(SECRET_KEYS.PASSWORD);
+    const copyStatus = this.copyStatus;
     return (
       <li className="property">
         <div className="information">

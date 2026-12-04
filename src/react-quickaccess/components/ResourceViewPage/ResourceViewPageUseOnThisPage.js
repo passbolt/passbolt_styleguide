@@ -9,7 +9,7 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 import React from "react";
 import PropTypes from "prop-types";
@@ -17,25 +17,42 @@ import { Trans, withTranslation } from "react-i18next";
 import SpinnerSVG from "../../../img/svg/spinner.svg";
 import { withAppContext } from "../../../shared/context/AppContext/AppContext";
 import { isRpIdOfUrl } from "../../../shared/utils/passkeyRpIdUtils";
+import PasskeyServiceWorkerService from "../../../shared/services/serviceWorker/passkey/passkeyServiceWorkerService";
 
 /**
  * The "Use on this page" action of a passkey: signs in with it when a waiting sign-in of the page accepts it. On the
  * passkey's site without such a sign-in, the action is disabled and tells the user why; on another site it is hidden.
  */
-class UsePasskeyOnThisPage extends React.Component {
+class ResourceViewPageUseOnThisPage extends React.Component {
   /**
    * Default constructor
    * @param props The component props
    */
   constructor(props) {
     super(props);
-    this.state = {
+    this.state = this.defaultState;
+    this.passkeyServiceWorkerService = new PasskeyServiceWorkerService(props.context.port);
+    this.bindCallbacks();
+  }
+
+  /**
+   * Get the default state
+   * @returns {object}
+   */
+  get defaultState() {
+    return {
       isReady: false, // Whether the tab and its waiting sign-ins are known
       activeTabUrl: null, // The url of the tab QuickAccess was opened for
       pendingPasskeyRequests: [], // The passkey sign-ins the pages of the tab wait for
       isProcessing: false, // Whether the user signs in
       error: null, // The error to display
     };
+  }
+
+  /**
+   * Bind callbacks methods
+   */
+  bindCallbacks() {
     this.handleClick = this.handleClick.bind(this);
   }
 
@@ -54,7 +71,7 @@ class UsePasskeyOnThisPage extends React.Component {
     try {
       const [activeTabUrl, pendingPasskeyRequests] = await Promise.all([
         this.props.context.port.request("passbolt.active-tab.get-url", this.props.context.openerTabId),
-        this.props.context.port.request("passbolt.passkey.get-tab-pending-requests", this.props.context.openerTabId),
+        this.passkeyServiceWorkerService.getTabPendingRequests(this.props.context.openerTabId),
       ]);
       this.setState({ isReady: true, activeTabUrl, pendingPasskeyRequests });
     } catch (error) {
@@ -92,7 +109,7 @@ class UsePasskeyOnThisPage extends React.Component {
     }
     this.setState({ isProcessing: true, error: null });
     try {
-      await this.props.context.port.request("passbolt.passkey.authenticate", request.id, this.props.resource.id);
+      await this.passkeyServiceWorkerService.authenticate(request.id, this.props.resource.id);
       await this.props.context.closeWindow();
     } catch (error) {
       if (error?.name !== "UserAbortsOperationError") {
@@ -126,7 +143,7 @@ class UsePasskeyOnThisPage extends React.Component {
           {this.state.isProcessing ? <SpinnerSVG /> : <Trans>Use on this page</Trans>}
         </a>
         {!isEnabled && (
-          <p className="use-passkey-hint">
+          <p className="hint">
             {this.state.pendingPasskeyRequests.length > 0 ? (
               <Trans>This page asks for a different passkey.</Trans>
             ) : (
@@ -140,10 +157,10 @@ class UsePasskeyOnThisPage extends React.Component {
   }
 }
 
-UsePasskeyOnThisPage.propTypes = {
+ResourceViewPageUseOnThisPage.propTypes = {
   context: PropTypes.any, // The application context
   resource: PropTypes.object.isRequired, // The passkey resource
   t: PropTypes.func, // The translation function
 };
 
-export default withAppContext(withTranslation("common")(UsePasskeyOnThisPage));
+export default withAppContext(withTranslation("common")(ResourceViewPageUseOnThisPage));

@@ -9,7 +9,7 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 import React, { Component } from "react";
 import PropTypes from "prop-types";
@@ -27,16 +27,35 @@ import { PASSKEY_VERIFICATION_STRICT } from "../../../../shared/constants/passke
  * Lets the user change how passbolt verifies passkey requests requiring user verification.
  */
 class DisplayUserPasskeySettings extends Component {
+  /**
+   * Default constructor
+   * @param props Component props
+   */
   constructor(props) {
     super(props);
-    this.state = {
+    this.state = this.defaultState;
+    this.passkeyVerificationPreferenceServiceWorkerService = new PasskeyVerificationPreferenceServiceWorkerService(
+      props.context.port,
+    );
+    this.bindCallbacks();
+  }
+
+  /**
+   * Returns the component default state
+   * @returns {object}
+   */
+  get defaultState() {
+    return {
       value: PASSKEY_VERIFICATION_STRICT, // The selected preference, strict until the user chose
       loading: true, // True while the saved preference loads
       processing: false, // True while saving
     };
-    this.passkeyVerificationPreferenceServiceWorkerService = new PasskeyVerificationPreferenceServiceWorkerService(
-      props.context.port,
-    );
+  }
+
+  /**
+   * Bind callbacks methods
+   */
+  bindCallbacks() {
     this.handleChange = this.handleChange.bind(this);
     this.handleSubmit = this.handleSubmit.bind(this);
   }
@@ -95,6 +114,10 @@ class DisplayUserPasskeySettings extends Component {
     }
   }
 
+  /**
+   * Render the component
+   * @returns {JSX}
+   */
   render() {
     return (
       <>

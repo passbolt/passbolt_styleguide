@@ -9,18 +9,18 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 import React from "react";
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MockTranslationProvider from "../../../react-extension/test/mock/components/Internationalisation/MockTranslationProvider";
-import UsePasskeyOnThisPage from "./UsePasskeyOnThisPage";
+import ResourceViewPageUseOnThisPage from "./ResourceViewPageUseOnThisPage";
 
 /**
- * The UsePasskeyOnThisPage component represented as a page
+ * The ResourceViewPageUseOnThisPage component represented as a page
  */
-export default class UsePasskeyOnThisPagePage {
+export default class ResourceViewPageUseOnThisPagePage {
   /**
    * Default constructor
    * @param props Props to attach
@@ -28,7 +28,7 @@ export default class UsePasskeyOnThisPagePage {
   constructor(props) {
     this._page = render(
       <MockTranslationProvider>
-        <UsePasskeyOnThisPage {...props} />
+        <ResourceViewPageUseOnThisPage {...props} />
       </MockTranslationProvider>,
     );
     this.user = userEvent.setup();
@@ -52,7 +52,7 @@ export default class UsePasskeyOnThisPagePage {
    * Returns the hint telling why the button is disabled
    */
   get hint() {
-    return this._page.container.querySelector(".use-passkey-hint");
+    return this._page.container.querySelector(".hint");
   }
 
   /**

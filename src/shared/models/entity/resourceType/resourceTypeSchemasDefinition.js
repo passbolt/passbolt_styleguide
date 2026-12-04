@@ -1,4 +1,5 @@
 import { ICON_TYPE_KEEPASS_ICON_SET, ICON_TYPE_PASSBOLT_ICON_SET } from "../resource/metadata/IconEntity";
+import { PASSKEY_BASE64URL_PATTERN, PASSKEY_RP_ID_HOST_PATTERN } from "../../../constants/passkey.const";
 
 /**
  * Passbolt ~ Open source password manager for teams
@@ -25,10 +26,6 @@ export const RESOURCE_TYPE_V5_CUSTOM_FIELDS_SLUG = "v5-custom-fields";
 export const RESOURCE_TYPE_V5_STANDALONE_NOTE_SLUG = "v5-note";
 export const RESOURCE_TYPE_V5_STANDALONE_PIN_CODE_SLUG = "v5-pin-code";
 export const RESOURCE_TYPE_V5_PASSKEY_SLUG = "v5-passkey";
-
-// Patterns of the v5-passkey definition, as in the API SlugDefinition.
-const BASE64URL_PATTERN = "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$";
-const RP_ID_HOST_PATTERN = "(?:[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?\\.)*[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?";
 
 // Plaintext secret schema for slug: "password-string"
 export const RESOURCE_TYPE_PASSWORD_STRING_LEGACY_DEFINITION_SCHEMA = {
@@ -733,19 +730,19 @@ const RESOURCE_TYPE_V5_PASSKEY_DEFINITION_SCHEMA = {
             type: "string",
             minLength: 1,
             maxLength: 253,
-            pattern: `^${RP_ID_HOST_PATTERN}$`,
+            pattern: `^${PASSKEY_RP_ID_HOST_PATTERN}$`,
           },
           credential_id: {
             type: "string",
             minLength: 22,
             maxLength: 1364,
-            pattern: BASE64URL_PATTERN,
+            pattern: PASSKEY_BASE64URL_PATTERN,
           },
           user_handle: {
             type: "string",
             minLength: 2,
             maxLength: 86,
-            pattern: BASE64URL_PATTERN,
+            pattern: PASSKEY_BASE64URL_PATTERN,
           },
           prf_support: {
             type: "boolean",
@@ -811,13 +808,13 @@ const RESOURCE_TYPE_V5_PASSKEY_DEFINITION_SCHEMA = {
             type: "string",
             minLength: 1,
             maxLength: 253,
-            pattern: `^${RP_ID_HOST_PATTERN}$`,
+            pattern: `^${PASSKEY_RP_ID_HOST_PATTERN}$`,
           },
           credential_id: {
             type: "string",
             minLength: 22,
             maxLength: 1364,
-            pattern: BASE64URL_PATTERN,
+            pattern: PASSKEY_BASE64URL_PATTERN,
           },
           algorithm: {
             type: "integer",
@@ -827,7 +824,7 @@ const RESOURCE_TYPE_V5_PASSKEY_DEFINITION_SCHEMA = {
             type: "string",
             minLength: 90,
             maxLength: 256,
-            pattern: BASE64URL_PATTERN,
+            pattern: PASSKEY_BASE64URL_PATTERN,
           },
           user_display_name: {
             type: "string",
@@ -846,13 +843,13 @@ const RESOURCE_TYPE_V5_PASSKEY_DEFINITION_SCHEMA = {
                 type: "string",
                 minLength: 43,
                 maxLength: 43,
-                pattern: BASE64URL_PATTERN,
+                pattern: PASSKEY_BASE64URL_PATTERN,
               },
               cred_without_uv: {
                 type: "string",
                 minLength: 43,
                 maxLength: 43,
-                pattern: BASE64URL_PATTERN,
+                pattern: PASSKEY_BASE64URL_PATTERN,
               },
             },
           },

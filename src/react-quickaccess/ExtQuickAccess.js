@@ -48,6 +48,13 @@ import QuickAccessServerUnavailable from "./components/QuickAccessServerUnavaila
 import QuickAccessOfflineFooter from "./components/Offline/QuickAccessOfflineFooter";
 import OfflineLoginPage from "./components/Offline/OfflineLoginPage";
 import OfflineFooterDetailsPage from "./components/Offline/OfflineFooterDetailsPage";
+import {
+  PASSKEY_CEREMONY_CREATE,
+  PASSKEY_CEREMONY_GET,
+  PASSKEY_PROMPT_PURPOSE_UNLOCK,
+  PASSKEY_PROMPT_PURPOSE_VERIFY,
+  PASSKEY_PROMPT_PURPOSE_VERIFY_ORGANISATION,
+} from "../shared/constants/passkey.const";
 
 const SEARCH_VISIBLE_ROUTES = [
   "/webAccessibleResources/quickaccess/home",
@@ -298,6 +305,7 @@ class ExtQuickAccess extends React.Component {
             account={this.state.account}
             openerTabId={this.props.openerTabId}
             passwordDraftId={this.props.passwordDraftId}
+            bootstrapRequestId={this.props.bootstrapRequestId}
             bootstrapFeature={this.props.bootstrapFeature}
             detached={this.props.detached}
           >
@@ -432,13 +440,11 @@ class ExtQuickAccess extends React.Component {
                                           exact
                                           path="/webAccessibleResources/quickaccess/passkeys/create"
                                           component={PasskeyCreatePage}
-                                          requestId={this.props.bootstrapRequestId}
                                         />
                                         <PrivateRoute
                                           exact
                                           path="/webAccessibleResources/quickaccess/passkeys/get"
                                           component={PasskeySelectPage}
-                                          requestId={this.props.bootstrapRequestId}
                                         />
                                         <PrivateRoute
                                           path="/webAccessibleResources/quickaccess/resources/view/:id"
@@ -500,9 +506,13 @@ ExtQuickAccess.propTypes = {
   bootstrapFeature: PropTypes.string,
   bootstrapRequestId: PropTypes.string,
   bootstrapPasskeyPrompt: PropTypes.shape({
-    purpose: PropTypes.string,
-    ceremony: PropTypes.string,
-  }), // The passkey prompt a detached QuickAccess opens on
+    purpose: PropTypes.oneOf([
+      PASSKEY_PROMPT_PURPOSE_VERIFY,
+      PASSKEY_PROMPT_PURPOSE_VERIFY_ORGANISATION,
+      PASSKEY_PROMPT_PURPOSE_UNLOCK,
+    ]),
+    ceremony: PropTypes.oneOf([PASSKEY_CEREMONY_CREATE, PASSKEY_CEREMONY_GET]),
+  }), // The passkey prompt or choice screen a detached QuickAccess opens on
   openerTabId: PropTypes.string,
   passwordDraftId: PropTypes.string,
   detached: PropTypes.bool,

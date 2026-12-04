@@ -9,17 +9,14 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 import SecretDataEntity, { SECRET_DATA_OBJECT_TYPE } from "./secretDataEntity";
 import { RESOURCE_TYPE_V5_PASSKEY_SLUG } from "../resourceType/resourceTypeSchemasDefinition";
 import PasskeySecretEntity from "../passkey/passkeySecretEntity";
 import assertString from "validator/es/lib/util/assertString";
-import EntityValidationError from "../abstract/entityValidationError";
 
 const PASSKEY_USERNAME_MAX_LENGTH = 255;
-const PASSKEY_PROPERTIES = ["rp_id", "credential_id", "algorithm", "private_key", "user_display_name"];
-const HMAC_CREDENTIALS_PROPERTIES = ["algorithm", "cred_with_uv", "cred_without_uv"];
 
 class SecretDataV5PasskeyEntity extends SecretDataEntity {
   /**
@@ -62,11 +59,7 @@ class SecretDataV5PasskeyEntity extends SecretDataEntity {
    * @throws {EntityValidationError} If the passkey is null.
    */
   validateBuildRules() {
-    if (this._props.passkey === null) {
-      const error = new EntityValidationError();
-      error.addError("passkey", "type", "The passkey is not a valid object.");
-      throw error;
-    }
+    this.assertAssociationIsNotNull("passkey");
   }
 
   /**
@@ -100,13 +93,15 @@ class SecretDataV5PasskeyEntity extends SecretDataEntity {
    * @returns {boolean}
    */
   areSecretsDifferent(secretDto) {
-    const passkey = this._passkey.toDto();
+    const passkey = this._passkey?.toDto();
     const otherPasskey = secretDto?.passkey;
+    const { hmac_credentials: hmacCredentialsSchema, ...passkeyProperties } =
+      PasskeySecretEntity.getSchema().properties;
     return (
       this._props.username !== secretDto?.username ||
-      PASSKEY_PROPERTIES.some((prop) => passkey[prop] !== otherPasskey?.[prop]) ||
-      HMAC_CREDENTIALS_PROPERTIES.some(
-        (prop) => passkey.hmac_credentials?.[prop] !== otherPasskey?.hmac_credentials?.[prop],
+      Object.keys(passkeyProperties).some((prop) => passkey?.[prop] !== otherPasskey?.[prop]) ||
+      Object.keys(hmacCredentialsSchema.properties).some(
+        (prop) => passkey?.hmac_credentials?.[prop] !== otherPasskey?.hmac_credentials?.[prop],
       )
     );
   }
@@ -146,18 +141,18 @@ class SecretDataV5PasskeyEntity extends SecretDataEntity {
 
   /**
    * Get the relying party id
-   * @returns {string}
+   * @returns {string|null}
    */
   get rpId() {
-    return this._passkey.rpId;
+    return this._passkey?.rpId ?? null;
   }
 
   /**
    * Get the credential id
-   * @returns {string} base64url
+   * @returns {string|null} base64url
    */
   get credentialId() {
-    return this._passkey.credentialId;
+    return this._passkey?.credentialId ?? null;
   }
 
   /**
@@ -165,23 +160,23 @@ class SecretDataV5PasskeyEntity extends SecretDataEntity {
    * @returns {string|null}
    */
   get userDisplayName() {
-    return this._passkey.userDisplayName;
+    return this._passkey?.userDisplayName ?? null;
   }
 
   /**
    * Get the COSE algorithm identifier
-   * @returns {number}
+   * @returns {number|null}
    */
   get algorithm() {
-    return this._passkey.algorithm;
+    return this._passkey?.algorithm ?? null;
   }
 
   /**
    * Get the private key
-   * @returns {string} base64url PKCS#8
+   * @returns {string|null} base64url PKCS#8
    */
   get privateKey() {
-    return this._passkey.privateKey;
+    return this._passkey?.privateKey ?? null;
   }
 
   /**
@@ -189,7 +184,7 @@ class SecretDataV5PasskeyEntity extends SecretDataEntity {
    * @returns {PasskeyHmacCredentialsEntity|null}
    */
   get hmacCredentials() {
-    return this._passkey.hmacCredentials;
+    return this._passkey?.hmacCredentials ?? null;
   }
 }
 

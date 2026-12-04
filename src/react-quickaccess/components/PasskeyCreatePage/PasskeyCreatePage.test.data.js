@@ -9,7 +9,7 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 import { defaultAppContext } from "../../contexts/AppContext.test.data";
 
@@ -33,8 +33,11 @@ export const defaultPasskeyCreateRequestDto = (data = {}) => ({
  */
 export function defaultProps(data = {}) {
   return {
-    context: defaultAppContext({ setWindowBlurBehaviour: jest.fn(), shouldCloseAtWindowBlur: true }),
-    requestId: "d57c10f5-639d-5160-9c81-8a0c6c4ec856",
+    context: defaultAppContext({
+      setWindowBlurBehaviour: jest.fn(),
+      shouldCloseAtWindowBlur: true,
+      bootstrapRequestId: "d57c10f5-639d-5160-9c81-8a0c6c4ec856",
+    }),
     ...data,
   };
 }

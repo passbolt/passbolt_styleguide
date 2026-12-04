@@ -9,17 +9,17 @@
  * @copyright     Copyright (c) Passbolt SA (https://www.passbolt.com)
  * @license       https://opensource.org/licenses/AGPL-3.0 AGPL License
  * @link          https://www.passbolt.com Passbolt(tm)
- * @since         5.18.0
+ * @since         5.19.0
  */
 import { waitForTrue } from "../../../../test/utils/waitFor";
-import UsePasskeyOnThisPagePage from "./UsePasskeyOnThisPage.test.page";
-import { defaultProps, defaultTabPendingPasskeyRequestDto, mockTab } from "./UsePasskeyOnThisPage.test.data";
+import ResourceViewPageUseOnThisPagePage from "./ResourceViewPageUseOnThisPage.test.page";
+import { defaultProps, defaultTabPendingPasskeyRequestDto, mockTab } from "./ResourceViewPageUseOnThisPage.test.data";
 
 beforeEach(() => {
   jest.clearAllMocks();
 });
 
-describe("UsePasskeyOnThisPage", () => {
+describe("ResourceViewPageUseOnThisPage", () => {
   it("should sign in with the passkey a sign-in of the page waits for, then close QuickAccess", async () => {
     expect.assertions(5);
     const props = defaultProps();
@@ -29,7 +29,7 @@ describe("UsePasskeyOnThisPage", () => {
       expect(pendingRequestId).toStrictEqual(pendingRequest.id);
       expect(resourceId).toStrictEqual(props.resource.id);
     });
-    const page = new UsePasskeyOnThisPagePage(props);
+    const page = new ResourceViewPageUseOnThisPagePage(props);
     await waitForTrue(() => page.useButton);
     expect(page.isUseButtonDisabled).toBe(false);
     expect(page.hint).toBeNull();
@@ -42,7 +42,7 @@ describe("UsePasskeyOnThisPage", () => {
     expect.assertions(2);
     const props = defaultProps();
     mockTab(props.context, "https://example.com/login");
-    const page = new UsePasskeyOnThisPagePage(props);
+    const page = new ResourceViewPageUseOnThisPagePage(props);
     await waitForTrue(() => page.useButton);
     expect(page.isUseButtonDisabled).toBe(true);
     expect(page.hint.textContent).toStrictEqual(
@@ -55,7 +55,7 @@ describe("UsePasskeyOnThisPage", () => {
     const props = defaultProps();
     mockTab(props.context, "https://example.com/login", [defaultTabPendingPasskeyRequestDto()]);
     props.context.port.addRequestListener("passbolt.passkey.authenticate", jest.fn());
-    const page = new UsePasskeyOnThisPagePage(props);
+    const page = new ResourceViewPageUseOnThisPagePage(props);
     await waitForTrue(() => page.useButton);
     expect(page.hint.textContent).toStrictEqual("This page asks for a different passkey.");
     await page.clickUseButton();
@@ -68,7 +68,7 @@ describe("UsePasskeyOnThisPage", () => {
     const props = defaultProps();
     mockTab(props.context, "https://other.com/");
     jest.spyOn(props.context.port, "request");
-    const page = new UsePasskeyOnThisPagePage(props);
+    const page = new ResourceViewPageUseOnThisPagePage(props);
     await waitForTrue(() => props.context.port.request.mock.calls.length === 2);
     // The port answers on the next timer tick.
     await new Promise((resolve) => setTimeout(resolve, 10));
@@ -84,7 +84,7 @@ describe("UsePasskeyOnThisPage", () => {
     props.context.port.addRequestListener("passbolt.passkey.authenticate", () => {
       throw { name: "UserAbortsOperationError" };
     });
-    const page = new UsePasskeyOnThisPagePage(props);
+    const page = new ResourceViewPageUseOnThisPagePage(props);
     await waitForTrue(() => page.useButton);
     await page.clickUseButton();
     await waitForTrue(() => !page.isUseButtonDisabled);
@@ -103,7 +103,7 @@ describe("UsePasskeyOnThisPage", () => {
       throw new Error("The passkey could not sign.");
     });
     jest.spyOn(console, "error").mockImplementation(() => {});
-    const page = new UsePasskeyOnThisPagePage(props);
+    const page = new ResourceViewPageUseOnThisPagePage(props);
     await waitForTrue(() => page.useButton);
     await page.clickUseButton();
     await waitForTrue(() => page.errorMessage);

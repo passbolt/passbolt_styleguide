@@ -12,7 +12,6 @@
  * @since         5.19.0
  */
 
-import { defaultAppContext } from "../../../contexts/ExtAppContext.test.data";
 import ResourceFormEntity from "../../../../shared/models/entity/resource/resourceFormEntity";
 import { defaultResourceFormDto } from "../../../../shared/models/entity/resource/resourceFormEntity.test.data";
 import { resourcePasskeyDto } from "../../../../shared/models/entity/resource/resourceEntity.test.data";
@@ -20,6 +19,7 @@ import ResourceTypesCollection from "../../../../shared/models/entity/resourceTy
 import { resourceTypesCollectionDto } from "../../../../shared/models/entity/resourceType/resourceTypesCollection.test.data";
 import { TEST_RESOURCE_TYPE_V5_PASSKEY } from "../../../../shared/models/entity/resourceType/resourceTypeEntity.test.data";
 import { defaultSecretDataV5PasskeyDto } from "../../../../shared/models/entity/secretData/secretDataV5PasskeyEntity.test.data";
+import { defaultPasskeyMetadataDto } from "../../../../shared/models/entity/passkey/passkeyMetadataEntity.test.data";
 
 /**
  * Build a passkey resource form DTO.
@@ -41,11 +41,11 @@ function passkeyResourceFormDto(metadata = {}) {
 
 /**
  * Default props
- * @returns {{context: object, resource: object}}
+ * @param {object} data The props to override.
+ * @returns {{resource: object}}
  */
 export function defaultProps(data = {}) {
   const defaultData = {
-    context: defaultAppContext(),
     resource: passkeyResourceFormDto(),
   };
   return Object.assign(defaultData, data);
@@ -53,16 +53,10 @@ export function defaultProps(data = {}) {
 
 /**
  * Props with a passkey not supporting PRF
- * @returns {{context: object, resource: object}}
+ * @param {object} data The props to override.
+ * @returns {{resource: object}}
  */
 export function withoutPrfSupportProps(data = {}) {
-  const resource = passkeyResourceFormDto(data);
-  resource.metadata.passkey.prf_support = false;
-
-  const defaultData = defaultProps({
-    ...data,
-    resource: resource,
-  });
-
-  return defaultData;
+  const resource = passkeyResourceFormDto({ passkey: defaultPasskeyMetadataDto({ prf_support: false }) });
+  return defaultProps({ resource, ...data });
 }

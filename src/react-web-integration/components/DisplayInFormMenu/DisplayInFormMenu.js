@@ -74,6 +74,10 @@ class DisplayInFormMenu extends React.Component {
   }
 
   componentWillUnmount() {
+    this.props.context.port.removeListener(
+      "passbolt.passkey.conditional-request-changed",
+      this.handlePasskeyRequestChangedEvent,
+    );
     document.removeEventListener("click", this.handleInFormMenuClickEvent, { capture: true });
   }
 
@@ -392,8 +396,7 @@ class DisplayInFormMenu extends React.Component {
    * Whenever the display configuration of the menu is received
    */
   async handleDisplayConfigurationReceivedEvent() {
-    const configuration = await this.props.context.port.request("passbolt.in-form-menu.init");
-    this.setState({ configuration });
+    await this.loadConfiguration();
     if (!this.isPasswordFilled) {
       // Pre-generate the password
       this.generateSecret();
@@ -404,6 +407,14 @@ class DisplayInFormMenu extends React.Component {
    * Whenever the passkey request of the page comes or goes: show its passkeys, or drop them.
    */
   async handlePasskeyRequestChangedEvent() {
+    await this.loadConfiguration();
+  }
+
+  /**
+   * Load the display configuration of the menu: the field, its suggested resources and passkeys.
+   * @returns {Promise<void>}
+   */
+  async loadConfiguration() {
     const configuration = await this.props.context.port.request("passbolt.in-form-menu.init");
     this.setState({ configuration });
   }

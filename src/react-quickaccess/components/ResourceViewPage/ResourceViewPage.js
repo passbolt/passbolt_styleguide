@@ -35,7 +35,7 @@ import ResourceViewPagePinCode from "./ResourceViewPagePinCode";
 import ResourceViewPageNote from "./ResourceViewPageNote";
 import ResourceViewPageCustomFields from "./ResourceViewPageCustomFields";
 import ResourceViewPageUris from "./ResourceViewPageUris";
-import UsePasskeyOnThisPage from "../UsePasskeyOnThisPage/UsePasskeyOnThisPage";
+import ResourceViewPageUseOnThisPage from "./ResourceViewPageUseOnThisPage";
 import { CLIPBOARD_TEMPORARY_CONTENT_FLUSH_DELAY_IN_SECOND, COPY_STATUSES, SECRET_KEYS } from "./secretState";
 
 /**
@@ -652,7 +652,7 @@ class ResourceViewPage extends React.Component {
             </a>
           )}
           {this.isPasskeyResources && this.props.context.siteSettings.isPasskeyInterceptionEnabled && (
-            <UsePasskeyOnThisPage resource={this.state.resource} />
+            <ResourceViewPageUseOnThisPage resource={this.state.resource} />
           )}
           {this.state.error && <div className="error-message">{this.state.error}</div>}
         </div>
