@@ -17,7 +17,7 @@
  */
 
 import SelectResourceFormPage from "./SelectResourceForm.test.page";
-import { defaultProps } from "./SelectResourceForm.test.data";
+import { defaultPasskeyProps, defaultProps } from "./SelectResourceForm.test.data";
 import { waitFor } from "@testing-library/dom";
 import { ResourceEditCreateFormEnumerationTypes } from "../../../../shared/models/resource/ResourceEditCreateFormEnumerationTypes";
 import { defaultResourceFormDto } from "../../../../shared/models/entity/resource/resourceFormEntity.test.data";
@@ -28,6 +28,7 @@ import {
   resourceTypeV5CustomFieldsDto,
   resourceTypeV5DefaultDto,
   resourceTypeV5DefaultTotpDto,
+  resourceTypeV5PasskeyDto,
   resourceTypeV5PasswordStringDto,
   resourceTypeV5StandaloneNoteDto,
   resourceTypeV5StandalonePinCodeDto,
@@ -257,6 +258,15 @@ describe("SelectResourceForm", () => {
       expect(page.sectionItemSelected.textContent).toStrictEqual("Pin code");
     });
 
+    it("As LU the resource secret section passkey should be selected.", async () => {
+      expect.assertions(1);
+      const props = defaultPasskeyProps();
+      page = new SelectResourceFormPage(props);
+      await waitFor(() => {});
+
+      expect(page.sectionItemSelected.textContent).toStrictEqual("Passkey");
+    });
+
     it("As LU I do not see the resource uris for a v5 standalone pin code.", async () => {
       expect.assertions(1);
       const props = defaultProps({
@@ -283,6 +293,7 @@ describe("SelectResourceForm", () => {
       { name: "v5 totp", dto: resourceTypeV5TotpDto },
       { name: "v5 custom fields", dto: resourceTypeV5CustomFieldsDto },
       { name: "v5 standalone note", dto: resourceTypeV5StandaloneNoteDto },
+      { name: "v5 passkey", dto: resourceTypeV5PasskeyDto },
     ])("As LU I can see the resource uris metadata for a $name resource type.", async ({ dto }) => {
       expect.assertions(1);
       const props = defaultProps({
@@ -362,6 +373,22 @@ describe("SelectResourceForm", () => {
       expect(props.onSelectForm).toHaveBeenCalledWith(
         expect.any(Object),
         ResourceEditCreateFormEnumerationTypes.APPEARANCE,
+      );
+    });
+
+    it("As LU I can select the resource passkey section from a description lead.", async () => {
+      expect.assertions(2);
+      const props = defaultPasskeyProps({ resourceFormSelected: ResourceEditCreateFormEnumerationTypes.DESCRIPTION });
+      page = new SelectResourceFormPage(props);
+      await waitFor(() => {});
+
+      expect(page.sectionItemSelected.textContent).toStrictEqual("Description");
+
+      await page.click(page.getSectionItem(1));
+
+      expect(props.onSelectForm).toHaveBeenCalledWith(
+        expect.any(Object),
+        ResourceEditCreateFormEnumerationTypes.PASSKEY,
       );
     });
   });
@@ -557,6 +584,15 @@ describe("SelectResourceForm", () => {
       await waitFor(() => {});
 
       expect(page.addSecretPinCode).toBeNull();
+      expect(page.addSecret.hasAttribute("disabled")).toBeTruthy();
+    });
+
+    it("As LU I cannot add any secret to a passkey.", async () => {
+      expect.assertions(1);
+      const props = defaultPasskeyProps();
+      page = new SelectResourceFormPage(props);
+      await waitFor(() => {});
+
       expect(page.addSecret.hasAttribute("disabled")).toBeTruthy();
     });
   });
@@ -1068,6 +1104,19 @@ describe("SelectResourceForm", () => {
       expect(page.addSecret.hasAttribute("disabled")).toBeTruthy();
       expect(page.deleteSecretPinCode.hasAttribute("disabled")).toBeTruthy();
       expect(page.deleteSecretNote.hasAttribute("disabled")).toBeTruthy();
+    });
+
+    it("As LU I can see the select form disabled for a passkey.", async () => {
+      expect.assertions(5);
+
+      const props = defaultPasskeyProps({ disabled: true });
+      page = new SelectResourceFormPage(props);
+
+      expect(page.addSecret.hasAttribute("disabled")).toBeTruthy();
+      expect(page.getSectionItem(1).hasAttribute("disabled")).toBeTruthy();
+      expect(page.getSectionItem(2).hasAttribute("disabled")).toBeTruthy();
+      expect(page.getSectionItem(3).hasAttribute("disabled")).toBeTruthy();
+      expect(page.getSectionItem(4).hasAttribute("disabled")).toBeTruthy();
     });
   });
 });

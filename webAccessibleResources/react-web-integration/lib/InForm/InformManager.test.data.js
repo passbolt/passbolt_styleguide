@@ -26,6 +26,16 @@ export const domElementLoginWithNameAttributeUsername = `
 </div>`;
 
 /**
+ * Create a login form whose username and password fields ask for a passkey through their autocomplete attribute.
+ * @type {string}
+ */
+export const domElementLoginWithWebauthnAutocomplete = `
+<div>
+  <input type="text" name="username" autocomplete="username webauthn"/>
+  <input type="password" autocomplete="current-password webauthn"/>
+</div>`;
+
+/**
  * Create a login form (username + password) wrapped inside a dialog element.
  * @type {string}
  */

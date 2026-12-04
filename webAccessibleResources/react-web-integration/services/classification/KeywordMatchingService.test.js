@@ -183,6 +183,13 @@ describe("KeywordMatchingService", () => {
       expect(KeywordMatchingService.roleFromAutocomplete("name")).toBeNull();
     });
 
+    it("should give no role to the webauthn token alone and keep the role of the token it sits with", () => {
+      expect.assertions(2);
+
+      expect(KeywordMatchingService.roleFromAutocomplete("webauthn")).toBeNull();
+      expect(KeywordMatchingService.roleFromAutocomplete("current-password webauthn")).toBe(FieldRole.CURRENT_PASSWORD);
+    });
+
     it("should map the non-spec but widespread 'password' token to the generic PASSWORD role", () => {
       expect.assertions(1);
 

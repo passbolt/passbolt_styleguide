@@ -21,11 +21,32 @@ import DeleteSVG from "../../../../img/svg/delete.svg";
 import AddSVG from "../../../../img/svg/add.svg";
 
 const URIS_LIMIT = 20;
+// The warnings updated once the uri input loses the focus, not while the user is typing the uri.
+const WARNING_RULES_UPDATED_ON_BLUR = ["rpId"];
 
 class AddResourceUris extends Component {
   constructor(props) {
     super(props);
+    this.state = {
+      warningsUpdatedOnBlur: props.warnings, // The warnings at the initialisation or when an uri input lost the focus
+      urisLength: props.resource?.metadata?.uris?.length, // The number of uris the warnings updated on blur refer to
+    };
     this.bindCallbacks();
+  }
+
+  /**
+   * Update the warnings updated on blur when an uri is added or deleted, as it shifts the uris indexes they refer to.
+   * The number of uris is compared with the state, the uris array of the previous props being updated in place.
+   * @param {object} props The props
+   * @param {object} state The state
+   * @returns {object|null}
+   */
+  static getDerivedStateFromProps(props, state) {
+    const urisLength = props.resource?.metadata?.uris?.length;
+    if (urisLength !== state.urisLength) {
+      return { warningsUpdatedOnBlur: props.warnings, urisLength };
+    }
+    return null;
   }
 
   /**
@@ -43,6 +64,7 @@ class AddResourceUris extends Component {
     this.handleInputChange = this.handleInputChange.bind(this);
     this.handleAddUriClick = this.handleAddUriClick.bind(this);
     this.handleDeleteUriClick = this.handleDeleteUriClick.bind(this);
+    this.handleUriBlur = this.handleUriBlur.bind(this);
   }
 
   /**
@@ -53,6 +75,13 @@ class AddResourceUris extends Component {
     if (this.props.onChange) {
       this.props.onChange(event);
     }
+  }
+
+  /**
+   * Handle an uri input losing the focus: update the warnings updated on blur.
+   */
+  handleUriBlur() {
+    this.setState({ warningsUpdatedOnBlur: this.props.warnings });
   }
 
   /**
@@ -130,6 +159,79 @@ class AddResourceUris extends Component {
     return this.props.errors?.details?.metadata?.details?.[propArrayName]?.[propsArrayIndex]?.maxLength;
   }
 
+  /**
+   * Get the rules of the warnings to display for a property.
+   * The warnings updated on blur do not change while an uri is typed.
+   * @param {string} property The warnings property.
+   * @returns {Array<string>}
+   */
+  getDisplayedWarningRules(property) {
+    const rules = Object.keys(this.props.warnings?.getError(property) || {});
+    const rulesUpdatedOnBlur = Object.keys(this.state.warningsUpdatedOnBlur?.getError(property) || {});
+    return [
+      ...rules.filter((rule) => !WARNING_RULES_UPDATED_ON_BLUR.includes(rule)),
+      ...rulesUpdatedOnBlur.filter((rule) => WARNING_RULES_UPDATED_ON_BLUR.includes(rule)),
+    ];
+  }
+
+  /**
+   * Get the translated warnings of an uri.
+   * The maximum length warning is not returned if the maximum length error is displayed.
+   * @param {number} index The index of the uri.
+   * @returns {Array<string>}
+   */
+  getUriWarningMessages(index) {
+    return this.getDisplayedWarningRules(`metadata.uris.${index}`)
+      .filter((rule) => rule !== "maxLength" || !this.isMaxLengthError(`uris.${index}`))
+      .map((rule) => this.getUriWarningMessage(rule))
+      .filter(Boolean);
+  }
+
+  /**
+   * Get the translated message of a warning of an uri.
+   * @param {string} rule The rule of the warning.
+   * @returns {string|null}
+   */
+  getUriWarningMessage(rule) {
+    switch (rule) {
+      case "maxLength":
+        return this.translate("this is the maximum size for this field, make sure your data was not truncated.");
+      case "rpId":
+        return this.translate("this URI does not match the passkey domain {{rpId}}.", {
+          rpId: this.props.resource?.metadata?.passkey?.rp_id,
+        });
+      default:
+        return null;
+    }
+  }
+
+  /**
+   * Get the translated warnings of the uris as a whole.
+   * @returns {Array<string>}
+   */
+  get urisWarningMessages() {
+    return this.getDisplayedWarningRules("metadata.uris")
+      .map((rule) => this.getUrisWarningMessage(rule))
+      .filter(Boolean);
+  }
+
+  /**
+   * Get the translated message of a warning of the uris as a whole.
+   * @param {string} rule The rule of the warning.
+   * @returns {string|null}
+   */
+  getUrisWarningMessage(rule) {
+    switch (rule) {
+      case "rpId":
+        return this.translate(
+          "Some URIs do not match the passkey domain {{rpId}}, the passkey will probably not be usable on them.",
+          { rpId: this.props.resource?.metadata?.passkey?.rp_id },
+        );
+      default:
+        return null;
+    }
+  }
+
   /*
    * =============================================================
    *  Render view
@@ -160,20 +262,21 @@ class AddResourceUris extends Component {
                 placeholder={this.translate("URI")}
                 value={this.props.resource?.metadata?.uris?.[0]}
                 onChange={this.handleInputChange}
+                onBlur={this.handleUriBlur}
               />
               {this.isMaxLengthError("uris.0") && (
                 <div className="main-uri error-message">
                   <Trans>This is the maximum size for this field, make sure your data was not truncated.</Trans>
                 </div>
               )}
-              {this.isMaxLengthWarnings("uris.0", "metadata") && (
-                <div className="main-uri warning-message">
+              {this.getUriWarningMessages(0).map((message) => (
+                <div key={message} className="main-uri warning-message">
                   <strong>
                     <Trans>Warning:</Trans>
                   </strong>{" "}
-                  <Trans>this is the maximum size for this field, make sure your data was not truncated.</Trans>
+                  {message}
                 </div>
-              )}
+              ))}
             </div>
             <div className={`input text ${this.props.disabled ? "disabled" : ""}`}>
               <label htmlFor={`resource-additional-uri-${this.hasMultipleUris ? this.additionalUris.length : ""}`}>
@@ -182,8 +285,8 @@ class AddResourceUris extends Component {
               </label>
               {this.hasMultipleUris &&
                 this.additionalUris.map((uri, index) => (
-                  <>
-                    <div key={index} className="additional-uri-wrapper">
+                  <Fragment key={index}>
+                    <div className="additional-uri-wrapper">
                       <input
                         id={`resource-additional-uri-${index + 1}`}
                         autoFocus={index + 1 === this.additionalUris.length}
@@ -195,6 +298,7 @@ class AddResourceUris extends Component {
                         placeholder={this.translate("URI")}
                         value={this.props.resource.metadata.uris[index + 1]}
                         onChange={this.handleInputChange}
+                        onBlur={this.handleUriBlur}
                       />
                       <button
                         type="button"
@@ -210,15 +314,15 @@ class AddResourceUris extends Component {
                         <Trans>This is the maximum size for this field, make sure your data was not truncated.</Trans>
                       </div>
                     )}
-                    {this.isMaxLengthWarnings(`uris.${index + 1}`, "metadata") && (
-                      <div className={`additional-uri-${index + 1} warning-message`}>
+                    {this.getUriWarningMessages(index + 1).map((message) => (
+                      <div key={message} className={`additional-uri-${index + 1} warning-message`}>
                         <strong>
                           <Trans>Warning:</Trans>
                         </strong>{" "}
-                        <Trans>this is the maximum size for this field, make sure your data was not truncated.</Trans>
+                        {message}
                       </div>
-                    )}
-                  </>
+                    ))}
+                  </Fragment>
                 ))}
             </div>
             <div className="uri-add">
@@ -231,6 +335,11 @@ class AddResourceUris extends Component {
             </div>
           </div>
         </div>
+        {this.urisWarningMessages.map((message) => (
+          <div key={message} className="uris warning message">
+            {message}
+          </div>
+        ))}
       </>
     );
   }

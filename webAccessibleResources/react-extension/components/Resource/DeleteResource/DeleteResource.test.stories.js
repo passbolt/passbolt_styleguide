@@ -3,6 +3,7 @@ import {
   defaultPropsMultipleResource,
   defaultPropsOneResource,
   defaultPropsOneResourceLongPassword,
+  propsWithSinglePasskeyResource,
 } from "./DeleteResource.test.data";
 
 export default {
@@ -20,4 +21,8 @@ export const MultiplePassword = {
 
 export const WithLongPassword = {
   args: defaultPropsOneResourceLongPassword(),
+};
+
+export const SinglePasskey = {
+  args: propsWithSinglePasskeyResource(),
 };

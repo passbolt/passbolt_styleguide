@@ -31,6 +31,7 @@ import LinkSVG from "../../../../img/svg/link.svg";
 import PaintBrushSVG from "../../../../img/svg/paintbrush.svg";
 import ArrowBigUpDashSVG from "../../../../img/svg/arrow_big_up_dash.svg";
 import DeleteSVG from "../../../../img/svg/delete.svg";
+import PasskeySVG from "../../../../img/svg/passkey.svg";
 import { ResourceEditCreateFormEnumerationTypes } from "../../../../shared/models/resource/ResourceEditCreateFormEnumerationTypes";
 import ResourceTypeEntity from "../../../../shared/models/entity/resourceType/resourceTypeEntity";
 import ResourceTypesCollection from "../../../../shared/models/entity/resourceType/resourceTypesCollection";
@@ -193,6 +194,14 @@ class SelectResourceForm extends Component {
   }
 
   /**
+   * Is the resource a passkey
+   * @returns {boolean}
+   */
+  get isResourcePasskey() {
+    return this.props.resourceType?.hasPasskey();
+  }
+
+  /**
    * Is resource has pin code
    * @returns {boolean}
    */
@@ -273,6 +282,7 @@ class SelectResourceForm extends Component {
    */
   get canAddSecretPassword() {
     return (
+      !this.isResourcePasskey &&
       !this.isResourceHasPinCode &&
       !this.isResourceHasPassword &&
       this.props.resourceTypes?.hasSomePasswordResourceTypes(this.props.resourceType?.version)
@@ -285,6 +295,7 @@ class SelectResourceForm extends Component {
    */
   get canAddSecretTotp() {
     return (
+      !this.isResourcePasskey &&
       !this.isResourceHasPinCode &&
       !this.isResourceHasTotp &&
       this.props.resourceTypes?.hasSomeTotpResourceTypes(this.props.resourceType?.version)
@@ -297,6 +308,7 @@ class SelectResourceForm extends Component {
    */
   get canAddSecretCustomFields() {
     return (
+      !this.isResourcePasskey &&
       !this.isResourceHasPinCode &&
       !this.isResourceHasCustomFields &&
       this.props.resourceTypes?.hasSomeCustomFieldsResourceTypes(this.props.resourceType?.version)
@@ -309,6 +321,7 @@ class SelectResourceForm extends Component {
    */
   get canAddSecretNote() {
     return (
+      !this.isResourcePasskey &&
       !this.isResourceHasNote &&
       !this.isResourceTypeV4PasswordString &&
       this.props.resourceTypes?.hasSomeNoteResourceTypes(this.props.resourceType?.version)
@@ -322,6 +335,7 @@ class SelectResourceForm extends Component {
    */
   get canAddSecretPinCode() {
     return (
+      !this.isResourcePasskey &&
       !this.isResourceHasMultipleSecret &&
       !this.isResourceHasPassword &&
       !this.isResourceHasCustomFields &&
@@ -593,6 +607,24 @@ class SelectResourceForm extends Component {
                       <DeleteSVG />
                     </button>
                   )}
+                </div>
+              )}
+              {this.isResourcePasskey && (
+                <div
+                  className={`section-content ${ResourceEditCreateFormEnumerationTypes.PASSKEY === this.selectedForm ? "selected" : ""}`}
+                >
+                  <button
+                    type="button"
+                    className="no-border"
+                    id="secret-passkey-tab"
+                    disabled={this.props.disabled}
+                    onClick={(event) => this.handleSelectForm(event, ResourceEditCreateFormEnumerationTypes.PASSKEY)}
+                  >
+                    <PasskeySVG />
+                    <span className="ellipsis">
+                      <Trans>Passkey</Trans>
+                    </span>
+                  </button>
                 </div>
               )}
             </>

@@ -17,7 +17,13 @@ import MockPort from "../../../react-extension/test/mock/MockPort";
 import DisplayInFormMenu from "./DisplayInFormMenu";
 import { defaultPasswordPoliciesDto } from "../../../shared/models/passwordPolicies/PasswordPoliciesDto.test.data";
 import { defaultAppContext } from "../../../react-extension/contexts/ExtAppContext.test.data";
-import { defaultProps, offlineSessionProps } from "./DisplayInformMenu.test.data";
+import {
+  defaultProps,
+  defaultSuggestedPasskeysDto,
+  offlineSessionProps,
+  TEST_PASSKEY_REQUEST_ID,
+} from "./DisplayInformMenu.test.data";
+import { defaultResourceDto } from "../../../shared/models/entity/resource/resourceEntity.test.data";
 
 export default {
   title: "Components/WebIntegration/InFormMenu",
@@ -56,6 +62,15 @@ initMockPort(mockPortUsernameEmpty, { inputType: "username" });
 
 const mockPortUsernameFilled = new MockPort();
 initMockPort(mockPortUsernameFilled, { inputType: "username", inputValue: "john@passbolt.com" });
+
+const mockPortUsernameWithPasskeys = new MockPort();
+initMockPort(mockPortUsernameWithPasskeys, {
+  inputType: "username",
+  inputValue: "",
+  suggestedResources: [defaultResourceDto()],
+  passkeyRequestId: TEST_PASSKEY_REQUEST_ID,
+  suggestedPasskeys: defaultSuggestedPasskeysDto(),
+});
 
 const mockPortPasswordNoSuggestion = new MockPort();
 initMockPort(mockPortPasswordNoSuggestion, { inputType: "password", inputValue: null });
@@ -106,6 +121,16 @@ export const OnUsernameFieldWithValue = {
 
   args: defaultProps({
     context: defaultAppContext({ port: mockPortUsernameFilled }),
+  }),
+
+  parameters: inFormMenuCss,
+};
+
+export const OnUsernameFieldWithPasskeys = {
+  render: Template,
+
+  args: defaultProps({
+    context: defaultAppContext({ port: mockPortUsernameWithPasskeys }),
   }),
 
   parameters: inFormMenuCss,

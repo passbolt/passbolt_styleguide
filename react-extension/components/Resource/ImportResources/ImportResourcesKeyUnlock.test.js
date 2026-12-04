@@ -20,8 +20,6 @@ import { waitFor } from "@testing-library/react";
 import ImportResourcesKeyUnlockPage from "./ImportResourcesKeyUnlock.test.page";
 import { defaultAppContext, defaultProps } from "./ImportResourcesKeyUnlock.test.data";
 import NotifyError from "../../Common/Error/NotifyError/NotifyError";
-import NotifyQuotaExceeded from "../../Quotas/NotifyQuotaExceeded/NotifyQuotaExceeded";
-import { QUOTA_EXCEEDED_ERROR_CODE, QUOTA_OPERATIONS } from "../../../../shared/models/entity/quotas/QuotaCollection";
 import ImportResourcesResult from "./ImportResourcesResult";
 import { act } from "react";
 import { waitForTrue } from "../../../../../test/utils/waitFor";
@@ -167,55 +165,6 @@ describe("As LU I should see the password unlock Keypass dialog", () => {
         await page.click(page.continueImportButton);
       });
       expect(props.dialogContext.open).toHaveBeenCalledWith(NotifyError, { error: error });
-    });
-  });
-
-  describe("As LU I see the quota dialog when the import is refused by the quota", () => {
-    it("As LU I should see the quota dialog and the unlock dialog should be closed", async () => {
-      expect.assertions(4);
-      const context = defaultAppContext();
-      const props = defaultProps();
-      const error = new PassboltApiFetchError("Quota exceeded.", {
-        code: 403,
-        body: { code: QUOTA_EXCEEDED_ERROR_CODE, entity: "resources", state: "active" },
-      });
-      jest.spyOn(context.port, "request").mockImplementationOnce(() => {
-        throw error;
-      });
-      let page;
-      await act(async () => (page = new ImportResourcesKeyUnlockPage(context, props)));
-
-      await page.fillPassword("test");
-      await act(async () => {
-        await page.click(page.continueImportButton);
-      });
-
-      expect(props.dialogContext.open).toHaveBeenCalledTimes(1);
-      expect(props.dialogContext.open).toHaveBeenCalledWith(NotifyQuotaExceeded, {
-        operation: QUOTA_OPERATIONS.IMPORT_RESOURCES,
-      });
-      expect(props.resourceWorkspaceContext.onResourceFileToImport).toHaveBeenCalledWith(null);
-      expect(props.onClose).toHaveBeenCalledTimes(1);
-    });
-
-    it("As LU I should see an error dialog if the API refuses the import for another reason", async () => {
-      expect.assertions(2);
-      const context = defaultAppContext();
-      const props = defaultProps();
-      const error = new PassboltApiFetchError("Forbidden.", { code: 403, body: { code: "OTHER_ERROR" } });
-      jest.spyOn(context.port, "request").mockImplementationOnce(() => {
-        throw error;
-      });
-      let page;
-      await act(async () => (page = new ImportResourcesKeyUnlockPage(context, props)));
-
-      await page.fillPassword("test");
-      await act(async () => {
-        await page.click(page.continueImportButton);
-      });
-
-      expect(props.dialogContext.open).toHaveBeenCalledWith(NotifyError, { error: error });
-      expect(props.onClose).not.toHaveBeenCalled();
     });
   });
 });

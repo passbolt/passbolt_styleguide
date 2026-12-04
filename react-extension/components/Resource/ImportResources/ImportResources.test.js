@@ -20,8 +20,6 @@ import { waitFor } from "@testing-library/react";
 import { defaultProps, propsWithDenyUiAction } from "./ImportResources.test.data";
 import ImportResourcesResult from "./ImportResourcesResult";
 import NotifyError from "../../Common/Error/NotifyError/NotifyError";
-import NotifyQuotaExceeded from "../../Quotas/NotifyQuotaExceeded/NotifyQuotaExceeded";
-import { QUOTA_EXCEEDED_ERROR_CODE, QUOTA_OPERATIONS } from "../../../../shared/models/entity/quotas/QuotaCollection";
 import ImportResourcesPage from "./ImportResources.test.page";
 import { defaultUserAppContext } from "../../../contexts/ExtAppContext.test.data";
 import { act } from "react";
@@ -203,52 +201,6 @@ describe("ImportResources", () => {
 
       // API calls are made on submit, wait they are resolved.
       expect(props.dialogContext.open).toHaveBeenCalledWith(NotifyError, { error: error });
-    });
-  });
-
-  describe("As LU I see the quota dialog when the import is refused by the quota", () => {
-    it("As LU I should see the quota dialog and the import dialog should be closed", async () => {
-      expect.assertions(3);
-      const props = defaultProps();
-      const error = new PassboltApiFetchError("Quota exceeded.", {
-        code: 403,
-        body: { code: QUOTA_EXCEEDED_ERROR_CODE, entity: "resources", state: "active" },
-      });
-      jest.spyOn(props.context.port, "request").mockImplementationOnce(() => {
-        throw error;
-      });
-      let page;
-      await act(async () => (page = new ImportResourcesPage(props)));
-
-      await page.selectImportFile(new File(["test"], "import.csv", { type: "text/csv" }));
-      await act(async () => {
-        await page.submitImport();
-      });
-
-      expect(props.dialogContext.open).toHaveBeenCalledTimes(1);
-      expect(props.dialogContext.open).toHaveBeenCalledWith(NotifyQuotaExceeded, {
-        operation: QUOTA_OPERATIONS.IMPORT_RESOURCES,
-      });
-      expect(props.onClose).toHaveBeenCalledTimes(1);
-    });
-
-    it("As LU I should see an error dialog if the API refuses the import for another reason", async () => {
-      expect.assertions(2);
-      const props = defaultProps();
-      const error = new PassboltApiFetchError("Forbidden.", { code: 403, body: { code: "OTHER_ERROR" } });
-      jest.spyOn(props.context.port, "request").mockImplementationOnce(() => {
-        throw error;
-      });
-      let page;
-      await act(async () => (page = new ImportResourcesPage(props)));
-
-      await page.selectImportFile(new File(["test"], "import.csv", { type: "text/csv" }));
-      await act(async () => {
-        await page.submitImport();
-      });
-
-      expect(props.dialogContext.open).toHaveBeenCalledWith(NotifyError, { error: error });
-      expect(props.onClose).not.toHaveBeenCalled();
     });
   });
 

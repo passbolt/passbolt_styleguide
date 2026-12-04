@@ -38,9 +38,12 @@ describe("InFormCallToActionField", () => {
   });
 
   // Build a call to action field
-  const buildCallToActionField = () => {
+  const buildCallToActionField = (autocomplete = null) => {
     const field = document.createElement("input");
     field.type = "text";
+    if (autocomplete !== null) {
+      field.setAttribute("autocomplete", autocomplete);
+    }
 
     document.body.appendChild(field);
 
@@ -51,6 +54,56 @@ describe("InFormCallToActionField", () => {
 
     return new InFormCallToActionField(field, "username", shadowRoot);
   };
+
+  describe("InFormCallToActionField::isPasskeyField", () => {
+    it.each(["webauthn", "username webauthn", "current-password webauthn", "email webauthn"])(
+      "should be true when the autocomplete attribute is %j",
+      (autocomplete) => {
+        expect.assertions(1);
+
+        expect(buildCallToActionField(autocomplete).isPasskeyField).toBe(true);
+      },
+    );
+
+    it.each([null, "", "username", "current-password"])(
+      "should be false when the autocomplete attribute is %j",
+      (autocomplete) => {
+        expect.assertions(1);
+
+        expect(buildCallToActionField(autocomplete).isPasskeyField).toBe(false);
+      },
+    );
+
+    it("should read the autocomplete attribute the page sets after the field was found", () => {
+      expect.assertions(2);
+
+      const callToActionField = buildCallToActionField("username");
+      expect(callToActionField.isPasskeyField).toBe(false);
+
+      callToActionField.field.setAttribute("autocomplete", "username webauthn");
+
+      expect(callToActionField.isPasskeyField).toBe(true);
+    });
+  });
+
+  describe("InFormCallToActionField::createCallToActionIframe", () => {
+    it("should tell the call-to-action whether the field asks for a passkey", async () => {
+      expect.assertions(2);
+
+      const callToActionField = buildCallToActionField("current-password webauthn");
+      callToActionField.fieldType = "password";
+      jest.spyOn(callToActionField, "calculateFieldPosition").mockReturnValue({ top: 0, left: 0 });
+      const iframe = document.createElement("iframe");
+      const browsingContext = {};
+      Object.defineProperty(iframe, "contentWindow", { value: browsingContext });
+      jest.spyOn(document, "createElement").mockReturnValue(iframe);
+
+      await callToActionField.createCallToActionIframe();
+
+      expect(browsingContext.location).toContain("&fieldType=password&isPasskeyField=true");
+      expect(callToActionField.callToActionWindow).toBe(browsingContext);
+    });
+  });
 
   describe("InFormCallToActionField::calculateFieldPosition", () => {
     it("should delegate the position calculation to the geometry service", () => {

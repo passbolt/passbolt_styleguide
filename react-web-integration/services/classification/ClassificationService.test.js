@@ -192,6 +192,81 @@ describe("ClassificationService", () => {
       expect(result.forms.f1.multiStep).toBe(false);
     });
 
+    it("should keep a lone webauthn text field as USERNAME next to a password field", () => {
+      expect.assertions(3);
+
+      const page = defaultPage(
+        [
+          defaultField("passkey", { formId: "f1", type: "text", autoComplete: "webauthn" }),
+          defaultField("password", { formId: "f1", type: "password" }),
+        ],
+        { f1: defaultForm() },
+      );
+
+      const result = ClassificationService.classify(page);
+
+      expect(result.fields.passkey).toBe(FieldRole.USERNAME);
+      expect(result.fields.password).toBe(FieldRole.CURRENT_PASSWORD);
+      expect(result.forms.f1.role).toBe(FormRole.LOGIN);
+    });
+
+    it("should keep a lone webauthn text field as USERNAME when it is alone in its form", () => {
+      expect.assertions(1);
+
+      const page = defaultPage([defaultField("passkey", { formId: "f1", type: "text", autoComplete: "webauthn" })], {
+        f1: defaultForm(),
+      });
+
+      expect(ClassificationService.classify(page).fields.passkey).toBe(FieldRole.USERNAME);
+    });
+
+    it("should keep a username found by label over a lone webauthn field", () => {
+      expect.assertions(2);
+
+      const page = defaultPage(
+        [
+          defaultField("username", { formId: "f1", type: "text", labelText: "Username" }),
+          defaultField("passkey", { formId: "f1", type: "text", autoComplete: "webauthn" }),
+          defaultField("password", { formId: "f1", type: "password" }),
+        ],
+        { f1: defaultForm() },
+      );
+
+      const result = ClassificationService.classify(page);
+
+      expect(result.fields.username).toBe(FieldRole.USERNAME);
+      expect(result.fields.passkey).toBe(FieldRole.OTHER);
+    });
+
+    it("should keep a username found by name keyword over a lone webauthn field", () => {
+      expect.assertions(2);
+
+      const page = defaultPage(
+        [
+          defaultField("username", { formId: "f1", type: "text", name: "username" }),
+          defaultField("passkey", { formId: "f1", type: "text", autoComplete: "webauthn" }),
+          defaultField("password", { formId: "f1", type: "password" }),
+        ],
+        { f1: defaultForm() },
+      );
+
+      const result = ClassificationService.classify(page);
+
+      expect(result.fields.username).toBe(FieldRole.USERNAME);
+      expect(result.fields.passkey).toBe(FieldRole.OTHER);
+    });
+
+    it("should keep a search field carrying the webauthn token as OTHER when it is alone in its form", () => {
+      expect.assertions(1);
+
+      const page = defaultPage(
+        [defaultField("search", { formId: "f1", type: "text", name: "search", autoComplete: "webauthn" })],
+        { f1: defaultForm() },
+      );
+
+      expect(ClassificationService.classify(page).fields.search).toBe(FieldRole.OTHER);
+    });
+
     it("should classify a signup page (two passwords + username, Register button) as SIGNUP with new + confirmation", () => {
       expect.assertions(4);
 

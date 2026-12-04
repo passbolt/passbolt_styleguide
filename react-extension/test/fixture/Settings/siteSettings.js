@@ -116,6 +116,11 @@ const siteSettings = (isProEdition = true) => ({
       passwordGenerator: {
         version: "3.3.0",
       },
+      passkeyResourceTypes: {
+        userVerificationPolicy: "strict",
+        interceptionEnabled: true,
+        enabled: true,
+      },
       locale: {
         options: [
           {

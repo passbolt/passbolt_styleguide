@@ -16,6 +16,7 @@ import { v4 as uuidv4 } from "uuid";
 import browser from "webextension-polyfill";
 import ShadowDomQueryService from "../../services/ShadowDom/ShadowDomQueryService";
 import InFormFieldGeometryService from "./InFormFieldGeometryService";
+import FieldFeatureService from "../../services/classification/FieldFeatureService";
 
 /**
  * Grace period between the pointer leaving the field and the call-to-action being removed, letting
@@ -87,6 +88,16 @@ class InFormCallToActionField {
   setClassification(role, formId) {
     this.role = role;
     this.formId = formId;
+  }
+
+  /**
+   * Returns true when the field's autocomplete attribute asks for a passkey (`webauthn` token).
+   * Read live when the in-form menu asks for it, as the page may set the attribute after the field was found.
+   * The call-to-action iframe only gets a snapshot of it in its URL, taken when the iframe is created.
+   * @returns {boolean}
+   */
+  get isPasskeyField() {
+    return FieldFeatureService.autoCompleteHasWebauthn({ autoComplete: this.field.getAttribute("autocomplete") });
   }
 
   /**
@@ -174,7 +185,7 @@ class InFormCallToActionField {
     iframe.style.width = "18px";
     iframe.style.height = "18px";
     iframe.style.colorScheme = "auto"; // To have the transparency on dark theme
-    iframe.contentWindow.location = `${browserExtensionUrl}webAccessibleResources/passbolt-iframe-in-form-call-to-action.html?passbolt=${portId}&applicationId=${this.id}&fieldType=${this.fieldType}`;
+    iframe.contentWindow.location = `${browserExtensionUrl}webAccessibleResources/passbolt-iframe-in-form-call-to-action.html?passbolt=${portId}&applicationId=${this.id}&fieldType=${this.fieldType}&isPasskeyField=${this.isPasskeyField}`;
     this.callToActionWindow = iframe.contentWindow;
     return iframe;
   }

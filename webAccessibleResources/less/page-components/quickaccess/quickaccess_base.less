@@ -92,7 +92,7 @@ body {
                 color: transparent;
             }
         }
-        .cancel {
+        a.cancel {
             margin-right: 3rem;
             border: none;
             color: var(--Text-and-icons-Main-text);
@@ -117,6 +117,16 @@ body {
             margin-top: 1.6rem;
             margin-bottom: 0;
         }
+
+        // Why "Use on this page" of a passkey is disabled.
+        .hint {
+            margin: .8rem 0 0;
+        }
+    }
+    // Secondary text completing a message or an action.
+    .hint {
+        font-size: 1.3rem;
+        color: var(--Text-and-icons-Secondary-text);
     }
     .processing-wrapper {
         background: var(--Quick-Access-Header-and-footer-background);

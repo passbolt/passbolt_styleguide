@@ -24,8 +24,6 @@ import { withResourceWorkspace } from "../../../contexts/ResourceWorkspaceContex
 import ImportResourcesResult from "./ImportResourcesResult";
 import { withAppContext } from "../../../../shared/context/AppContext/AppContext";
 import NotifyError from "../../Common/Error/NotifyError/NotifyError";
-import NotifyQuotaExceeded from "../../Quotas/NotifyQuotaExceeded/NotifyQuotaExceeded";
-import QuotaCollection, { QUOTA_OPERATIONS } from "../../../../shared/models/entity/quotas/QuotaCollection";
 import { Trans, withTranslation } from "react-i18next";
 import Tooltip from "../../Common/Tooltip/Tooltip";
 import { uiActions } from "../../../../shared/services/rbacs/uiActionEnumeration";
@@ -311,7 +309,6 @@ class ImportResources extends Component {
     const isKdbxProtectedError =
       error.name === "KdbxError" && (error.code === "InvalidKey" || error.code === "InvalidArg");
     const isCsvError = error.name === "FileFormatError";
-    const isQuotaExceededError = QuotaCollection.isQuotaExceededError(error);
 
     this.setState({ processing: false });
     if (isUserAbortsOperation || isUntrustedMetadataKeyError) {
@@ -326,10 +323,6 @@ class ImportResources extends Component {
     } else if (isCsvError) {
       // If the csv file cannot be read.
       this.setState({ errors: { invalidCsvFile: error.message } });
-    } else if (isQuotaExceededError) {
-      // If the resources quota is reached.
-      this.props.dialogContext.open(NotifyQuotaExceeded, { operation: QUOTA_OPERATIONS.IMPORT_RESOURCES });
-      this.close();
     } else {
       // If an unexpected error occurred.
       const errorDialogProps = {

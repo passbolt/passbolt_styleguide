@@ -243,6 +243,13 @@ export default class EditResourcePage {
   }
 
   /**
+   * Returns the warning message of the uris as a whole
+   */
+  get urisWarningMessage() {
+    return this._page.container.querySelector(".uris.warning.message");
+  }
+
+  /**
    * Returns the add uri button element
    */
   get addUri() {
@@ -292,6 +299,20 @@ export default class EditResourcePage {
    */
   get note() {
     return this._page.container.querySelector("#resource-note");
+  }
+
+  /**
+   * Returns the passkey domain input element
+   */
+  get passkeyDomain() {
+    return this._page.container.querySelector("#resource-domain");
+  }
+
+  /**
+   * Returns the passkey PRF support input element
+   */
+  get passkeyPrfSupport() {
+    return this._page.container.querySelector("#resource-prf-support");
   }
 
   /**
@@ -645,5 +666,13 @@ export default class EditResourcePage {
   async fillInput(element, data) {
     const dataInputEvent = { target: { value: data } };
     fireEvent.change(element, dataInputEvent);
+  }
+
+  /**
+   * Blur the element
+   * @param {Element} element
+   */
+  blur(element) {
+    fireEvent.blur(element);
   }
 }

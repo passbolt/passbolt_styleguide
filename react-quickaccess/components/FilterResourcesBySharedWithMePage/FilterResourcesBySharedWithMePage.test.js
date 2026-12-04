@@ -58,7 +58,7 @@ describe("FilterResourcesBySharedWithMePage", () => {
     });
 
     it("should display all the resources I've been shared with if there is no search", () => {
-      expect.assertions(3);
+      expect.assertions(4);
       const resource1 = defaultResourceDto();
       const resource2 = defaultResourceDto({ permission: updatePermissionDto() });
       const resource3 = defaultResourceDto();
@@ -68,6 +68,7 @@ describe("FilterResourcesBySharedWithMePage", () => {
       const page = new FilterResourcesBySharedWithMePagePage(defaultProps({ resources }));
 
       expect(page.resources?.length).toStrictEqual(2);
+      expect(page.getResource(0).querySelector(".teaser-image")).not.toBeNull();
       expect(page.getResource(0).textContent).toStrictEqual(
         `${resource1.metadata.name} (${resource1.metadata.username})${resource1.metadata.uris[0]}`,
       );

@@ -15,9 +15,14 @@
 import { defaultResourceFormDto } from "../../../../shared/models/entity/resource/resourceFormEntity.test.data";
 import { ResourceEditCreateFormEnumerationTypes } from "../../../../shared/models/resource/ResourceEditCreateFormEnumerationTypes";
 import ResourceTypeEntity from "../../../../shared/models/entity/resourceType/resourceTypeEntity";
-import { resourceTypeV5DefaultDto } from "../../../../shared/models/entity/resourceType/resourceTypeEntity.test.data";
+import {
+  resourceTypeV5DefaultDto,
+  resourceTypeV5PasskeyDto,
+  TEST_RESOURCE_TYPE_V5_PASSKEY,
+} from "../../../../shared/models/entity/resourceType/resourceTypeEntity.test.data";
 import ResourceTypesCollection from "../../../../shared/models/entity/resourceType/resourceTypesCollection";
 import { resourceTypesCollectionDto } from "../../../../shared/models/entity/resourceType/resourceTypesCollection.test.data";
+import { defaultSecretDataV5PasskeyDto } from "../../../../shared/models/entity/secretData/secretDataV5PasskeyEntity.test.data";
 
 /**
  * Default props
@@ -35,5 +40,21 @@ export function defaultProps(data = {}) {
     canUpgradeResource: true,
     onUpgradeToV5: jest.fn(),
   };
+  return Object.assign(defaultData, data);
+}
+
+/**
+ * Default passkey props
+ * @returns {*}
+ */
+export function defaultPasskeyProps(data = {}) {
+  const defaultData = defaultProps({
+    resourceFormSelected: ResourceEditCreateFormEnumerationTypes.PASSKEY,
+    resource: defaultResourceFormDto({
+      resource_type_id: TEST_RESOURCE_TYPE_V5_PASSKEY,
+      secret: defaultSecretDataV5PasskeyDto(),
+    }),
+    resourceType: new ResourceTypeEntity(resourceTypeV5PasskeyDto()),
+  });
   return Object.assign(defaultData, data);
 }

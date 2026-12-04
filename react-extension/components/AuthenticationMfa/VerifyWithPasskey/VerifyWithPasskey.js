@@ -17,7 +17,7 @@ import { Trans, withTranslation } from "react-i18next";
 import { ApiMfaVerifyContextState, withApiMfaVerifyContext } from "../../../contexts/ApiMfaVerifyContext";
 import SelectAnotherMfaProvider from "../SelectAnotherMfaProvider/SelectAnotherMfaProvider";
 import ReturnToApplication from "../ReturnToApplication/ReturnToApplication";
-import PasskeySVG from "../../../../img/svg/passkey.svg";
+import PasskeySVG from "../../../../img/third_party/passkey.svg";
 import SpinnerSVG from "../../../../img/svg/spinner.svg";
 
 /**

@@ -46,6 +46,10 @@ class AskInFormMenuDisplay extends React.Component {
   componentDidMount() {
     this.props.context.port.on("passbolt.auth.after-logout", this.handleUserLoggedOut.bind(this));
     this.props.context.port.on("passbolt.auth.after-login", this.handleUserLoggedIn.bind(this));
+    this.props.context.port.on(
+      "passbolt.passkey.conditional-request-changed",
+      this.handlePasskeyRequestChanged.bind(this),
+    );
     this.checkAuthenticationStatus();
   }
 
@@ -56,6 +60,7 @@ class AskInFormMenuDisplay extends React.Component {
     const suggestedResourcesCount = await this.props.context.port.request(
       "passbolt.in-form-cta.suggested-resources",
       this.props.context.fieldType,
+      this.props.context.isPasskeyField,
     );
     this.setState({
       status: {
@@ -63,6 +68,15 @@ class AskInFormMenuDisplay extends React.Component {
         suggestedResourcesCount,
       },
     });
+  }
+
+  /**
+   * Handle when the passkey request of the page comes or goes: the count is asked again, and the background decides
+   * whether the request's passkeys count as suggestions on this field.
+   * The status is checked again, as the request may come while the first check is still running.
+   */
+  async handlePasskeyRequestChanged() {
+    await this.checkAuthenticationStatus();
   }
 
   /**
@@ -114,7 +128,11 @@ class AskInFormMenuDisplay extends React.Component {
     const isActive = this.isSessionUsable(activeSessionEntity);
 
     const suggestedResourcesCount = isActive
-      ? await this.props.context.port.request("passbolt.in-form-cta.suggested-resources", this.props.context.fieldType)
+      ? await this.props.context.port.request(
+          "passbolt.in-form-cta.suggested-resources",
+          this.props.context.fieldType,
+          this.props.context.isPasskeyField,
+        )
       : 0;
 
     this.setState({
