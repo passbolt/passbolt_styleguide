@@ -15,7 +15,6 @@ import React from "react";
 import PropTypes from "prop-types";
 import { Trans, withTranslation } from "react-i18next";
 import SpinnerSVG from "../../../img/svg/spinner.svg";
-import CaretRightSVG from "../../../img/svg/caret_right.svg";
 import { withAppContext } from "../../../shared/context/AppContext/AppContext";
 import { withResourcesLocalStorage } from "../../contexts/ResourceLocalStorageContext";
 import { withResourceTypesLocalStorage } from "../../../shared/context/ResourceTypesLocalStorageContext/ResourceTypesLocalStorageContext";
@@ -170,7 +169,7 @@ class PasskeySelectPage extends React.Component {
                     </div>
                   )}
                 </div>
-                {isProcessing ? <SpinnerSVG /> : <CaretRightSVG />}
+                {isProcessing && <SpinnerSVG />}
               </a>
             </li>
           );
