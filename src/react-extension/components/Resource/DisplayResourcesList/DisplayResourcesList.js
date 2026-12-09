@@ -1001,6 +1001,10 @@ class DisplayResourcesList extends React.Component {
       await this.favoriteServiceWorkerService.addToFavorites(resource.id);
       this.displaySuccessNotification(this.translate("The password has been added to favorites"));
     } catch (error) {
+      // The user cancelled the passphrase prompt, nothing to report.
+      if (error.name === "UserAbortsOperationError") {
+        return;
+      }
       this.displayErrorNotification(error.message);
     }
   }
