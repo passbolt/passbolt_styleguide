@@ -170,7 +170,7 @@ class PasskeySelectPage extends React.Component {
                     </div>
                   )}
                 </div>
-                {isProcessing ? <SpinnerSVG /> : <CaretRightSVG />}
+                {isProcessing && <SpinnerSVG />}
               </a>
             </li>
           );
