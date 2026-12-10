@@ -67,6 +67,7 @@ import SecretRevisionsSettingsEntity from "../../../../shared/models/entity/secr
 import DisplayResourceSecretHistory from "../../SecretHistory/DisplayResourceSecretHistory";
 import { actions } from "../../../../shared/services/rbacs/actionEnumeration";
 import OfflineModeServiceWorkerService from "../../../../shared/services/serviceWorker/offline/offlineModeServiceWorkerService";
+import { RESOURCE_TYPE_V5_PASSKEY_SLUG } from "../../../../shared/models/entity/resourceType/resourceTypeSchemasDefinition";
 
 /**
  * This component allows the current user to add a new comment on a resource
@@ -544,8 +545,17 @@ class DisplayResourcesWorkspaceMenu extends React.Component {
    */
   async export() {
     const resourcesIds = this.selectedResources.map((resource) => resource.id);
+    const exportResourcesProps = {
+      hasPasskeySelected: false,
+    };
+
+    if (resourcesIds.length > 0) {
+      const passkeyResourceTypeId = this.props.resourceTypes.getFirstBySlug(RESOURCE_TYPE_V5_PASSKEY_SLUG)?.id;
+      exportResourcesProps.hasPasskeySelected =
+        passkeyResourceTypeId && this.selectedResources.some((r) => r.resource_type_id === passkeyResourceTypeId);
+    }
     await this.props.resourceWorkspaceContext.onResourcesToExport({ resourcesIds });
-    await this.props.dialogContext.open(ExportResources);
+    await this.props.dialogContext.open(ExportResources, exportResourcesProps);
   }
 
   /**

@@ -131,6 +131,12 @@ export class ResourceShareFlow extends AbstractPermissionFlow {
       const redirectUrl = canOperatorRead ? `/app/passwords/view/${this.resourcesIds[0]}` : `/app/passwords/`;
       await this.finalizeSuccess(this.props.t("The permissions have been changed successfully."), redirectUrl);
     } catch (error) {
+      // The operator cancelled the passphrase prompt: let ShareDialog stay open for a retry,
+      // and treat its next close as a cancellation so the flow is not left registered.
+      if (error?.name === "UserAbortsOperationError") {
+        this.shareConfirmed = false;
+        throw error;
+      }
       this.handleError(error);
     }
   }

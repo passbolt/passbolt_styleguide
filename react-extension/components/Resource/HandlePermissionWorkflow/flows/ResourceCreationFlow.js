@@ -157,6 +157,12 @@ export class ResourceCreationFlow extends AbstractPermissionFlow {
       this.closeCreateResourceDialog();
       this.terminate();
     } catch (error) {
+      // The operator cancelled the passphrase prompt: let ShareDialog stay open for a retry,
+      // and treat its next close as a cancellation so the flow is not left registered.
+      if (error?.name === "UserAbortsOperationError") {
+        this.shareConfirmed = false;
+        throw error;
+      }
       this.handleError(error);
     }
   }

@@ -173,6 +173,14 @@ class ExtQuickAccess extends React.Component {
    * @param {{purpose: string, ceremony: string}} [passkeyPrompt] The passkey variant of the prompt.
    */
   handleBackgroundPageRequiresPassphraseEvent(requestId, passkeyPrompt) {
+    /*
+     * QuickAccess opened to request the passphrase closes once it is entered: keep answering the bootstrap request,
+     * a later request (i.e. resources local storage update) would take its answer and leave it unresolved.
+     */
+    const isBootstrapPassphraseRequest = this.props.bootstrapFeature === BOOTSTRAP_FEATURE.REQUEST_PASSPHRASE;
+    if (isBootstrapPassphraseRequest && requestId !== this.props.bootstrapRequestId) {
+      return;
+    }
     this.setState({
       passphraseRequired: true,
       passphraseRequestId: requestId,

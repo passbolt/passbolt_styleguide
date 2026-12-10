@@ -401,8 +401,14 @@ class ExportResources extends React.Component {
                 </em>
               </p>
             )}
+            {this.props.hasPasskeySelected && (
+              <div className="message warning">
+                <Trans>
+                  <b>Warning: </b> Export of passkeys are not yet supported.
+                </Trans>
+              </div>
+            )}
           </div>
-
           <div className="submit-wrapper clearfix">
             <a
               className="button"
@@ -437,6 +443,7 @@ ExportResources.propTypes = {
   actionFeedbackContext: PropTypes.object, // The action feedback context
   exportPoliciesSettingsContext: PropTypes.object, // The export policies settings context
   t: PropTypes.func, // The translation function
+  hasPasskeySelected: PropTypes.bool, // does the user selected passkey for export
 };
 
 export default withAppContext(

@@ -349,6 +349,8 @@ class DisplayResourcesListContextualMenu extends React.Component {
    */
   async handleOfflineClickEvent() {
     const isAvailableOffline = Boolean(this.resource.offline);
+    // Hide the menu first, otherwise it remains displayed over the passphrase dialog the operation may open.
+    this.props.hide();
     try {
       if (isAvailableOffline) {
         await this.offlineModeServiceWorkerService.unmarkItem(this.resource.offline.id);
@@ -362,6 +364,9 @@ class DisplayResourcesListContextualMenu extends React.Component {
         );
       }
     } catch (error) {
+      if (error.name === "UserAbortsOperationError") {
+        return;
+      }
       Logger.error(error);
       const maxItemsError = error.data?.body?.max_items;
       if (maxItemsError) {
@@ -373,8 +378,6 @@ class DisplayResourcesListContextualMenu extends React.Component {
           this.translate("Unable to update the offline availability of the resource."),
         );
       }
-    } finally {
-      this.props.hide();
     }
   }
 
