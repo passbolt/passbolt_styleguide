@@ -19,6 +19,7 @@ import {
   withOnlyTotpV4Enabled,
   withOnlyTotpV5Enabled,
   withoutMetadataKeys,
+  withPasskeyResourceTypesDisabled,
 } from "./DisplayContentTypesAllowedContentTypesAdministration.test.data";
 import { act } from "react";
 
@@ -36,6 +37,28 @@ describe("DisplayContentTypesAllowedContentTypesAdministration", () => {
       await waitForTrue(() => page.exists());
 
       expect(page.title.textContent).toBe("Allow Content Types");
+    });
+
+    it("As a signed-in administrator I can see the passkey content type", async () => {
+      expect.assertions(1);
+
+      let page;
+      await act(async () => (page = new DisplayContentTypesAllowedContentTypesAdministration(defaultProps())));
+
+      expect(page.passkeyV5Checkbox).not.toBeNull();
+    });
+
+    it("As a signed-in administrator I cannot see the passkey content type when the passkey resource types are disabled", async () => {
+      expect.assertions(2);
+
+      let page;
+      await act(
+        async () =>
+          (page = new DisplayContentTypesAllowedContentTypesAdministration(withPasskeyResourceTypesDisabled())),
+      );
+
+      expect(page.pinCodeV5Checkbox).not.toBeNull();
+      expect(page.passkeyV5Checkbox).toBeNull();
     });
   });
 
@@ -131,7 +154,7 @@ describe("DisplayContentTypesAllowedContentTypesAdministration", () => {
 
   describe("As a signed-in administrator, I should see errors", () => {
     it("displays error on fields if no resource types is selected and admin tries to save", async () => {
-      expect.assertions(12);
+      expect.assertions(14);
 
       let page;
       await act(async () => (page = new DisplayContentTypesAllowedContentTypesAdministration(defaultProps())));
@@ -157,6 +180,9 @@ describe("DisplayContentTypesAllowedContentTypesAdministration", () => {
       expect(page.customFieldsV5Error.textContent).toStrictEqual("At least one content type should be allowed");
       expect(page.noteV5Error.textContent).toStrictEqual("At least one content type should be allowed");
       expect(page.pinCodeV5Error.textContent).toStrictEqual("At least one content type should be allowed");
+      // Passkeys alone do not satisfy the minimum requirement.
+      expect(page.passkeyV5Checkbox.checked).toStrictEqual(true);
+      expect(page.passkeyV5Error).toBeNull();
     });
   });
 });

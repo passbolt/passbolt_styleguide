@@ -166,6 +166,10 @@ class FilterResourcesByTagsList extends React.Component {
       const tagsService = new TagsServiceWorkerService(this.props.context.port);
       await tagsService.addResourcesTag(resources, tag);
     } catch (error) {
+      // The user cancelled the passphrase prompt, nothing to report.
+      if (error.name === "UserAbortsOperationError") {
+        return;
+      }
       this.onUnexpectedError(error);
     }
   }

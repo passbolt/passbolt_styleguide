@@ -7,6 +7,7 @@ import FilterResourcesBySharedWithMePage from "./components/FilterResourcesBySha
 import FilterResourcesByTagPage from "./components/FilterResourcesByTagPage/FilterResourcesByTagPage";
 import Header from "./components/Header/Header";
 import HomePage from "./components/HomePage/HomePage";
+import UnsavedPasswordsPage from "./components/UnsavedPasswordsPage/UnsavedPasswordsPage";
 import LoginPage from "./components/LoginPage/LoginPage";
 import MoreFiltersPage from "./components/MoreFiltersPage/MoreFiltersPage";
 import ResourceCreatePage from "./components/ResourceCreatePage/ResourceCreatePage";
@@ -32,18 +33,28 @@ import ResourceTypesLocalStorageContextProvider from "../shared/context/Resource
 import MetadataTypesSettingsLocalStorageContextProvider from "../shared/context/MetadataTypesSettingsLocalStorageContext/MetadataTypesSettingsLocalStorageContext";
 import AccountEntity from "../shared/models/entity/account/accountEntity";
 import ConfirmMetadataKeyDialog from "./components/ConfirmMetadataKeyPage/ConfirmMetadataKeyPage";
+import PasskeyVerificationPreferencePage from "./components/PasskeyVerificationPreferencePage/PasskeyVerificationPreferencePage";
 import MetadataKeyEntity from "../shared/models/entity/metadata/metadataKeyEntity";
 import MetadataTrustedKeyEntity from "../shared/models/entity/metadata/metadataTrustedKeyEntity";
 import MetadataKeysSettingsLocalStorageContextProvider from "../shared/context/MetadataKeysSettingsLocalStorageContext/MetadataKeysSettingsLocalStorageContext";
 import ActionAbortedMissingMetadataKeysPage from "./components/ActionAbortedMissingMetadataKeysPage/ActionAbortedMissingMetadataKeysPage";
 import OfflineSettingsLocalStorageContextProvider from "../shared/context/offline/OfflineSettingsLocalStorageContext";
-import ActiveSessionLocalStorageContextProvider from "../shared/context/ActiveSession/ActiveSessionLocalStorageContext";
+import ActiveSessionSessionStorageContextProvider from "../shared/context/ActiveSession/ActiveSessionSessionStorageContext";
 import ExtQuickAccessContextProvider from "./contexts/ExtQuickAccessContext";
 import HandleBootstrapRoute from "./components/HandleBootstrapRoute/HandleBootstrapRoute";
+import PasskeyCreatePage from "./components/PasskeyCreatePage/PasskeyCreatePage";
+import PasskeySelectPage from "./components/PasskeySelectPage/PasskeySelectPage";
 import QuickAccessServerUnavailable from "./components/QuickAccessServerUnavailable/QuickAccessServerUnavailable";
 import QuickAccessOfflineFooter from "./components/Offline/QuickAccessOfflineFooter";
 import OfflineLoginPage from "./components/Offline/OfflineLoginPage";
 import OfflineFooterDetailsPage from "./components/Offline/OfflineFooterDetailsPage";
+import {
+  PASSKEY_CEREMONY_CREATE,
+  PASSKEY_CEREMONY_GET,
+  PASSKEY_PROMPT_PURPOSE_UNLOCK,
+  PASSKEY_PROMPT_PURPOSE_VERIFY,
+  PASSKEY_PROMPT_PURPOSE_VERIFY_ORGANISATION,
+} from "../shared/constants/passkey.const";
 
 const SEARCH_VISIBLE_ROUTES = [
   "/webAccessibleResources/quickaccess/home",
@@ -62,6 +73,9 @@ export const BOOTSTRAP_FEATURE = {
   SAVE_CREDENTIALS: "save-credentials",
   AUTOSAVE_CREDENTIALS: "autosave-credentials",
   REQUEST_PASSPHRASE: "request-passphrase",
+  PASSKEY_CREATE: "passkey-create",
+  PASSKEY_GET: "passkey-get",
+  PASSKEY_VERIFICATION_PREFERENCE: "passkey-verification-preference",
 };
 
 class ExtQuickAccess extends React.Component {
@@ -82,6 +96,9 @@ class ExtQuickAccess extends React.Component {
     this.handlePassphraseDialogCompleted = this.handlePassphraseDialogCompleted.bind(this);
     this.handleBackgroundPageConfirmMetadataKeyEvent = this.handleBackgroundPageConfirmMetadataKeyEvent.bind(this);
     this.handleConfirmMetadataKeyDialogCompleted = this.handleConfirmMetadataKeyDialogCompleted.bind(this);
+    this.handleBackgroundPageRequiresPasskeyVerificationPreferenceEvent =
+      this.handleBackgroundPageRequiresPasskeyVerificationPreferenceEvent.bind(this);
+    this.handlePasskeyVerificationPreferenceCompleted = this.handlePasskeyVerificationPreferenceCompleted.bind(this);
   }
 
   /**
@@ -90,6 +107,10 @@ class ExtQuickAccess extends React.Component {
   initEventListener() {
     this.props.port.on("passbolt.passphrase.request", this.handleBackgroundPageRequiresPassphraseEvent);
     this.props.port.on("passbolt.metadata-key.trust-confirm", this.handleBackgroundPageConfirmMetadataKeyEvent);
+    this.props.port.on(
+      "passbolt.passkey.request-verification-preference",
+      this.handleBackgroundPageRequiresPasskeyVerificationPreferenceEvent,
+    );
   }
 
   /**
@@ -99,6 +120,7 @@ class ExtQuickAccess extends React.Component {
    */
   componentDidMount() {
     this.handlePassphraseRequest();
+    this.handlePasskeyVerificationPreferenceRequest();
   }
 
   /**
@@ -111,6 +133,10 @@ class ExtQuickAccess extends React.Component {
       // Passphrase
       passphraseRequired: false,
       passphraseRequestId: "",
+      passphrasePasskeyPrompt: null,
+      // Passkey verification preference
+      passkeyVerificationPreferenceRequired: false,
+      passkeyVerificationPreferenceRequestId: null,
       // Confirm metadata key
       confirmMetadataKeyRequired: false,
       confirmMetadataKeyRequestId: null,
@@ -143,10 +169,34 @@ class ExtQuickAccess extends React.Component {
 
   /**
    * Handle background page require passphrase event
-   * @param requestId
+   * @param {string} requestId
+   * @param {{purpose: string, ceremony: string}} [passkeyPrompt] The passkey variant of the prompt.
    */
-  handleBackgroundPageRequiresPassphraseEvent(requestId) {
-    this.setState({ passphraseRequired: true, passphraseRequestId: requestId });
+  handleBackgroundPageRequiresPassphraseEvent(requestId, passkeyPrompt) {
+    /*
+     * QuickAccess opened to request the passphrase closes once it is entered: keep answering the bootstrap request,
+     * a later request (i.e. resources local storage update) would take its answer and leave it unresolved.
+     */
+    const isBootstrapPassphraseRequest = this.props.bootstrapFeature === BOOTSTRAP_FEATURE.REQUEST_PASSPHRASE;
+    if (isBootstrapPassphraseRequest && requestId !== this.props.bootstrapRequestId) {
+      return;
+    }
+    this.setState({
+      passphraseRequired: true,
+      passphraseRequestId: requestId,
+      passphrasePasskeyPrompt: passkeyPrompt ?? null,
+    });
+  }
+
+  /**
+   * Handle background page require passkey verification preference event
+   * @param {string} requestId
+   */
+  handleBackgroundPageRequiresPasskeyVerificationPreferenceEvent(requestId) {
+    this.setState({
+      passkeyVerificationPreferenceRequired: true,
+      passkeyVerificationPreferenceRequestId: requestId,
+    });
   }
 
   /**
@@ -184,7 +234,7 @@ class ExtQuickAccess extends React.Component {
     if (this.props.bootstrapFeature === BOOTSTRAP_FEATURE.REQUEST_PASSPHRASE) {
       await this.closeWindow();
     } else {
-      this.setState({ passphraseRequired: false, passphraseRequestId: null });
+      this.setState({ passphraseRequired: false, passphraseRequestId: null, passphrasePasskeyPrompt: null });
     }
   }
 
@@ -193,7 +243,35 @@ class ExtQuickAccess extends React.Component {
    */
   handlePassphraseRequest() {
     if (this.props.bootstrapFeature === BOOTSTRAP_FEATURE.REQUEST_PASSPHRASE) {
-      this.handleBackgroundPageRequiresPassphraseEvent(this.props.bootstrapRequestId);
+      this.handleBackgroundPageRequiresPassphraseEvent(
+        this.props.bootstrapRequestId,
+        this.props.bootstrapPasskeyPrompt,
+      );
+    }
+  }
+
+  /**
+   * Handle passkey verification preference request if bootstrap feature equals passkey verification preference
+   */
+  handlePasskeyVerificationPreferenceRequest() {
+    if (this.props.bootstrapFeature === BOOTSTRAP_FEATURE.PASSKEY_VERIFICATION_PREFERENCE) {
+      this.handleBackgroundPageRequiresPasskeyVerificationPreferenceEvent(this.props.bootstrapRequestId);
+    }
+  }
+
+  /**
+   * Handle passkey verification preference completed
+   * If bootstrap feature equals passkey verification preference, close the window, else hide the page.
+   * @return {Promise<void>}
+   */
+  async handlePasskeyVerificationPreferenceCompleted() {
+    if (this.props.bootstrapFeature === BOOTSTRAP_FEATURE.PASSKEY_VERIFICATION_PREFERENCE) {
+      await this.closeWindow();
+    } else {
+      this.setState({
+        passkeyVerificationPreferenceRequired: false,
+        passkeyVerificationPreferenceRequestId: null,
+      });
     }
   }
 
@@ -224,7 +302,7 @@ class ExtQuickAccess extends React.Component {
   render() {
     return (
       this.isReady() && (
-        <ActiveSessionLocalStorageContextProvider
+        <ActiveSessionSessionStorageContextProvider
           account={this.state.account}
           port={this.props.port}
           storage={this.props.storage}
@@ -234,6 +312,8 @@ class ExtQuickAccess extends React.Component {
             port={this.props.port}
             account={this.state.account}
             openerTabId={this.props.openerTabId}
+            passwordDraftId={this.props.passwordDraftId}
+            bootstrapRequestId={this.props.bootstrapRequestId}
             bootstrapFeature={this.props.bootstrapFeature}
             detached={this.props.detached}
           >
@@ -282,7 +362,14 @@ class ExtQuickAccess extends React.Component {
                       {this.state.passphraseRequired && (
                         <PassphraseDialog
                           requestId={this.state.passphraseRequestId}
+                          passkeyPrompt={this.state.passphrasePasskeyPrompt}
                           onComplete={this.handlePassphraseDialogCompleted}
+                        />
+                      )}
+                      {this.state.passkeyVerificationPreferenceRequired && (
+                        <PasskeyVerificationPreferencePage
+                          requestId={this.state.passkeyVerificationPreferenceRequestId}
+                          onComplete={this.handlePasskeyVerificationPreferenceCompleted}
                         />
                       )}
                       {this.state.confirmMetadataKeyRequired && (
@@ -294,7 +381,7 @@ class ExtQuickAccess extends React.Component {
                         />
                       )}
                       <div
-                        className={`${this.state.passphraseRequired || this.state.confirmMetadataKeyRequired ? "visually-hidden" : ""}`}
+                        className={`${this.state.passphraseRequired || this.state.confirmMetadataKeyRequired || this.state.passkeyVerificationPreferenceRequired ? "visually-hidden" : ""}`}
                       >
                         <Route path={SEARCH_VISIBLE_ROUTES} render={() => <Search />} />
                         <ResourceTypesLocalStorageContextProvider>
@@ -358,6 +445,16 @@ class ExtQuickAccess extends React.Component {
                                           component={SaveResource}
                                         />
                                         <PrivateRoute
+                                          exact
+                                          path="/webAccessibleResources/quickaccess/passkeys/create"
+                                          component={PasskeyCreatePage}
+                                        />
+                                        <PrivateRoute
+                                          exact
+                                          path="/webAccessibleResources/quickaccess/passkeys/get"
+                                          component={PasskeySelectPage}
+                                        />
+                                        <PrivateRoute
                                           path="/webAccessibleResources/quickaccess/resources/view/:id"
                                           component={ResourceViewPage}
                                         />
@@ -381,6 +478,11 @@ class ExtQuickAccess extends React.Component {
                                         />
                                         <PrivateRoute
                                           exact
+                                          path="/webAccessibleResources/quickaccess/unsaved-passwords"
+                                          component={UnsavedPasswordsPage}
+                                        />
+                                        <PrivateRoute
+                                          exact
                                           path="/webAccessibleResources/quickaccess/home"
                                           component={HomePage}
                                         />
@@ -400,7 +502,7 @@ class ExtQuickAccess extends React.Component {
               </OfflineSettingsLocalStorageContextProvider>
             </TranslationProvider>
           </ExtQuickAccessContextProvider>
-        </ActiveSessionLocalStorageContextProvider>
+        </ActiveSessionSessionStorageContextProvider>
       )
     );
   }
@@ -411,7 +513,16 @@ ExtQuickAccess.propTypes = {
   storage: PropTypes.object,
   bootstrapFeature: PropTypes.string,
   bootstrapRequestId: PropTypes.string,
+  bootstrapPasskeyPrompt: PropTypes.shape({
+    purpose: PropTypes.oneOf([
+      PASSKEY_PROMPT_PURPOSE_VERIFY,
+      PASSKEY_PROMPT_PURPOSE_VERIFY_ORGANISATION,
+      PASSKEY_PROMPT_PURPOSE_UNLOCK,
+    ]),
+    ceremony: PropTypes.oneOf([PASSKEY_CEREMONY_CREATE, PASSKEY_CEREMONY_GET]),
+  }), // The passkey prompt or choice screen a detached QuickAccess opens on
   openerTabId: PropTypes.string,
+  passwordDraftId: PropTypes.string,
   detached: PropTypes.bool,
 };
 

@@ -1,6 +1,6 @@
-# v5.17.2
+# v5.19.1
 
-Provides:
-- Updates of the translation
-- fix for the error message whenever an admin wants to activate passkey MFA on an instance served with IP
-- autofill performance improvement
+Autofill fix when passphrase is not remember
+remove misleading caret for Passkeys resource type
+Fix contextual menu visible over the passphrase dialog
+Fix cancel passphrase on tag and share

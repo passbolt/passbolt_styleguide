@@ -30,11 +30,12 @@ import {
   RESOURCE_TYPE_V5_DEFAULT_SLUG,
 } from "../../../shared/models/entity/resourceType/resourceTypeSchemasDefinition";
 import DisplayResourceUrisBadge from "../../../react-extension/components/Resource/DisplayResourceUrisBadge/DisplayResourceUrisBadge";
+import ResourceIcon from "../../../shared/components/Icons/ResourceIcon";
 import CloseSVG from "../../../img/svg/close.svg";
 import CaretLeftSVG from "../../../img/svg/caret_left.svg";
 import { withMetadataKeysSettingsLocalStorage } from "../../../shared/context/MetadataKeysSettingsLocalStorageContext/MetadataKeysSettingsLocalStorageContext";
 import MetadataKeysSettingsEntity from "../../../shared/models/entity/metadata/metadataKeysSettingsEntity";
-import { withActiveSessionLocalStorage } from "../../../shared/context/ActiveSession/ActiveSessionLocalStorageContext";
+import { withActiveSessionSessionStorage } from "../../../shared/context/ActiveSession/ActiveSessionSessionStorageContext";
 import UserActiveSessionEntity from "../../../shared/models/entity/session/userActiveSessionEntity";
 
 const BROWSED_RESOURCES_LIMIT = 100;
@@ -230,6 +231,7 @@ class FilterResourcesByFavoritePage extends React.Component {
                   browsedResources.map((resource) => (
                     <li className="browse-resource-entry" key={resource.id}>
                       <a href="#" onClick={(ev) => this.handleSelectResourceClick(ev, resource.id)}>
+                        <ResourceIcon resource={resource} resourceTypes={this.props.resourceTypes} />
                         <div className="inline-resource-entry">
                           <div className="inline-resource-name">
                             <span className="title">{resource.metadata.name}</span>
@@ -281,7 +283,7 @@ FilterResourcesByFavoritePage.propTypes = {
   t: PropTypes.func, // The translation function
 };
 
-export default withActiveSessionLocalStorage(
+export default withActiveSessionSessionStorage(
   withAppContext(
     withRouter(
       withResourceTypesLocalStorage(

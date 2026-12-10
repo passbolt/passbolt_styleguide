@@ -13,6 +13,8 @@
  */
 import {
   defaultResourceDto,
+  resourceStandaloneCustomFieldsDto,
+  resourceStandaloneNoteDto,
   resourceStandalonePinCodeNoUrisDto,
 } from "../../../shared/models/entity/resource/resourceEntity.test.data";
 import { defaultAppContext } from "../../contexts/AppContext.test.data";
@@ -120,7 +122,7 @@ describe("FilterResourcesByTagPage", () => {
     });
 
     it("should display all the resources associated to the selected tag", () => {
-      expect.assertions(2);
+      expect.assertions(3);
 
       const tag1 = defaultTagDto({ slug: "tag 1" });
       const tag2 = defaultTagDto({ slug: "tag 2" });
@@ -141,6 +143,7 @@ describe("FilterResourcesByTagPage", () => {
       const page = new FilterResourcesByTagPage(props);
 
       expect(page.resources.length).toStrictEqual(1);
+      expect(page.getResource(0).querySelector(".teaser-image")).not.toBeNull();
       expect(page.getResource(0).textContent).toStrictEqual(
         `${resource2.metadata.name} (${resource2.metadata.username})${resource2.metadata.uris[0]}`,
       );
@@ -212,6 +215,28 @@ describe("FilterResourcesByTagPage", () => {
 
       expect(page.resources.length).toStrictEqual(1);
       expect(page.getResource(0).textContent).toStrictEqual("Office alarm");
+    });
+
+    it("should display note and custom fields resources associated to the selected tag with their name and URI only", () => {
+      expect.assertions(3);
+      const tag = defaultTagDto({ slug: "office" });
+      const otherTag = defaultTagDto({ slug: "other" });
+      const note = resourceStandaloneNoteDto({ tags: [tag] });
+      const customFields = resourceStandaloneCustomFieldsDto({ tags: [tag] });
+      const notTagged = resourceStandaloneNoteDto({ tags: [otherTag] });
+
+      const props = defaultProps({ resources: [note, customFields, notTagged] });
+      props.history = createMemoryHistory();
+      props.location = props.history.location;
+      props.location.state = { selectedTag: tag };
+
+      const page = new FilterResourcesByTagPage(props);
+
+      expect(page.resources.length).toStrictEqual(2);
+      expect(page.getResource(0).textContent).toStrictEqual(`${note.metadata.name}${note.metadata.uris[0]}`);
+      expect(page.getResource(1).textContent).toStrictEqual(
+        `${customFields.metadata.name}${customFields.metadata.uris[0]}`,
+      );
     });
   });
 

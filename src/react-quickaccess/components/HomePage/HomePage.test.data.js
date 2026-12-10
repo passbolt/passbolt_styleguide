@@ -15,17 +15,22 @@
 import { defaultAppContext } from "../../contexts/AppContext.test.data";
 import MockPort from "../../../react-extension/test/mock/MockPort";
 import { defaultAdministratorRbacContext, denyRbacContext } from "../../../shared/context/Rbac/RbacContext.test.data";
-import { defaultResourceDto } from "../../../shared/models/entity/resource/resourceEntity.test.data";
+import {
+  defaultResourceDto,
+  resourcePasskeyDto,
+} from "../../../shared/models/entity/resource/resourceEntity.test.data";
 import { defaultResourceLocalStorageContext } from "../../contexts/ResourceLocalStorageContext.test.data";
 import ResourceTypesCollection from "../../../shared/models/entity/resourceType/resourceTypesCollection";
 import { resourceTypesCollectionDto } from "../../../shared/models/entity/resourceType/resourceTypesCollection.test.data";
 import MetadataTypesSettingsEntity from "../../../shared/models/entity/metadata/metadataTypesSettingsEntity";
 import { defaultMetadataTypesSettingsV4Dto } from "../../../shared/models/entity/metadata/metadataTypesSettingsEntity.test.data";
 import { defaultResourceMetadataDto } from "../../../shared/models/entity/resource/metadata/resourceMetadataEntity.test.data";
+import { defaultPasskeyMetadataDto } from "../../../shared/models/entity/passkey/passkeyMetadataEntity.test.data";
 import MetadataKeysSettingsEntity from "../../../shared/models/entity/metadata/metadataKeysSettingsEntity";
 import { defaultMetadataKeysSettingsDto } from "../../../shared/models/entity/metadata/metadataKeysSettingsEntity.test.data";
 import UserActiveSessionEntity from "../../../shared/models/entity/session/userActiveSessionEntity";
 import { defaultUserActiveSessionDto } from "../../../shared/models/entity/session/userActiveSessionEntity.test.data";
+import { defaultTabPendingPasskeyRequestDto } from "../ResourceViewPage/ResourceViewPageUseOnThisPage.test.data";
 
 /**
  * Default component props.
@@ -123,6 +128,43 @@ export function suggestedResourcesProps() {
 }
 
 /**
+ * Props of a tab whose site has passkeys, one of which a sign-in of the page waits for.
+ * @return {Object}
+ */
+export function sitePasskeysProps() {
+  const waitingPasskey = resourcePasskeyDto({
+    metadata: defaultResourceMetadataDto({
+      name: "Example",
+      username: "ada@example.com",
+      uris: ["https://example.com"],
+      passkey: defaultPasskeyMetadataDto({ credential_id: "AAECAwQFBgcICQoLDA0ODw" }),
+    }),
+  });
+  const port = new MockPort();
+  port.addRequestListener("passbolt.active-tab.get-url", () => "https://www.example.com/login");
+  port.addRequestListener("passbolt.passkey.get-tab-pending-requests", () => [
+    defaultTabPendingPasskeyRequestDto({ passkey_ids: [waitingPasskey.id] }),
+  ]);
+  return defaultProps({
+    context: defaultAppContext({ port }),
+    resources: [
+      resourcePasskeyDto({
+        metadata: defaultResourceMetadataDto({
+          name: "Example work",
+          username: "ada@work.example.com",
+          uris: ["https://example.com"],
+          passkey: defaultPasskeyMetadataDto({ credential_id: "yuDS1TCepE-VXzAgRc2VJw" }),
+        }),
+      }),
+      waitingPasskey,
+      defaultResourceDto({
+        metadata: defaultResourceMetadataDto({ name: "example password", uris: ["https://www.example.com"] }),
+      }),
+    ],
+  });
+}
+
+/**
  * Suggested resources props with deny ui action.
  * @return {Object}
  */
@@ -131,4 +173,35 @@ export function denyUiActionProps(data = {}) {
     rbacContext: denyRbacContext(),
     ...data,
   });
+}
+
+/**
+ * Password drafts props.
+ * @param {Array<object>} passwordDrafts The password drafts returned by the background page.
+ * @param {object} data Override the default props.
+ * @return {Object}
+ */
+export function passwordDraftsProps(passwordDrafts = [defaultPasswordDraftDto()], data = {}) {
+  const port = new MockPort();
+  port.addRequestListener(
+    "passbolt.quickaccess.get-password-drafts",
+    jest.fn(() => passwordDrafts),
+  );
+  const context = defaultAppContext({ port, ...data });
+  return defaultProps({ context, resources: [] });
+}
+
+/**
+ * Default password draft dto, as returned by the background page.
+ * @param {object} data Override the default dto.
+ * @return {Object}
+ */
+export function defaultPasswordDraftDto(data = {}) {
+  return {
+    id: "3f2f1a8e-5d3c-4b7a-9c1e-2a6b8d0e4f11",
+    name: "Gitlab",
+    uri: "https://gitlab.com/users/sign_up",
+    username: "",
+    ...data,
+  };
 }

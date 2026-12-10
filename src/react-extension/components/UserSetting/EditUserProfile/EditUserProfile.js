@@ -213,10 +213,12 @@ class EditUserProfile extends Component {
    */
   async onSaveError(error) {
     this.setState({ processing: false });
-    const errorDialogProps = {
-      error: error,
-    };
-    this.props.dialogContext.open(NotifyError, errorDialogProps);
+    if (error.name !== "UserAbortsOperationError") {
+      const errorDialogProps = {
+        error: error,
+      };
+      this.props.dialogContext.open(NotifyError, errorDialogProps);
+    }
   }
 
   /**

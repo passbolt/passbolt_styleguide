@@ -156,4 +156,38 @@ describe("ExtQuickAccess Context", () => {
       expect(context.isReady()).toBeTruthy();
     });
   });
+
+  describe("As LU the quickaccess should know the password draft to save", () => {
+    it("exposes the password draft id given by the autosave window", () => {
+      expect.assertions(1);
+      const context = new ExtQuickAccessContextProvider({
+        ...defaultAppContext(),
+        passwordDraftId: "3f2f1a8e-5d3c-4b7a-9c1e-2a6b8d0e4f11",
+      });
+      expect(context.state.passwordDraftId).toEqual("3f2f1a8e-5d3c-4b7a-9c1e-2a6b8d0e4f11");
+    });
+
+    it("exposes no password draft id when none is given", () => {
+      expect.assertions(1);
+      const context = new ExtQuickAccessContextProvider(defaultAppContext());
+      expect(context.state.passwordDraftId).toBeNull();
+    });
+  });
+
+  describe("As LU the quickaccess should know the passkey request it was opened for", () => {
+    it("exposes the bootstrap request id given by the detached window", () => {
+      expect.assertions(1);
+      const context = new ExtQuickAccessContextProvider({
+        ...defaultAppContext(),
+        bootstrapRequestId: "d57c10f5-639d-5160-9c81-8a0c6c4ec856",
+      });
+      expect(context.state.bootstrapRequestId).toEqual("d57c10f5-639d-5160-9c81-8a0c6c4ec856");
+    });
+
+    it("exposes no bootstrap request id when none is given", () => {
+      expect.assertions(1);
+      const context = new ExtQuickAccessContextProvider(defaultAppContext());
+      expect(context.state.bootstrapRequestId).toBeNull();
+    });
+  });
 });

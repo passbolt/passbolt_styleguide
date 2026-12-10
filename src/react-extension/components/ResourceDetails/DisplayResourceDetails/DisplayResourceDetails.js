@@ -30,6 +30,7 @@ import ResourceTypesCollection from "../../../../shared/models/entity/resourceTy
 import DisplayResourceDetailsPassword from "./DisplayResourceDetailsPassword";
 import DisplayResourceDetailsTotp from "./DisplayResourceDetailsTotp";
 import DisplayResourceDetailsPinCode from "./DisplayResourceDetailsPinCode";
+import DisplayResourceDetailsPasskey from "./DisplayResourceDetailsPasskey";
 import LinkSVG from "../../../../img/svg/link.svg";
 import Tabs from "../../Common/Tab/Tabs";
 import Tab from "../../Common/Tab/Tab";
@@ -50,6 +51,7 @@ import {
   RESOURCE_TYPE_V5_STANDALONE_NOTE_SLUG,
   RESOURCE_TYPE_V5_STANDALONE_PIN_CODE_SLUG,
   RESOURCE_TYPE_V5_TOTP_SLUG,
+  RESOURCE_TYPE_V5_PASSKEY_SLUG,
   V4_TO_V5_RESOURCE_TYPE_MAPPING,
 } from "../../../../shared/models/entity/resourceType/resourceTypeSchemasDefinition";
 import { withMetadataTypesSettingsLocalStorage } from "../../../../shared/context/MetadataTypesSettingsLocalStorageContext/MetadataTypesSettingsLocalStorageContext";
@@ -126,6 +128,8 @@ class DisplayResourceDetails extends React.Component {
         return this.translate("Custom fields");
       case RESOURCE_TYPE_V5_STANDALONE_NOTE_SLUG:
         return this.translate("Note");
+      case RESOURCE_TYPE_V5_PASSKEY_SLUG:
+        return this.translate("Passkey");
       default:
         return this.translate("Resource");
     }
@@ -309,6 +313,14 @@ class DisplayResourceDetails extends React.Component {
   }
 
   /**
+   * Is passkey resource
+   * @return {boolean}
+   */
+  get isPasskeyResources() {
+    return this.props.resourceTypes?.getFirstById(this.resource.resource_type_id)?.hasPasskey();
+  }
+
+  /**
    * Has description
    * @return {boolean}
    */
@@ -388,6 +400,7 @@ class DisplayResourceDetails extends React.Component {
         {this.isPasswordResources && <DisplayResourceDetailsPassword />}
         {this.isTotpResources && <DisplayResourceDetailsTotp isStandaloneTotp={this.isStandaloneTotpResource} />}
         {this.isPinCodeResources && <DisplayResourceDetailsPinCode />}
+        {this.isPasskeyResources && <DisplayResourceDetailsPasskey />}
         {this.hasCustomFields && <DisplayResourceDetailsCustomFields />}
         {this.hasSecureNote && <DisplayResourceDetailsNote />}
         {this.hasMultipleUris && <DisplayResourceDetailsURIs />}

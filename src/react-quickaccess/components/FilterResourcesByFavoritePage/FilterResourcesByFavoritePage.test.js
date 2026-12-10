@@ -13,6 +13,8 @@
  */
 import {
   defaultResourceDto,
+  resourceStandaloneCustomFieldsDto,
+  resourceStandaloneNoteDto,
   resourceStandalonePinCodeNoUrisDto,
 } from "../../../shared/models/entity/resource/resourceEntity.test.data";
 import { defaultAppContext } from "../../contexts/AppContext.test.data";
@@ -52,7 +54,7 @@ describe("FilterResourcesByFavoritePage", () => {
     });
 
     it("should display all the favourite resources if there is no search", () => {
-      expect.assertions(3);
+      expect.assertions(4);
       const resource1 = defaultResourceDto({}, { withFavorite: true });
       const resource2 = defaultResourceDto({}, { withFavorite: false });
       const resource3 = defaultResourceDto({}, { withFavorite: true });
@@ -62,6 +64,7 @@ describe("FilterResourcesByFavoritePage", () => {
       const page = new FilterResourcesByFavoritePagePage(defaultProps({ resources }));
 
       expect(page.resources?.length).toStrictEqual(2);
+      expect(page.getResource(0).querySelector(".teaser-image")).not.toBeNull();
       expect(page.getResource(0).textContent).toStrictEqual(
         `${resource1.metadata.name} (${resource1.metadata.username})${resource1.metadata.uris[0]}`,
       );
@@ -140,6 +143,24 @@ describe("FilterResourcesByFavoritePage", () => {
 
       expect(page.resources?.length).toStrictEqual(2);
       expect(page.getResource(1).textContent).toStrictEqual("Office alarm");
+    });
+
+    it("should display favourite note and custom fields resources with their name and URI only", () => {
+      expect.assertions(3);
+      const resource1 = defaultResourceDto({}, { withFavorite: true });
+      const note = resourceStandaloneNoteDto({}, { withFavorite: true });
+      const customFields = resourceStandaloneCustomFieldsDto({}, { withFavorite: true });
+      const notFavourite = resourceStandaloneNoteDto({}, { withFavorite: false });
+
+      const page = new FilterResourcesByFavoritePagePage(
+        defaultProps({ resources: [resource1, note, customFields, notFavourite] }),
+      );
+
+      expect(page.resources?.length).toStrictEqual(3);
+      expect(page.getResource(1).textContent).toStrictEqual(`${note.metadata.name}${note.metadata.uris[0]}`);
+      expect(page.getResource(2).textContent).toStrictEqual(
+        `${customFields.metadata.name}${customFields.metadata.uris[0]}`,
+      );
     });
   });
 

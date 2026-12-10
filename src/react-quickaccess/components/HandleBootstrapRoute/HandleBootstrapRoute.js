@@ -13,7 +13,7 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { BOOTSTRAP_FEATURE } from "../../ExtQuickAccess";
-import { withActiveSessionLocalStorage } from "../../../shared/context/ActiveSession/ActiveSessionLocalStorageContext";
+import { withActiveSessionSessionStorage } from "../../../shared/context/ActiveSession/ActiveSessionSessionStorageContext";
 import UserActiveSessionEntity from "../../../shared/models/entity/session/userActiveSessionEntity";
 import { withRouter } from "react-router-dom";
 import { withAppContext } from "../../../shared/context/AppContext/AppContext";
@@ -63,6 +63,10 @@ class HandleBootstrapRoute extends React.Component {
         return "/webAccessibleResources/quickaccess/resources/create";
       case BOOTSTRAP_FEATURE.AUTOSAVE_CREDENTIALS:
         return "/webAccessibleResources/quickaccess/resources/autosave";
+      case BOOTSTRAP_FEATURE.PASSKEY_CREATE:
+        return "/webAccessibleResources/quickaccess/passkeys/create";
+      case BOOTSTRAP_FEATURE.PASSKEY_GET:
+        return "/webAccessibleResources/quickaccess/passkeys/get";
     }
 
     return "/webAccessibleResources/quickaccess/home";
@@ -84,4 +88,4 @@ HandleBootstrapRoute.propTypes = {
   bootstrapFeature: PropTypes.string, // The bootstrap feature
 };
 
-export default withRouter(withAppContext(withActiveSessionLocalStorage(HandleBootstrapRoute)));
+export default withRouter(withAppContext(withActiveSessionSessionStorage(HandleBootstrapRoute)));

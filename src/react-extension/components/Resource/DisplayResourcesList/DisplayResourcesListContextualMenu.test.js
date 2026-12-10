@@ -39,7 +39,10 @@ import {
 import PasswordExpiryDialog from "../PasswordExpiryDialog/PasswordExpiryDialog";
 import { defaultPasswordExpirySettingsContext } from "../../../contexts/PasswordExpirySettingsContext.test.data";
 import { waitForTrue } from "../../../../../test/utils/waitFor";
-import { defaultResourceDto } from "../../../../shared/models/entity/resource/resourceEntity.test.data";
+import {
+  defaultResourceDto,
+  resourcePasskeyDto,
+} from "../../../../shared/models/entity/resource/resourceEntity.test.data";
 import {
   TEST_RESOURCE_TYPE_V5_CUSTOM_FIELDS,
   TEST_RESOURCE_TYPE_V5_DEFAULT,
@@ -363,8 +366,8 @@ describe("DisplayResourcesListContextualMenu", () => {
       page = new DisplayResourcesListContextualMenuPage(props);
     });
 
-    it("As LU I should not be able to share a password I have update access", async () => {
-      expect.assertions(18);
+    it("As LU I should be able to edit and delete but not share a password I have update access", async () => {
+      expect.assertions(19);
       expect(page.copyUsernameItem).not.toBeNull();
       expect(page.copyUsernameItem.hasAttribute("disabled")).toBeFalsy();
       expect(page.copyPasswordItem).not.toBeNull();
@@ -378,7 +381,8 @@ describe("DisplayResourcesListContextualMenu", () => {
       expect(page.editItem).not.toBeNull();
       expect(page.editItem.hasAttribute("disabled")).toBeFalsy();
       expect(page.shareItem).toBeNull();
-      expect(page.deleteItem).toBeNull();
+      expect(page.deleteItem).not.toBeNull();
+      expect(page.deleteItem.hasAttribute("disabled")).toBeFalsy();
       expect(page.markAsExpiredItem).not.toBeNull();
       expect(page.markAsExpiredItem.hasAttribute("disabled")).toBeFalsy();
       expect(page.setExpiryDateItem).not.toBeNull();
@@ -474,6 +478,14 @@ describe("DisplayResourcesListContextualMenu", () => {
       const props = propsResourceWithUpdatePermission();
       jest.spyOn(props.context.siteSettings, "canIUse").mockImplementation((plugin) => plugin !== "previewPassword");
       page = new DisplayResourcesListContextualMenuPage(props);
+      expect(page.secretHistoryItem).toBeNull();
+    });
+
+    it("when the resource is a passkey", () => {
+      expect.assertions(2);
+      const props = defaultProps({ resource: resourcePasskeyDto() });
+      page = new DisplayResourcesListContextualMenuPage(props);
+      expect(page.editItem).not.toBeNull();
       expect(page.secretHistoryItem).toBeNull();
     });
   });
@@ -670,6 +682,8 @@ describe("DisplayResourcesListContextualMenu", () => {
       { scenario: "password string", resourceTypeId: TEST_RESOURCE_TYPE_V5_PASSWORD_STRING },
       { scenario: "password and totp", resourceTypeId: TEST_RESOURCE_TYPE_V5_DEFAULT_TOTP },
       { scenario: "standalone totp", resourceTypeId: TEST_RESOURCE_TYPE_V5_TOTP },
+      { scenario: "custom fields", resourceTypeId: TEST_RESOURCE_TYPE_V5_CUSTOM_FIELDS },
+      { scenario: "standalone note", resourceTypeId: TEST_RESOURCE_TYPE_V5_STANDALONE_NOTE },
     ])("As LU I should see the offline availability item for a v5 $scenario resource", ({ resourceTypeId }) => {
       expect.assertions(1);
       const props = defaultProps({
@@ -679,22 +693,6 @@ describe("DisplayResourcesListContextualMenu", () => {
 
       expect(page.offlineAvailabilityItem).not.toBeNull();
     });
-
-    it.each([
-      { scenario: "custom fields", resourceTypeId: TEST_RESOURCE_TYPE_V5_CUSTOM_FIELDS },
-      { scenario: "standalone note", resourceTypeId: TEST_RESOURCE_TYPE_V5_STANDALONE_NOTE },
-    ])(
-      "As LU I should not see the offline availability item for a v5 $scenario resource, it is neither a password, pin code nor a totp",
-      ({ resourceTypeId }) => {
-        expect.assertions(1);
-        const props = defaultProps({
-          resource: defaultResourceDto({ resource_type_id: resourceTypeId }),
-        });
-        const page = new DisplayResourcesListContextualMenuPage(props);
-
-        expect(page.offlineAvailabilityItem).toBeNull();
-      },
-    );
 
     it("As LU I should not see the offline availability item if the resource type is unknown", () => {
       expect.assertions(1);

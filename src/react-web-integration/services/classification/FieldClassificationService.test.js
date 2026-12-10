@@ -48,6 +48,43 @@ describe("FieldClassificationService", () => {
 
         expect(decision).toStrictEqual({ role: FieldRole.USERNAME, tier: Tier.ATTRIBUTE_KEYWORD });
       });
+
+      it.each(["button", "checkbox", "combobox", "spinbutton", "radio", "slider"])(
+        "should hard-exclude an INPUT with non-credential role %j to OTHER at tier NONE",
+        (role) => {
+          expect.assertions(1);
+
+          const decision = FieldClassificationService.classify(defaultField({ role, name: "username" }));
+
+          expect(decision).toStrictEqual({ role: FieldRole.OTHER, tier: Tier.NONE });
+        },
+      );
+
+      it("should not hard-exclude an INPUT with a credential-neutral role (textbox) and let the ladder resolve it", () => {
+        expect.assertions(1);
+
+        const decision = FieldClassificationService.classify(defaultField({ role: "textbox", name: "username" }));
+
+        expect(decision).toStrictEqual({ role: FieldRole.USERNAME, tier: Tier.ATTRIBUTE_KEYWORD });
+      });
+
+      it("should not hard-exclude an INPUT without a role and let the ladder resolve it", () => {
+        expect.assertions(1);
+
+        const decision = FieldClassificationService.classify(defaultField({ name: "username" }));
+
+        expect(decision).toStrictEqual({ role: FieldRole.USERNAME, tier: Tier.ATTRIBUTE_KEYWORD });
+      });
+
+      it("should not hard-exclude a non-INPUT tag by the input-role rule", () => {
+        expect.assertions(1);
+
+        const decision = FieldClassificationService.classify(
+          defaultField({ tagName: "SELECT", type: "", role: "combobox", name: "username" }),
+        );
+
+        expect(decision).toStrictEqual({ role: FieldRole.USERNAME, tier: Tier.ATTRIBUTE_KEYWORD });
+      });
     });
 
     describe("recovery veto", () => {
@@ -97,6 +134,41 @@ describe("FieldClassificationService", () => {
         expect.assertions(1);
 
         const decision = FieldClassificationService.classify(defaultField({ name: "authenticator" }));
+
+        expect(decision).toStrictEqual({ role: FieldRole.TOTP, tier: Tier.ATTRIBUTE_KEYWORD });
+      });
+
+      it.each([
+        { name: "fattura_acconto_10902", id: "fattura_10902" },
+        { name: "voce_2_fattura" },
+        { name: "10902fattura" },
+        { id: "importo_12", placeholder: "fa riferimento alla fattura" },
+      ])("should not classify %j as TOTP when 2fa only appears across a boundary", (attributes) => {
+        expect.assertions(1);
+
+        const decision = FieldClassificationService.classify(defaultField(attributes));
+
+        expect(decision.role).not.toBe(FieldRole.TOTP);
+      });
+
+      it.each([
+        { name: "2fa" },
+        { name: "2FA" },
+        { id: "Field2FA" },
+        { name: "2fa_code" },
+        { name: "2faCode" },
+        { name: "2facode" },
+        { name: "user2fa" },
+        { labelText: "2FA code" },
+        { name: "twofa" },
+        { name: "otpcode" },
+        { name: "mfa_token" },
+        { name: "one_time_code" },
+        { name: "twoFactorCode" },
+      ])("should still classify %j as TOTP at tier ATTRIBUTE_KEYWORD", (attributes) => {
+        expect.assertions(1);
+
+        const decision = FieldClassificationService.classify(defaultField(attributes));
 
         expect(decision).toStrictEqual({ role: FieldRole.TOTP, tier: Tier.ATTRIBUTE_KEYWORD });
       });
@@ -293,6 +365,67 @@ describe("FieldClassificationService", () => {
       });
     });
 
+    describe("webauthn autocomplete (declaredByWebauthn)", () => {
+      it("should classify a text field with the lone webauthn token as USERNAME at the ATTRIBUTE_KEYWORD tier", () => {
+        expect.assertions(1);
+
+        expect(FieldClassificationService.classify(defaultField({ autoComplete: "webauthn" }))).toStrictEqual({
+          role: FieldRole.USERNAME,
+          tier: Tier.ATTRIBUTE_KEYWORD,
+        });
+      });
+
+      it("should let the ignore veto win over the lone webauthn token", () => {
+        expect.assertions(1);
+
+        expect(
+          FieldClassificationService.classify(defaultField({ name: "search", autoComplete: "webauthn" })),
+        ).toStrictEqual({
+          role: FieldRole.OTHER,
+          tier: Tier.ATTRIBUTE_KEYWORD,
+        });
+      });
+
+      it("should let a label name the role of a field carrying the lone webauthn token", () => {
+        expect.assertions(1);
+
+        expect(
+          FieldClassificationService.classify(defaultField({ labelText: "Email", autoComplete: "webauthn" })),
+        ).toStrictEqual({
+          role: FieldRole.EMAIL,
+          tier: Tier.EXPLICIT_LABEL,
+        });
+      });
+
+      it("should keep a type=password field with the lone webauthn token as PASSWORD", () => {
+        expect.assertions(1);
+
+        expect(
+          FieldClassificationService.classify(defaultField({ type: "password", autoComplete: "webauthn" })),
+        ).toStrictEqual({
+          role: FieldRole.PASSWORD,
+          tier: Tier.INPUT_TYPE,
+        });
+      });
+
+      it("should keep the role declared by the token the webauthn token sits with", () => {
+        expect.assertions(2);
+
+        expect(FieldClassificationService.classify(defaultField({ autoComplete: "email webauthn" }))).toStrictEqual({
+          role: FieldRole.EMAIL,
+          tier: Tier.AUTOCOMPLETE,
+        });
+        expect(
+          FieldClassificationService.classify(
+            defaultField({ type: "password", autoComplete: "current-password webauthn" }),
+          ),
+        ).toStrictEqual({
+          role: FieldRole.CURRENT_PASSWORD,
+          tier: Tier.AUTOCOMPLETE,
+        });
+      });
+    });
+
     describe("ignore veto (non-credential utilities)", () => {
       it("should veto a search-typed field carrying an identifier token to OTHER", () => {
         expect.assertions(1);
@@ -401,6 +534,46 @@ describe("FieldClassificationService", () => {
           tier: Tier.EXPLICIT_LABEL,
         });
       });
+
+      it("should classify a field as USERNAME when the label names both a login and a password", () => {
+        expect.assertions(1);
+
+        expect(
+          FieldClassificationService.classify(
+            defaultField({ labelText: "Please enter your login and password.", name: "user" }),
+          ),
+        ).toStrictEqual({ role: FieldRole.USERNAME, tier: Tier.ATTRIBUTE_KEYWORD });
+      });
+
+      it("should classify a field as EMAIL when the label names both an email and a password and name is email", () => {
+        expect.assertions(1);
+
+        expect(
+          FieldClassificationService.classify(
+            defaultField({ labelText: "Please enter your email and password", name: "email" }),
+          ),
+        ).toStrictEqual({ role: FieldRole.EMAIL, tier: Tier.ATTRIBUTE_KEYWORD });
+      });
+
+      it("should classify a field as PASSWORD when the label names both an email and a password and name is pwd", () => {
+        expect.assertions(1);
+
+        expect(
+          FieldClassificationService.classify(
+            defaultField({ type: "text", labelText: "Please enter your email and password", name: "pwd" }),
+          ),
+        ).toStrictEqual({ role: FieldRole.PASSWORD, tier: Tier.ATTRIBUTE_KEYWORD });
+      });
+
+      it("should classify a field as PASSWORD when the label is 'Account password'", () => {
+        expect.assertions(1);
+
+        expect(
+          FieldClassificationService.classify(
+            defaultField({ type: "text", labelText: "Account password", name: "pwd" }),
+          ),
+        ).toStrictEqual({ role: FieldRole.PASSWORD, tier: Tier.ATTRIBUTE_KEYWORD });
+      });
     });
 
     describe("Tier 5 — name / id / placeholder keyword (weak text)", () => {
@@ -475,6 +648,28 @@ describe("FieldClassificationService", () => {
         expect.assertions(1);
 
         const decision = FieldClassificationService.classify(defaultField({ name: "email_lastname" }));
+
+        expect(decision).toStrictEqual({ role: FieldRole.OTHER, tier: Tier.NONE });
+      });
+
+      it("should NOT classify an account number lookup field as USERNAME (IDENTIFIER_EXCLUDE veto)", () => {
+        expect.assertions(1);
+
+        const decision = FieldClassificationService.classify(
+          defaultField({
+            name: "originatorAlias-inputEl",
+            id: "originatorAlias-inputEl",
+            placeholder: "Originator Alias, Account number, Name",
+          }),
+        );
+
+        expect(decision).toStrictEqual({ role: FieldRole.OTHER, tier: Tier.NONE });
+      });
+
+      it("should NOT classify a field with name 'account_no' as USERNAME (IDENTIFIER_EXCLUDE veto)", () => {
+        expect.assertions(1);
+
+        const decision = FieldClassificationService.classify(defaultField({ name: "account_no" }));
 
         expect(decision).toStrictEqual({ role: FieldRole.OTHER, tier: Tier.NONE });
       });

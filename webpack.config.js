@@ -2,9 +2,10 @@ const path = require("path");
 
 const CopyPlugin = require("copy-webpack-plugin");
 const I18nextExtractionPlugin = require("./config/webpack.i18n");
-const { buildLessEntries, lessRule, lessMinimizer } = require("./config/webpack.less");
+const { buildLessEntries, lessRule, lessMinimizer, themesJsonPlugin } = require("./config/webpack.less");
 
 const isDevelopment = process.env.NODE_ENV === "development";
+const isCi = process.env.CI == "true"; // Skip the translations extraction in CI pipelines
 
 module.exports = {
   mode: isDevelopment ? "development" : "production",
@@ -29,7 +30,7 @@ module.exports = {
         exclude: /(node_modules|bower_components)/,
         loader: "babel-loader",
         options: {
-          presets: ["@babel/react"],
+          presets: [["@babel/react", { runtime: "classic" }]],
         },
       },
       lessRule,
@@ -71,10 +72,11 @@ module.exports = {
     ],
   },
   plugins: [
-    new I18nextExtractionPlugin(),
+    ...(isCi ? [] : [new I18nextExtractionPlugin()]),
     new CopyPlugin({
       patterns: [{ from: path.resolve(__dirname, "./src/locales"), to: path.resolve(__dirname, "./build/locales") }],
     }),
+    themesJsonPlugin,
   ],
   optimization: {
     splitChunks: {

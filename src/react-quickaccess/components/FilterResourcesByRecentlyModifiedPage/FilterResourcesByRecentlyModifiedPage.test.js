@@ -13,6 +13,8 @@
  */
 import {
   defaultResourceDto,
+  resourceStandaloneCustomFieldsDto,
+  resourceStandaloneNoteDto,
   resourceStandalonePinCodeNoUrisDto,
 } from "../../../shared/models/entity/resource/resourceEntity.test.data";
 import { defaultAppContext } from "../../contexts/AppContext.test.data";
@@ -53,7 +55,7 @@ describe("FilterResourcesByRecentlyModifiedPage", () => {
     });
 
     it("should display all the resources if there is no search", () => {
-      expect.assertions(1);
+      expect.assertions(2);
       const resource1 = defaultResourceDto();
       const resource2 = defaultResourceDto({ permission: updatePermissionDto() });
       const resource3 = defaultResourceDto();
@@ -63,6 +65,7 @@ describe("FilterResourcesByRecentlyModifiedPage", () => {
       const page = new FilterResourcesByRecentlyModifiedPagePage(defaultProps({ resources }));
 
       expect(page.resources?.length).toStrictEqual(4);
+      expect(page.getResource(0).querySelector(".teaser-image")).not.toBeNull();
     });
 
     it("should display a message saying that there is no resources yet", () => {
@@ -124,6 +127,22 @@ describe("FilterResourcesByRecentlyModifiedPage", () => {
 
       expect(page.resources?.length).toStrictEqual(2);
       expect(Array.from(page.resources).map((el) => el.textContent)).toContain("Office alarm");
+    });
+
+    it("should display note and custom fields resources with their name and URI only", () => {
+      expect.assertions(3);
+      const resource1 = defaultResourceDto();
+      const note = resourceStandaloneNoteDto();
+      const customFields = resourceStandaloneCustomFieldsDto();
+
+      const page = new FilterResourcesByRecentlyModifiedPagePage(
+        defaultProps({ resources: [resource1, note, customFields] }),
+      );
+
+      const displayedResources = Array.from(page.resources).map((el) => el.textContent);
+      expect(page.resources?.length).toStrictEqual(3);
+      expect(displayedResources).toContain(`${note.metadata.name}${note.metadata.uris[0]}`);
+      expect(displayedResources).toContain(`${customFields.metadata.name}${customFields.metadata.uris[0]}`);
     });
   });
 

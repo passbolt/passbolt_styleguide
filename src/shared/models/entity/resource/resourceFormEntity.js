@@ -28,6 +28,7 @@ import {
   RESOURCE_TYPE_V5_STANDALONE_NOTE_SLUG,
   V4_TO_V5_RESOURCE_TYPE_MAPPING,
   RESOURCE_TYPE_V5_STANDALONE_PIN_CODE_SLUG,
+  RESOURCE_TYPE_V5_PASSKEY_SLUG,
 } from "../resourceType/resourceTypeSchemasDefinition";
 import ResourceTypesCollection from "../resourceType/resourceTypesCollection";
 import SecretDataEntity from "../secretData/secretDataEntity";
@@ -44,6 +45,7 @@ import ResourceMetadataEntity from "./metadata/resourceMetadataEntity";
 import { CUSTOM_FIELD_KEY_MAX_LENGTH, CUSTOM_FIELD_TEXT_MAX_LENGTH } from "../customField/customFieldEntity";
 import SecretDataV5StandaloneNoteEntity from "../secretData/secretDataV5StandaloneNoteEntity";
 import SecretDataV5StandalonePinCodeEntity from "../secretData/secretDataV5StandalonePinCodeEntity";
+import SecretDataV5PasskeyEntity from "../secretData/secretDataV5PasskeyEntity";
 import OfflineItemEntity from "../offline/offlineItemEntity";
 
 class ResourceFormEntity extends EntityV2 {
@@ -107,6 +109,7 @@ class ResourceFormEntity extends EntityV2 {
             SecretDataV4PasswordStringEntity.getSchema(),
             SecretDataV5StandaloneCustomFieldsCollection.getSchema(),
             SecretDataV5StandalonePinCodeEntity.getSchema(),
+            SecretDataV5PasskeyEntity.getSchema(),
           ],
         },
         offline: {
@@ -198,6 +201,8 @@ class ResourceFormEntity extends EntityV2 {
         return SecretDataV5StandaloneNoteEntity;
       case RESOURCE_TYPE_V5_STANDALONE_PIN_CODE_SLUG:
         return SecretDataV5StandalonePinCodeEntity;
+      case RESOURCE_TYPE_V5_PASSKEY_SLUG:
+        return SecretDataV5PasskeyEntity;
       default:
         return null;
     }
@@ -451,7 +456,7 @@ class ResourceFormEntity extends EntityV2 {
     if (this._metadata) {
       result.metadata = this.metadata.toDto(ResourceMetadataEntity.DEFAULT_CONTAIN);
       // Add manually custom fields in metadata if any in secret property
-      if (this.secret._customFields) {
+      if (this.secret?._customFields) {
         result.metadata.custom_fields = this.secret._customFields.toMetadataDto();
       }
     }
@@ -480,7 +485,8 @@ class ResourceFormEntity extends EntityV2 {
   }
 
   /**
-   * Verifies data integrity to inform users if fields exceed their maximum allowed size
+   * Verifies data integrity to inform users if fields exceed their maximum allowed size or if the uris of a passkey
+   * do not match its relying party
    * @return {EntityValidationError|null} Validation errors or null if no errors are detected
    */
   verifyHealth() {
@@ -516,6 +522,10 @@ class ResourceFormEntity extends EntityV2 {
         validationError,
         "metadata",
       );
+
+      if (this.metadata.passkey) {
+        validationError = this.validatePasskeyUris(this.metadata, validationError);
+      }
     }
 
     return validationError;
@@ -619,6 +629,37 @@ class ResourceFormEntity extends EntityV2 {
   }
 
   /**
+   * Validates the uris of a passkey belong to its relying party, the passkey is not usable on the other ones.
+   * - Warns on each uri not matching
+   * - Warns on the uris as a whole if any uri does not match
+   * Empty uris are ignored.
+   * @param {ResourceMetadataEntity} metadata - the metadata of the passkey
+   * @param {EntityValidationError|null} currentError - The existing error object or null
+   * @return {EntityValidationError|null} The updated or unchanged error object
+   * @private
+   */
+  validatePasskeyUris(metadata, currentError) {
+    let error = currentError;
+
+    metadata.uris.forEach((uri, index) => {
+      if (uri?.length > 0 && !metadata.passkey.isUriOfRpId(uri)) {
+        error = error || new EntityValidationError();
+        error.addError(
+          "metadata.uris",
+          "rpId",
+          "metadata.uris contains uris not matching the passkey relying party id",
+        );
+        error.addError(
+          `metadata.uris.${index}`,
+          "rpId",
+          `metadata.uris at index ${index} does not match the passkey relying party id`,
+        );
+      }
+    });
+    return error;
+  }
+
+  /**
    * @inheritdoc
    */
   validate(options = {}) {
@@ -667,6 +708,15 @@ class ResourceFormEntity extends EntityV2 {
   }
 
   /**
+   * Remove the associated secret if the entity is a passkey resource form entity
+   */
+  removePasskeySecret() {
+    if (this.secret instanceof SecretDataV5PasskeyEntity) {
+      delete this._secret;
+    }
+  }
+
+  /**
    * Remove metadata that are set but not in use anymore.
    * i.e. a username is set on password form but password secret has been removed.
    *
@@ -676,7 +726,7 @@ class ResourceFormEntity extends EntityV2 {
    */
   removeUnusedNonEmptyMetadata() {
     const currentResourceType = this.resourceTypes.getFirstById(this.resourceTypeId);
-    if (!currentResourceType.hasPassword()) {
+    if (!currentResourceType.hasPassword() && !currentResourceType.hasPasskey()) {
       this.metadata.unset("username");
     }
   }

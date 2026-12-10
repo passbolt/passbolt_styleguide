@@ -18,7 +18,7 @@ import { defaultProps } from "./PasskeyAuthenticatorIcon.test.data";
 /**
  * Unit tests on PasskeyAuthenticatorIcon in regard of specifications
  */
-jest.mock("../../../img/svg/passkey.svg", () => (props) => <svg data-testid="passkey-svg" {...props} />);
+jest.mock("../../../img/third_party/passkey.svg", () => (props) => <svg data-testid="passkey-svg" {...props} />);
 // Every svg file resolves to the same jest mock module, so distinct icons are provided through the mapping instead.
 jest.mock("../../models/passkey/aaguidIcons.data", () => {
   const WindowsHelloSVG = (props) => <svg data-testid="windows-hello-svg" {...props} />;

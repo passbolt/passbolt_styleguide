@@ -19,6 +19,8 @@ import {
   withServerKeyChanged,
 } from "./AuthenticationLoginContext.test.data";
 import InvalidMasterPasswordError from "../../lib/Error/InvalidMasterPasswordError";
+import SiteSettingsEntity from "../../../shared/models/entity/siteSettings/siteSettingsEntity";
+import { siteSettingsCe } from "../../test/fixture/Settings/siteSettings";
 
 beforeEach(() => {
   jest.resetModules();
@@ -97,6 +99,27 @@ describe("AuthenticationLoginContextProvider", () => {
 
       expect(props.context.port.requestListeners["passbolt.auth.verify-server-key"]).toHaveBeenCalled();
       expect(contextProvider.state.state).toEqual(AuthenticationLoginWorkflowStates.SIGN_IN_SSO);
+    });
+
+    it("If the user has an SSO kit but the SSO plugin is not available, the machine state should be set to: SIGN_IN", async () => {
+      const props = defaultProps({
+        ssoContext: {
+          loadSsoConfiguration: () => "azure",
+        },
+      });
+      props.context.siteSettings = new SiteSettingsEntity(siteSettingsCe);
+      props.context.port.addRequestListener(
+        "passbolt.sso.has-sso-login-error",
+        jest.fn(async () => false),
+      );
+      const contextProvider = new AuthenticationLoginContextProvider(props);
+      mockComponentSetState(contextProvider);
+
+      expect.assertions(2);
+      await contextProvider.componentDidMount();
+
+      expect(props.context.port.requestListeners["passbolt.auth.verify-server-key"]).toHaveBeenCalled();
+      expect(contextProvider.state.state).toEqual(AuthenticationLoginWorkflowStates.SIGN_IN);
     });
 
     it("If the user attempted an SSO login but the feature is disabled, the machine state should be set to: SSO_DISABLED_ERROR", async () => {
@@ -180,36 +203,81 @@ describe("AuthenticationLoginContextProvider", () => {
     });
   });
 
+  describe("AuthenticationLoginContextProvider::isSsoAvailable", () => {
+    it("should return true if the SSO plugin is enabled and the user has an SSO kit", async () => {
+      const props = defaultProps({ ssoContext: { hasUserAnSsoKit: () => true } });
+      const contextProvider = new AuthenticationLoginContextProvider(props);
+
+      expect.assertions(1);
+      expect(contextProvider.isSsoAvailable()).toStrictEqual(true);
+    });
+
+    it("should return false if the user has no SSO kit", async () => {
+      const props = defaultProps({ ssoContext: { hasUserAnSsoKit: () => false } });
+      const contextProvider = new AuthenticationLoginContextProvider(props);
+
+      expect.assertions(1);
+      expect(contextProvider.isSsoAvailable()).toStrictEqual(false);
+    });
+
+    it("should return false if the SSO plugin is not available even if the user has an SSO kit", async () => {
+      const props = defaultProps({ ssoContext: { hasUserAnSsoKit: () => true } });
+      props.context.siteSettings = new SiteSettingsEntity(siteSettingsCe);
+      const contextProvider = new AuthenticationLoginContextProvider(props);
+
+      expect.assertions(1);
+      expect(contextProvider.isSsoAvailable()).toStrictEqual(false);
+    });
+  });
+
   describe("AuthenticationLoginContextProvider::acceptNewServerKey", () => {
     it("When the new server key is accepted, the machine state should be set to: SIGN_IN", async () => {
       const props = withServerKeyChanged(defaultProps());
       const contextProvider = new AuthenticationLoginContextProvider(props);
       mockComponentSetState(contextProvider);
 
-      expect.assertions(3);
+      expect.assertions(4);
       await contextProvider.componentDidMount();
       expect(contextProvider.state.state).toEqual(AuthenticationLoginWorkflowStates.ACCEPT_NEW_SERVER_KEY);
+      expect(contextProvider.state.isNewServerKeyAccepted).toStrictEqual(false);
       await contextProvider.acceptNewServerKey();
-      expect(props.context.port.requestListeners["passbolt.auth.replace-server-key"]).toHaveBeenCalled();
       expect(contextProvider.state.state).toEqual(AuthenticationLoginWorkflowStates.SIGN_IN);
+      expect(contextProvider.state.isNewServerKeyAccepted).toStrictEqual(true);
     });
 
-    it("When an error occurred when the new server key is accepted, the machine state should be set to: SIGN_IN", async () => {
+    it("When the new server key is accepted, the passphrase sign-in should ask the background page to save it", async () => {
       const props = withServerKeyChanged(defaultProps());
-      props.context.port.addRequestListener(
-        "passbolt.auth.replace-server-key",
-        jest.fn(() => Promise.reject(new Error("Unexpected error"))),
+      const contextProvider = new AuthenticationLoginContextProvider(props);
+      mockComponentSetState(contextProvider);
+
+      expect.assertions(1);
+      await contextProvider.componentDidMount();
+      await contextProvider.acceptNewServerKey();
+      await contextProvider.signIn("passphrase", true);
+      expect(props.context.port.requestListeners["passbolt.auth.login"]).toHaveBeenCalledWith(
+        "passphrase",
+        true,
+        true,
+        undefined,
+      );
+    });
+
+    it("When the new server key is accepted, the SSO sign-in should ask the background page to save it", async () => {
+      const props = withServerKeyChanged(
+        defaultProps({
+          ssoContext: {
+            runSignInProcess: jest.fn(() => {}),
+          },
+        }),
       );
       const contextProvider = new AuthenticationLoginContextProvider(props);
       mockComponentSetState(contextProvider);
 
-      expect.assertions(4);
+      expect.assertions(1);
       await contextProvider.componentDidMount();
-      expect(contextProvider.state.state).toEqual(AuthenticationLoginWorkflowStates.ACCEPT_NEW_SERVER_KEY);
       await contextProvider.acceptNewServerKey();
-      expect(props.context.port.requestListeners["passbolt.auth.replace-server-key"]).toHaveBeenCalled();
-      expect(contextProvider.state.state).toEqual(AuthenticationLoginWorkflowStates.UNEXPECTED_ERROR);
-      expect(contextProvider.state.error.message).toEqual("Unexpected error");
+      await contextProvider.handleSsoSignIn();
+      expect(props.ssoContext.runSignInProcess).toHaveBeenCalledWith(true);
     });
   });
 
@@ -286,6 +354,7 @@ describe("AuthenticationLoginContextProvider", () => {
       expect(props.context.port.requestListeners["passbolt.auth.login"]).toHaveBeenCalledWith(
         "passphrase",
         false,
+        false,
         undefined,
       );
       expect(contextProvider.state.state).toEqual(AuthenticationLoginWorkflowStates.SIGNING_IN);
@@ -305,6 +374,7 @@ describe("AuthenticationLoginContextProvider", () => {
       await contextProvider.signIn("passphrase");
       expect(props.context.port.requestListeners["passbolt.auth.login"]).toHaveBeenCalledWith(
         "passphrase",
+        false,
         false,
         undefined,
       );
@@ -381,7 +451,7 @@ describe("AuthenticationLoginContextProvider", () => {
 
       expect.assertions(1);
       await contextProvider.handleSsoSignIn();
-      expect(props.ssoContext.runSignInProcess).toHaveBeenCalledTimes(1);
+      expect(props.ssoContext.runSignInProcess).toHaveBeenCalledWith(false);
     });
 
     it("After a successful SSO sign-in the machine state should be SIGNING_IN", async () => {
@@ -464,7 +534,7 @@ describe("AuthenticationLoginContextProvider", () => {
       await contextProvider.componentDidMount();
 
       await contextProvider.handleSsoSignIn();
-      expect(props.ssoContext.runSignInProcess).toHaveBeenCalledTimes(1);
+      expect(props.ssoContext.runSignInProcess).toHaveBeenCalledWith(false);
       expect(contextProvider.state.state).toEqual(AuthenticationLoginWorkflowStates.SSO_DISABLED_ERROR);
 
       await contextProvider.handleUserConfirmSsoDisable();
@@ -495,7 +565,7 @@ describe("AuthenticationLoginContextProvider", () => {
       await contextProvider.componentDidMount();
 
       await contextProvider.handleSsoSignIn();
-      expect(props.ssoContext.runSignInProcess).toHaveBeenCalledTimes(1);
+      expect(props.ssoContext.runSignInProcess).toHaveBeenCalledWith(false);
       expect(contextProvider.state.state).toEqual(AuthenticationLoginWorkflowStates.SSO_PROVIDER_MISMATCH_ERROR);
 
       await contextProvider.handleUserConfirmSsoProviderChange();

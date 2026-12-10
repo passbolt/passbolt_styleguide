@@ -46,6 +46,8 @@ import { defaultMetadataKeysSettingsDto } from "../../../../shared/models/entity
 import { v4 as uuidv4 } from "uuid";
 import ActionAbortedMissingMetadataKeys from "../../Metadata/ActionAbortedMissingMetadataKeys/ActionAbortedMissingMetadataKeys";
 import SecretRevisionsSettingsEntity from "../../../../shared/models/entity/secretRevision/secretRevisionsSettingsEntity";
+import { defaultResourceWorkspaceContext } from "../../../contexts/ResourceWorkspaceContext.test.data";
+import { resourcePasskeyDto } from "../../../../shared/models/entity/resource/resourceEntity.test.data";
 import OfflineModeServiceWorkerService from "../../../../shared/services/serviceWorker/offline/offlineModeServiceWorkerService";
 import PassboltApiFetchError from "../../../../shared/error/passboltApiFetchError";
 import { uiActions } from "../../../../shared/services/rbacs/uiActionEnumeration";
@@ -290,6 +292,22 @@ describe("See Workspace Menu", () => {
 
       const propsOneResourceOwned = defaultPropsOneResourceOwned({ context: context }); // The props to pass
       const page = new DisplayResourcesWorkspaceMenuPage(context, propsOneResourceOwned);
+      expect(page.displayMenu.exists()).toBeTruthy();
+      expect(page.displayMenu.moreMenu).not.toBeNull();
+      page.displayMenu.clickOnMoreMenu();
+      expect(page.displayMenu.dropdownMenuSecretHistory).toBeNull();
+    });
+
+    it("As LU I cannot start to display a resource secret history if the resource is a passkey", () => {
+      expect.assertions(3);
+      const context = defaultAppContext(); // The applicative context
+      const propsOnePasskey = defaultPropsOneResourceOwned({
+        resourceWorkspaceContext: defaultResourceWorkspaceContext({
+          selectedResources: [resourcePasskeyDto()],
+          lockDisplayDetail: true,
+        }),
+      }); // The props to pass
+      const page = new DisplayResourcesWorkspaceMenuPage(context, propsOnePasskey);
       expect(page.displayMenu.exists()).toBeTruthy();
       expect(page.displayMenu.moreMenu).not.toBeNull();
       page.displayMenu.clickOnMoreMenu();
@@ -799,6 +817,8 @@ describe("See Workspace Menu", () => {
       { scenario: "password string", resourceTypeId: TEST_RESOURCE_TYPE_V5_PASSWORD_STRING },
       { scenario: "password and totp", resourceTypeId: TEST_RESOURCE_TYPE_V5_DEFAULT_TOTP },
       { scenario: "standalone totp", resourceTypeId: TEST_RESOURCE_TYPE_V5_TOTP },
+      { scenario: "custom fields", resourceTypeId: TEST_RESOURCE_TYPE_V5_CUSTOM_FIELDS },
+      { scenario: "standalone note", resourceTypeId: TEST_RESOURCE_TYPE_V5_STANDALONE_NOTE },
     ])(
       "As LU I should see the offline availability item when one v5 $scenario resource is selected",
       ({ resourceTypeId }) => {
@@ -809,22 +829,6 @@ describe("See Workspace Menu", () => {
         page.displayMenu.clickOnMoreMenu();
 
         expect(page.displayMenu.dropdownMenuOffline).not.toBeNull();
-      },
-    );
-
-    it.each([
-      { scenario: "custom fields", resourceTypeId: TEST_RESOURCE_TYPE_V5_CUSTOM_FIELDS },
-      { scenario: "standalone note", resourceTypeId: TEST_RESOURCE_TYPE_V5_STANDALONE_NOTE },
-    ])(
-      "As LU I should not see the offline availability item when one v5 $scenario resource is selected, it is neither a password nor a totp",
-      ({ resourceTypeId }) => {
-        expect.assertions(1);
-        const props = defaultPropsOneResourceV5OfResourceType(resourceTypeId);
-        const page = new DisplayResourcesWorkspaceMenuPage(props.context, props);
-
-        page.displayMenu.clickOnMoreMenu();
-
-        expect(page.displayMenu.dropdownMenuOffline).toBeNull();
       },
     );
 

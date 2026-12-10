@@ -13,6 +13,8 @@
  */
 import {
   defaultResourceDto,
+  resourceStandaloneCustomFieldsDto,
+  resourceStandaloneNoteDto,
   resourceStandalonePinCodeNoUrisDto,
 } from "../../../shared/models/entity/resource/resourceEntity.test.data";
 import { defaultAppContext } from "../../contexts/AppContext.test.data";
@@ -53,7 +55,7 @@ describe("FilterResourcesByItemsIOwnPage", () => {
     });
 
     it("should display all the owned resources if there is no search", () => {
-      expect.assertions(3);
+      expect.assertions(4);
       const resource1 = defaultResourceDto();
       const resource2 = defaultResourceDto({ permission: updatePermissionDto() });
       const resource3 = defaultResourceDto();
@@ -63,6 +65,7 @@ describe("FilterResourcesByItemsIOwnPage", () => {
       const page = new FilterResourcesByItemsIOwnPagePage(defaultProps({ resources }));
 
       expect(page.resources?.length).toStrictEqual(2);
+      expect(page.getResource(0).querySelector(".teaser-image")).not.toBeNull();
       expect(page.getResource(0).textContent).toStrictEqual(
         `${resource1.metadata.name} (${resource1.metadata.username})${resource1.metadata.uris[0]}`,
       );
@@ -130,6 +133,21 @@ describe("FilterResourcesByItemsIOwnPage", () => {
 
       expect(page.resources?.length).toStrictEqual(1);
       expect(page.getResource(0).textContent).toStrictEqual("Office alarm");
+    });
+
+    it("should display note and custom fields resources I own with their name and URI only", () => {
+      expect.assertions(3);
+      const note = resourceStandaloneNoteDto();
+      const customFields = resourceStandaloneCustomFieldsDto();
+      const shared = resourceStandaloneNoteDto({ permission: updatePermissionDto() });
+
+      const page = new FilterResourcesByItemsIOwnPagePage(defaultProps({ resources: [note, customFields, shared] }));
+
+      expect(page.resources?.length).toStrictEqual(2);
+      expect(page.getResource(0).textContent).toStrictEqual(`${note.metadata.name}${note.metadata.uris[0]}`);
+      expect(page.getResource(1).textContent).toStrictEqual(
+        `${customFields.metadata.name}${customFields.metadata.uris[0]}`,
+      );
     });
   });
 

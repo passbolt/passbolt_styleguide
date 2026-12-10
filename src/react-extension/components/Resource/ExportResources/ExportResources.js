@@ -26,6 +26,7 @@ import { withExportPoliciesSettings } from "../../../contexts/ExportPoliciesSett
 import ExportResourcesCredentials from "./ExportResourcesCredentials";
 import { Trans, withTranslation } from "react-i18next";
 import Select from "../../Common/Select/Select";
+import { displayExportResultFeedback } from "./exportResultFeedback";
 
 /**
  * This component allows to export resources to a specified format
@@ -214,6 +215,7 @@ class ExportResources extends React.Component {
       { label: "csv (dashlane)", value: "csv-dashlane" },
       { label: "csv (nordpass)", value: "csv-nordpass" },
       { label: "csv (logmeonce)", value: "csv-logmeonce" },
+      { label: "csv (netwrix)", value: "csv-netwrix" },
     ];
 
     if (this.exportPoliciesSettings?.allowCsvFormat === false) {
@@ -292,17 +294,16 @@ class ExportResources extends React.Component {
       folders_ids: foldersIds,
       resources_ids: resourcesIds,
     };
-    await this.props.context.port.request("passbolt.export-resources.export-to-file", exportDto);
+    return await this.props.context.port.request("passbolt.export-resources.export-to-file", exportDto);
   }
 
   /**
    * Whenever the export has been performed successfully
+   * @param {{skippedPasskeysCount: number}} result The export result
    */
-  async onExportSuccess() {
+  async onExportSuccess(result) {
     this.setState({ actions: { processing: false } });
-    await this.props.actionFeedbackContext.displaySuccess(
-      this.translate("The passwords have been exported successfully"),
-    );
+    await displayExportResultFeedback(this.props.actionFeedbackContext, this.translate, result);
     await this.props.resourceWorkspaceContext.onResourcesToExport({ resourcesIds: null, foldersIds: null });
     this.close();
   }
@@ -400,8 +401,14 @@ class ExportResources extends React.Component {
                 </em>
               </p>
             )}
+            {this.props.hasPasskeySelected && (
+              <div className="message warning">
+                <Trans>
+                  <b>Warning: </b> Export of passkeys are not yet supported.
+                </Trans>
+              </div>
+            )}
           </div>
-
           <div className="submit-wrapper clearfix">
             <a
               className="button"
@@ -436,6 +443,7 @@ ExportResources.propTypes = {
   actionFeedbackContext: PropTypes.object, // The action feedback context
   exportPoliciesSettingsContext: PropTypes.object, // The export policies settings context
   t: PropTypes.func, // The translation function
+  hasPasskeySelected: PropTypes.bool, // does the user selected passkey for export
 };
 
 export default withAppContext(

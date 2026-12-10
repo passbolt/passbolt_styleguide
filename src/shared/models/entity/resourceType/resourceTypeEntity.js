@@ -27,6 +27,7 @@ import ResourceTypeSchemasDefinition, {
   RESOURCE_TYPE_V5_CUSTOM_FIELDS_SLUG,
   RESOURCE_TYPE_V5_STANDALONE_NOTE_SLUG,
   RESOURCE_TYPE_V5_STANDALONE_PIN_CODE_SLUG,
+  RESOURCE_TYPE_V5_PASSKEY_SLUG,
 } from "./resourceTypeSchemasDefinition";
 
 const RESOURCE_TYPE_NAME_MAX_LENGTH = 255;
@@ -74,6 +75,7 @@ export const METADATA_DESCRIPTION_RESOURCE_TYPES = [
   RESOURCE_TYPE_V5_CUSTOM_FIELDS_SLUG,
   RESOURCE_TYPE_V5_STANDALONE_NOTE_SLUG,
   RESOURCE_TYPE_V5_STANDALONE_PIN_CODE_SLUG,
+  RESOURCE_TYPE_V5_PASSKEY_SLUG,
 ];
 
 // All v5 resource types except PIN code have URIs metadata
@@ -84,6 +86,7 @@ export const METADATA_URIS_RESOURCE_TYPES = [
   RESOURCE_TYPE_V5_TOTP_SLUG,
   RESOURCE_TYPE_V5_CUSTOM_FIELDS_SLUG,
   RESOURCE_TYPE_V5_STANDALONE_NOTE_SLUG,
+  RESOURCE_TYPE_V5_PASSKEY_SLUG,
 ];
 
 export const CUSTOM_FIELDS_RESOURCE_TYPES = [
@@ -264,11 +267,26 @@ class ResourceTypeEntity extends EntityV2 {
   }
 
   /**
+   * Has passkey
+   * @returns {boolean}
+   */
+  hasPasskey() {
+    return RESOURCE_TYPE_V5_PASSKEY_SLUG === this.slug;
+  }
+
+  /**
    * Can the quick acces list and display this resource type
    * @returns {boolean}
    */
   isSupportedByQuickAccess() {
-    return this.hasPassword() || this.hasTotp() || this.hasPinCode();
+    return (
+      this.hasPassword() ||
+      this.hasTotp() ||
+      this.hasPinCode() ||
+      this.isStandaloneCustomFields() ||
+      this.isStandaloneNote() ||
+      this.hasPasskey()
+    );
   }
 
   /**
@@ -276,7 +294,22 @@ class ResourceTypeEntity extends EntityV2 {
    * @returns {boolean}
    */
   isSupportedByOfflineMode() {
-    return this.isV5() && (this.hasPassword() || this.hasTotp() || this.hasPinCode());
+    return (
+      this.isV5() &&
+      (this.hasPassword() ||
+        this.hasTotp() ||
+        this.hasPinCode() ||
+        this.isStandaloneNote() ||
+        this.isStandaloneCustomFields())
+    );
+  }
+
+  /**
+   * Can the secret be shown to the user or filled into a page. A passkey secret never leaves the extension.
+   * @returns {boolean}
+   */
+  canDiscloseSecret() {
+    return !this.hasPasskey();
   }
 
   /**
@@ -285,6 +318,21 @@ class ResourceTypeEntity extends EntityV2 {
    */
   isStandalonePinCode() {
     return this.hasPinCode();
+  }
+
+  /**
+   * Is standalone note
+   * @returns {boolean}
+   */
+  isStandaloneNote() {
+    return RESOURCE_TYPE_V5_STANDALONE_NOTE_SLUG === this.slug;
+  }
+  /**
+   * Is standalone custom fields
+   * @returns {boolean}
+   */
+  isStandaloneCustomFields() {
+    return RESOURCE_TYPE_V5_CUSTOM_FIELDS_SLUG === this.slug;
   }
 
   /**

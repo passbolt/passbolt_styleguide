@@ -349,6 +349,8 @@ class DisplayResourcesListContextualMenu extends React.Component {
    */
   async handleOfflineClickEvent() {
     const isAvailableOffline = Boolean(this.resource.offline);
+    // Hide the menu first, otherwise it remains displayed over the passphrase dialog the operation may open.
+    this.props.hide();
     try {
       if (isAvailableOffline) {
         await this.offlineModeServiceWorkerService.unmarkItem(this.resource.offline.id);
@@ -362,6 +364,9 @@ class DisplayResourcesListContextualMenu extends React.Component {
         );
       }
     } catch (error) {
+      if (error.name === "UserAbortsOperationError") {
+        return;
+      }
       Logger.error(error);
       const maxItemsError = error.data?.body?.max_items;
       if (maxItemsError) {
@@ -373,8 +378,6 @@ class DisplayResourcesListContextualMenu extends React.Component {
           this.translate("Unable to update the offline availability of the resource."),
         );
       }
-    } finally {
-      this.props.hide();
     }
   }
 
@@ -520,7 +523,20 @@ class DisplayResourcesListContextualMenu extends React.Component {
    */
   get canUseSecretHistory() {
     const isFeatureEnabled = this.props.context.siteSettings.canIUse("secretRevisions");
-    return isFeatureEnabled && this.props.secretRevisionsSettings?.isFeatureEnabled && this.canPreviewSecret;
+    return (
+      isFeatureEnabled &&
+      this.props.secretRevisionsSettings?.isFeatureEnabled &&
+      this.canPreviewSecret &&
+      this.canDiscloseSecret
+    );
+  }
+
+  /**
+   * Can the resource secret be shown or filled
+   * @return {boolean}
+   */
+  get canDiscloseSecret() {
+    return this.props.resourceTypes?.getFirstById(this.resource.resource_type_id)?.canDiscloseSecret();
   }
 
   /**
@@ -810,7 +826,7 @@ class DisplayResourcesListContextualMenu extends React.Component {
             </div>
           </li>
         )}
-        {this.canShare() && (
+        {this.canUpdate() && (
           <li key="option-delete-resource" className="ready">
             <div className="row">
               <div className="main-cell-wrapper">
