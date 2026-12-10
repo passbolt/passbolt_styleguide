@@ -1,6 +1,6 @@
-# v5.19.0
+# v5.19.1
 
-Autosave improve
-Passkeys resource type
-User account signed
-Offline data signed
+Autofill fix when passphrase is not remember
+remove misleading caret for Passkeys resource type
+Fix contextual menu visible over the passphrase dialog
+Fix cancel passphrase on tag and share
